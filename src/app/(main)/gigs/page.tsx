@@ -27,6 +27,7 @@ export default async function Page() {
     api.gigs.getPast.prefetch({ kind: "OURS" }),
     api.gigs.getPast.prefetch({ kind: "AFFILIATED" }),
     api.ticketEvents.upcoming.prefetch(),
+    api.settings.pageBanners.prefetch(),
   ]);
 
   return (

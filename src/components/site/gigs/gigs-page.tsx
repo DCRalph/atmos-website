@@ -6,6 +6,7 @@ import { AlertTriangle, ArrowRight, CalendarX2, Images } from "lucide-react";
 import { api } from "~/trpc/react";
 import { cn } from "~/lib/utils";
 import { useTabParam } from "~/hooks/use-tab-param";
+import { usePageBanner } from "~/hooks/use-page-banner";
 import { gigPath } from "~/lib/gig-url";
 import { gigOffSiteNotice } from "~/lib/gig-visibility";
 import { NewsletterForm } from "../newsletter-form";
@@ -213,8 +214,8 @@ function NothingUpcoming({ onPast }: { onPast: () => void }) {
 
 /**
  * Full-bleed hero on the next announced gig, with a glass rail of what's after.
- * The backdrop is that gig's wide poster when it has one, otherwise a photo
- * from past nights.
+ * The backdrop is that gig's wide poster, else the banner set in admin
+ * Settings, else a photo from past nights.
  */
 function NextShowHero({
   gigs,
@@ -230,13 +231,14 @@ function NextShowHero({
   );
   const then = gigs.filter((g) => g !== next).slice(0, 3);
   const cta = next ? ticketCta(next, events.get(next.id)) : null;
+  const banner = usePageBanner("gigs", next?.widePosterUrl);
 
   return (
     <section className="relative flex min-h-[640px] flex-col justify-end overflow-hidden md:min-h-[740px]">
       {/* Held back while loading, so the fallback photo doesn't flash first. */}
-      {loading ? null : (
+      {loading || !banner ? null : (
         <Media
-          src={next?.widePosterUrl ?? "/home/atmos-46.jpg"}
+          src={banner}
           alt=""
           sizes="100vw"
           className="absolute inset-0"

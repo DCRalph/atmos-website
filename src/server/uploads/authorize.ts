@@ -68,6 +68,7 @@ const resolvers: Record<UploadPresetName, Resolver> = {
     return { conversationId };
   },
   contentArtwork: async () => ({}),
+  pageBanner: async (_ctx, context) => ({ page: str(context, "page") }),
   taskProof: async (ctx, context) => {
     const taskId = str(context, "taskId");
     if (

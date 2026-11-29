@@ -6,6 +6,7 @@ import { Button, Media, Skeleton } from "~/components/site/ui";
 import { resolveCrewDisplay } from "~/lib/crew-display";
 import { cn } from "~/lib/utils";
 import { api } from "~/trpc/react";
+import { usePageBanner } from "~/hooks/use-page-banner";
 
 /** Crew roster: names set big; the hovered or focused one lights the sticky portrait on desktop. */
 export default function CrewPage() {
@@ -13,17 +14,20 @@ export default function CrewPage() {
   const members = data?.map(resolveCrewDisplay) ?? [];
   const [active, setActive] = useState(0);
   const current = members[active] ?? members[0];
+  const banner = usePageBanner("crew");
 
   return (
     <main>
       <section className="relative flex min-h-[520px] items-end overflow-hidden md:min-h-[600px]">
-        <Media
-          src="/home/atmos-2.jpg"
-          alt=""
-          sizes="100vw"
-          className="absolute inset-0"
-          priority
-        />
+        {banner ? (
+          <Media
+            src={banner}
+            alt=""
+            sizes="100vw"
+            className="absolute inset-0"
+            priority
+          />
+        ) : null}
         <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/75 to-transparent" />
         <div className="scrim-bottom absolute inset-0" />
         <div className="relative px-5 pt-28 pb-10 md:px-10 md:pb-14">

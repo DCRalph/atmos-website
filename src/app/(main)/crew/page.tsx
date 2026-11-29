@@ -11,7 +11,10 @@ export const metadata = pageMetadata({
 });
 
 export default async function Page() {
-  await api.crew.getAll.prefetch();
+  await Promise.all([
+    api.crew.getAll.prefetch(),
+    api.settings.pageBanners.prefetch(),
+  ]);
 
   return (
     <>

@@ -1,5 +1,6 @@
 import { AdminSection } from "~/components/admin/admin-section";
 import { ContractSettings } from "~/components/admin/contracts/contract-settings";
+import { PageBannerSettings } from "~/components/admin/page-banner-settings";
 import { SettingsManager } from "~/components/admin/settings-manager";
 import { TapToPayLaunchPanel } from "~/components/admin/ticketing/tap-to-pay-launch-panel";
 
@@ -11,6 +12,7 @@ export default function AdminSettingsPage() {
     >
       <div className="space-y-10">
         <TapToPayLaunchPanel />
+        <PageBannerSettings />
         <ContractSettings />
         <SettingsManager />
       </div>

@@ -1,5 +1,6 @@
 import { EquipmentWizard } from "~/components/site/equipment/equipment-wizard";
 import { pageMetadata } from "~/lib/seo-constants";
+import { api, HydrateClient } from "~/trpc/server";
 
 export const metadata = pageMetadata({
   title: "Equipment",
@@ -7,6 +8,11 @@ export const metadata = pageMetadata({
   path: "/equipment",
 });
 
-export default function EquipmentPage() {
-  return <EquipmentWizard />;
+export default async function EquipmentPage() {
+  await api.settings.pageBanners.prefetch();
+  return (
+    <HydrateClient>
+      <EquipmentWizard />
+    </HydrateClient>
+  );
 }

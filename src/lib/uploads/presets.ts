@@ -10,6 +10,7 @@
  * Client-safe: no `sharp`, no storage SDK, no database imports.
  */
 import { z } from "zod";
+import { BANNER_PAGES } from "~/lib/page-banners";
 import { mb, type ImageProcessing, type UploadAccess } from "./types";
 
 /**
@@ -114,6 +115,26 @@ export const uploadPresets = {
     context: z.object({}),
     forId: () => "artwork",
     keyPrefix: () => "content/artwork",
+  }),
+  /** The hero photo on a site page such as /gigs. See `~/lib/page-banners`. */
+  pageBanner: definePreset({
+    label: "Page banner",
+    description: "The full-width photo at the top of a site page.",
+    access: "admin",
+    accept: IMAGE_TYPES,
+    maxFileSize: mb(50),
+    maxFiles: 1,
+    maxTotalSize: mb(50),
+    for: "page_banner",
+    image: {
+      maxDimension: 2560,
+      format: "webp",
+      quality: 82,
+      maxOutputSize: mb(2),
+    },
+    context: z.object({ page: z.enum(BANNER_PAGES) }),
+    forId: (c) => c.page,
+    keyPrefix: (c) => `site/banners/${c.page}`,
   }),
   taskProof: definePreset({
     label: "Task proof",

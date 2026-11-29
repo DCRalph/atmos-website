@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { ArrowLeft, Check, Plus } from "lucide-react";
 import { cn } from "~/lib/utils";
+import { usePageBanner } from "~/hooks/use-page-banner";
 import { formatMoney } from "../cart-sheet";
 import { Button, Media, Skeleton } from "../ui";
 import {
@@ -195,6 +196,7 @@ export function EquipmentWizard() {
   const canNext =
     current === "Gear" ? b.hasGear : current === "Dates" ? b.ready : false;
   const { from, to } = b.range;
+  const banner = usePageBanner("equipment");
   const cheapest = b.packages.length
     ? Math.min(...b.packages.map((p) => p.price))
     : null;
@@ -202,13 +204,15 @@ export function EquipmentWizard() {
   return (
     <div>
       <section className="relative flex min-h-[520px] items-end overflow-hidden md:min-h-[600px]">
-        <Media
-          src="/home/atmos-17.jpg"
-          alt="DJ booth at an Atmos gig"
-          sizes="100vw"
-          priority
-          className="absolute inset-0"
-        />
+        {banner ? (
+          <Media
+            src={banner}
+            alt="DJ booth at an Atmos gig"
+            sizes="100vw"
+            priority
+            className="absolute inset-0"
+          />
+        ) : null}
         <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/75 to-transparent" />
         <div className="scrim-bottom absolute inset-0" />
         <div className="relative w-full px-5 pt-28 pb-10 md:px-10 md:pb-14">
