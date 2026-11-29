@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import Link from "next/link";
 import Image, { getImageProps } from "next/image";
 import * as Dialog from "@radix-ui/react-dialog";
 import useEmblaCarousel, {
@@ -16,12 +17,19 @@ export type ViewerMedia = {
   src: string;
   alt: string;
   download?: string;
+  /** Who captured it, shown beside the title. */
+  credit?: { name: string; url: string | null };
+  /** Artists tagged in it. A null href is an unpublished profile. */
+  artists?: { name: string; href: string | null }[];
 };
 
 export type ViewerSelection = { index: number; playback?: VideoPlayback };
 
 /** The viewer asks for photos at this size, and preloading warms the same file. */
 const PHOTO_SIZES = "100vw";
+
+const link =
+  "underline decoration-white/35 underline-offset-[3px] hover:decoration-white focus-visible:outline-2 focus-visible:outline-[#c6ff33]";
 
 const button =
   "inline-flex size-11 shrink-0 items-center justify-center text-white/80 hover:text-white focus-visible:outline-2 focus-visible:outline-[#c6ff33]";
@@ -208,9 +216,52 @@ function ViewerContent({
       }}
     >
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-3 pt-[env(safe-area-inset-top)] md:px-6">
-        <Dialog.Title className="min-w-0 truncate py-4 text-sm">
-          {item.alt}
-        </Dialog.Title>
+        <div className="flex min-w-0 items-baseline gap-x-3 truncate py-4 text-sm">
+          <Dialog.Title
+            className={cn(
+              "truncate",
+              (item.credit ?? item.artists?.[0]) && "max-md:hidden",
+            )}
+          >
+            {item.alt}
+          </Dialog.Title>
+          {item.credit && (
+            <p className="truncate">
+              <span className="text-white/60">
+                {item.type === "video" ? "Video by " : "Photo by "}
+              </span>
+              {item.credit.url ? (
+                <a
+                  href={item.credit.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={link}
+                >
+                  {item.credit.name}
+                </a>
+              ) : (
+                item.credit.name
+              )}
+            </p>
+          )}
+          {item.artists && item.artists.length > 0 && (
+            <p className="truncate">
+              <span className="text-white/60">With </span>
+              {item.artists.map((artist, i) => (
+                <Fragment key={artist.name}>
+                  {i > 0 && ", "}
+                  {artist.href ? (
+                    <Link href={artist.href} className={link}>
+                      {artist.name}
+                    </Link>
+                  ) : (
+                    artist.name
+                  )}
+                </Fragment>
+              ))}
+            </p>
+          )}
+        </div>
         <Dialog.Description className="sr-only">
           Media viewer. Swipe, or use the previous and next buttons or arrow
           keys, to browse. Escape closes.

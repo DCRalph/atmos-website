@@ -19,6 +19,10 @@ import { AdminSection } from "~/components/admin/admin-section";
 import { GigFlagsField } from "~/components/admin/gig-flags-field";
 import { GigStatusBadge } from "~/components/admin/gig-status-badge";
 import { GigMediaManager } from "~/components/admin/gig-media-manager";
+import {
+  lineUpArtists,
+  type TaggedArtist,
+} from "~/components/admin/media-artist-tags";
 import { SaveBar } from "~/components/admin/save-status";
 import { SectionNav } from "~/components/admin/section-nav/section-nav";
 import { Button } from "~/components/ui/button";
@@ -94,6 +98,9 @@ type MediaRow = {
   url: string | null;
   section: string;
   sortOrder: number;
+  creditName: string | null;
+  creditUrl: string | null;
+  artists: { artistProfile: TaggedArtist }[];
   fileUpload: {
     id: string;
     url: string;
@@ -871,6 +878,7 @@ export function GigEditor({ gigId: initialGigId }: { gigId: string | null }) {
             <GigMediaManager
               gigId={gigId}
               media={gig.media ?? []}
+              lineUp={lineUpArtists(gig.scheduleItems)}
               onRefetch={() => void query.refetch()}
             />
           </CardContent>

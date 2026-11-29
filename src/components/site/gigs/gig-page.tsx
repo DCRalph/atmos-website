@@ -317,6 +317,13 @@ function Gallery({ gig }: { gig: DetailGig }) {
       src: getMediaDisplayUrl(m),
       download: getMediaDownloadUrl(m),
       alt: `${gig.title}, photo ${i + 1}`,
+      credit: m.creditName
+        ? { name: m.creditName, url: m.creditUrl }
+        : undefined,
+      artists: m.artists.map(({ artistProfile: a }) => ({
+        name: a.displayName,
+        href: a.isPublished ? `/@${a.handle}` : null,
+      })),
     }));
   const videos = gig.media
     .filter((m) => m.type === "video")
@@ -326,6 +333,13 @@ function Gallery({ gig }: { gig: DetailGig }) {
       src: getMediaDisplayUrl(m),
       download: getMediaDownloadUrl(m),
       alt: `${gig.title}, video ${i + 1}`,
+      credit: m.creditName
+        ? { name: m.creditName, url: m.creditUrl }
+        : undefined,
+      artists: m.artists.map(({ artistProfile: a }) => ({
+        name: a.displayName,
+        href: a.isPublished ? `/@${a.handle}` : null,
+      })),
     }));
 
   const media = [...photos, ...videos];

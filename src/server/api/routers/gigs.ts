@@ -31,6 +31,7 @@ import { resolveGigId } from "~/server/gig-lookup";
 import { claimGigSlug } from "~/server/gig-slug";
 import { teaserPosterUrl } from "~/server/gig-teaser";
 import { userHasPermission } from "~/server/utils/permissions";
+import { photoCreditSchema } from "~/lib/photo-credit";
 import type { SerializedEditorState } from "lexical";
 import { Prisma } from "~Prisma/client";
 
@@ -216,6 +217,23 @@ const artistIdsIn = (rows: ScheduleItemInput): string[] =>
  * construction except where ordering needs them, and ordering is the only thing
  * they are used for — see `toPublicLineUp`.
  */
+/** The artists tagged in each gig media row, for the editor and the gig page. */
+const MEDIA_ARTISTS_INCLUDE = {
+  artists: {
+    orderBy: { createdAt: "asc" },
+    select: {
+      artistProfile: {
+        select: {
+          id: true,
+          handle: true,
+          displayName: true,
+          isPublished: true,
+        },
+      },
+    },
+  },
+} satisfies Prisma.GigMediaInclude;
+
 const LINE_UP_SELECT = {
   id: true,
   kind: true,
@@ -1325,6 +1343,7 @@ export const gigsRouter = createTRPCRouter({
                   { sortOrder: "asc" },
                   { createdAt: "asc" },
                 ],
+                include: MEDIA_ARTISTS_INCLUDE,
               },
               gigTags: { include: { gigTag: true } },
               scheduleItems: { select: LINE_UP_SELECT },
@@ -1369,6 +1388,7 @@ export const gigsRouter = createTRPCRouter({
               { sortOrder: "asc" },
               { createdAt: "asc" },
             ],
+            include: MEDIA_ARTISTS_INCLUDE,
           },
           gigTags: { include: { gigTag: true } },
           venue: { select: VENUE_SELECT },
@@ -1719,6 +1739,64 @@ export const gigsRouter = createTRPCRouter({
       return enriched[0];
     }),
 
+  /** Sets (or, with a blank name, clears) the photo credit on many media at once. */
+  setMediaCredit: adminProcedure
+    .input(
+      z.object({
+        ids: z.array(z.string()).min(1).max(10_000),
+        credit: photoCreditSchema,
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { count } = await ctx.db.gigMedia.updateMany({
+        where: { id: { in: input.ids } },
+        data: input.credit,
+      });
+      return { count };
+    }),
+
+  /** Tags one artist on every media id given, or untags them. */
+  setMediaArtist: adminProcedure
+    .input(
+      z.object({
+        mediaIds: z.array(z.string()).min(1).max(10_000),
+        artistProfileId: z.string(),
+        tagged: z.boolean(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      if (input.tagged) {
+        await ctx.db.gigMediaArtist.createMany({
+          data: input.mediaIds.map((mediaId) => ({
+            mediaId,
+            artistProfileId: input.artistProfileId,
+          })),
+          skipDuplicates: true,
+        });
+      } else {
+        await ctx.db.gigMediaArtist.deleteMany({
+          where: {
+            mediaId: { in: input.mediaIds },
+            artistProfileId: input.artistProfileId,
+          },
+        });
+      }
+    }),
+
+  /** Credits used most recently on any gig, so admins can reuse one in a click. */
+  recentMediaCredits: adminProcedure.query(async ({ ctx }) => {
+    const rows = await ctx.db.gigMedia.groupBy({
+      by: ["creditName", "creditUrl"],
+      where: { creditName: { not: null } },
+      _max: { updatedAt: true },
+      orderBy: { _max: { updatedAt: "desc" } },
+      take: 8,
+    });
+    return rows.flatMap(({ creditName, creditUrl }) =>
+      creditName ? [{ name: creditName, url: creditUrl }] : [],
+    );
+  }),
+
   /**
    * Delete media (and optionally the R2 file)
    */
@@ -1947,6 +2025,8 @@ export const gigsRouter = createTRPCRouter({
         gigId: z.string(),
         fileUploadId: z.string(),
         section: z.enum(["featured", "gallery"]).default("gallery"),
+        /** Credit for whoever captured it, e.g. the one photographer of an upload batch. */
+        credit: photoCreditSchema.optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -1976,6 +2056,7 @@ export const gigsRouter = createTRPCRouter({
           section: input.section,
           sortOrder: (maxOrder._max.sortOrder ?? -1) + 1,
           fileUploadId: input.fileUploadId,
+          ...input.credit,
         },
       });
 

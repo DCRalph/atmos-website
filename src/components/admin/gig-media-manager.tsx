@@ -85,6 +85,9 @@ import {
   ChevronsRight,
   MoreHorizontal,
   Star,
+  SquareCheck,
+  Tag,
+  Users,
 } from "lucide-react";
 import { getMediaDisplayUrl, getMediaDownloadUrl } from "~/lib/media-url";
 import { VideoPlayer } from "~/components/media/video-player";
@@ -92,6 +95,17 @@ import {
   MediaViewer,
   type ViewerSelection,
 } from "~/components/media/media-viewer";
+import {
+  CreditDialog,
+  CreditFields,
+  EMPTY_CREDIT,
+  creditErrors,
+} from "~/components/admin/media-credit";
+import type { PhotoCreditInput } from "~/lib/photo-credit";
+import {
+  ArtistTagDialog,
+  type TaggedArtist,
+} from "~/components/admin/media-artist-tags";
 
 type MediaItem = {
   id: string;
@@ -99,6 +113,9 @@ type MediaItem = {
   url: string | null;
   section: string;
   sortOrder: number;
+  creditName: string | null;
+  creditUrl: string | null;
+  artists: { artistProfile: TaggedArtist }[];
   fileUploadId?: string | null;
   fileUpload: {
     id: string;
@@ -116,6 +133,8 @@ type MediaItem = {
 type GigMediaManagerProps = {
   gigId: string;
   media: MediaItem[];
+  /** The gig's lineup, offered first when tagging artists. */
+  lineUp: TaggedArtist[];
   onRefetch: () => void;
 };
 
@@ -125,6 +144,17 @@ type SectionItems = {
 };
 
 type Section = "featured" | "gallery";
+
+/** Select mode on the grids: tiles toggle a selection instead of dragging. */
+type Selecting = {
+  selected: ReadonlySet<string>;
+  onToggle: (id: string, range: boolean) => void;
+} | null;
+
+const creditOf = (item: MediaItem): PhotoCreditInput => ({
+  name: item.creditName ?? "",
+  url: item.creditUrl ?? "",
+});
 type MoveDirection = "start" | "back" | "forward" | "end";
 
 // Every per-item action in one menu, so touch screens (no hover) can reach
@@ -232,6 +262,7 @@ function SortableMediaItem({
   canMoveForward,
   isDeleting,
   isDragOverlay = false,
+  selecting = null,
 }: {
   item: MediaItem;
   onDelete: (id: string) => void;
@@ -243,6 +274,7 @@ function SortableMediaItem({
   canMoveForward: boolean;
   isDeleting: boolean;
   isDragOverlay?: boolean;
+  selecting?: Selecting;
 }) {
   const {
     attributes,
@@ -253,6 +285,7 @@ function SortableMediaItem({
     isDragging,
   } = useSortable({
     id: item.id,
+    disabled: !!selecting,
     data: {
       type: "media",
       item,
@@ -265,6 +298,7 @@ function SortableMediaItem({
 
   const url = getMediaDisplayUrl(item);
   const isVideo = item.type === "video";
+  const isSelected = selecting?.selected.has(item.id) ?? false;
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -317,18 +351,32 @@ function SortableMediaItem({
       className={`group bg-muted relative aspect-square overflow-hidden rounded-lg border transition-all sm:aspect-video ${
         isDragging
           ? "ring-primary scale-95 opacity-50 ring-2"
-          : "hover:ring-primary/50 hover:ring-1"
+          : isSelected
+            ? "ring-primary ring-2"
+            : "hover:ring-primary/50 hover:ring-1"
       }`}
     >
-      {/* Drag Handle */}
-      <div
-        {...attributes}
-        {...listeners}
-        aria-label="Drag to reorder"
-        className="absolute top-1.5 left-1.5 z-10 flex h-7 w-7 cursor-grab touch-none items-center justify-center rounded bg-black/60 select-none active:cursor-grabbing pointer-coarse:h-10 pointer-coarse:w-10"
-      >
-        <GripVertical className="h-4 w-4 text-white pointer-coarse:h-5 pointer-coarse:w-5" />
-      </div>
+      {selecting ? (
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute top-1.5 left-1.5 z-10 flex h-6 w-6 items-center justify-center rounded border-2 ${
+            isSelected
+              ? "border-primary bg-primary text-primary-foreground"
+              : "border-white/80 bg-black/50"
+          }`}
+        >
+          {isSelected && <Check className="h-4 w-4" />}
+        </div>
+      ) : (
+        <div
+          {...attributes}
+          {...listeners}
+          aria-label="Drag to reorder"
+          className="absolute top-1.5 left-1.5 z-10 flex h-7 w-7 cursor-grab touch-none items-center justify-center rounded bg-black/60 select-none active:cursor-grabbing pointer-coarse:h-10 pointer-coarse:w-10"
+        >
+          <GripVertical className="h-4 w-4 text-white pointer-coarse:h-5 pointer-coarse:w-5" />
+        </div>
+      )}
 
       {/* Placeholder - shown while loading or on error */}
       {(isLoading || hasError) && (
@@ -346,8 +394,11 @@ function SortableMediaItem({
       <button
         type="button"
         className="absolute inset-0 z-0 cursor-pointer"
-        onClick={() => onInfo(item)}
-        aria-label="View media details"
+        onClick={(e) =>
+          selecting ? selecting.onToggle(item.id, e.shiftKey) : onInfo(item)
+        }
+        aria-label={selecting ? "Select media" : "View media details"}
+        aria-pressed={selecting ? isSelected : undefined}
       >
         {isVideo ? (
           <div className="relative h-full w-full">
@@ -386,117 +437,146 @@ function SortableMediaItem({
       </button>
 
       {/* Actions: hover quick buttons on desktop, menu only (always shown) on touch */}
-      <div className="absolute top-1.5 right-1.5 z-10 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 has-data-[state=open]:opacity-100 pointer-coarse:opacity-100">
-        {currentSection === "gallery" ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            className="h-7 w-7 p-0 pointer-coarse:hidden"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              onMoveToSection(item.id, "featured");
-            }}
-            title="Move to featured"
-            aria-label="Move to featured"
-          >
-            <Star className="h-3 w-3" />
-          </Button>
-        ) : (
-          <Button
-            variant="secondary"
-            size="sm"
-            className="h-7 w-7 p-0 pointer-coarse:hidden"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              onMoveToSection(item.id, "gallery");
-            }}
-            title="Move to gallery"
-            aria-label="Move to gallery"
-          >
-            <ImageIcon className="h-3 w-3" />
-          </Button>
-        )}
-        <Button
-          variant="secondary"
-          size="sm"
-          className="h-7 w-7 p-0 pointer-coarse:hidden"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            onMove(item.id, "back");
-          }}
-          disabled={!canMoveBack}
-          title="Move back"
-          aria-label="Move back"
-        >
-          <ChevronLeft className="h-3 w-3" />
-        </Button>
-        <Button
-          variant="secondary"
-          size="sm"
-          className="h-7 w-7 p-0 pointer-coarse:hidden"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            onMove(item.id, "forward");
-          }}
-          disabled={!canMoveForward}
-          title="Move forward"
-          aria-label="Move forward"
-        >
-          <ChevronRight className="h-3 w-3" />
-        </Button>
-        <Button
-          variant="secondary"
-          size="sm"
-          className="h-7 w-7 p-0 pointer-coarse:hidden"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            onInfo(item);
-          }}
-          title="View info"
-          aria-label="View info"
-        >
-          <Info className="h-3 w-3" />
-        </Button>
-        <Button
-          variant="destructive"
-          size="sm"
-          className="h-7 w-7 p-0 pointer-coarse:hidden"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            onDelete(item.id);
-          }}
-          disabled={isDeleting}
-          title="Delete"
-          aria-label="Delete"
-        >
-          {isDeleting ? (
-            <Loader2 className="h-3 w-3 animate-spin" />
+      {!selecting && (
+        <div className="absolute top-1.5 right-1.5 z-10 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 has-data-[state=open]:opacity-100 pointer-coarse:opacity-100">
+          {currentSection === "gallery" ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              className="h-7 w-7 p-0 pointer-coarse:hidden"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onMoveToSection(item.id, "featured");
+              }}
+              title="Move to featured"
+              aria-label="Move to featured"
+            >
+              <Star className="h-3 w-3" />
+            </Button>
           ) : (
-            <Trash2 className="h-3 w-3" />
+            <Button
+              variant="secondary"
+              size="sm"
+              className="h-7 w-7 p-0 pointer-coarse:hidden"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onMoveToSection(item.id, "gallery");
+              }}
+              title="Move to gallery"
+              aria-label="Move to gallery"
+            >
+              <ImageIcon className="h-3 w-3" />
+            </Button>
           )}
-        </Button>
-        <MediaItemMenu
-          item={item}
-          currentSection={currentSection}
-          canMoveBack={canMoveBack}
-          canMoveForward={canMoveForward}
-          onDelete={onDelete}
-          onInfo={onInfo}
-          onMove={onMove}
-          onMoveToSection={onMoveToSection}
-        />
-      </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="h-7 w-7 p-0 pointer-coarse:hidden"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onMove(item.id, "back");
+            }}
+            disabled={!canMoveBack}
+            title="Move back"
+            aria-label="Move back"
+          >
+            <ChevronLeft className="h-3 w-3" />
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="h-7 w-7 p-0 pointer-coarse:hidden"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onMove(item.id, "forward");
+            }}
+            disabled={!canMoveForward}
+            title="Move forward"
+            aria-label="Move forward"
+          >
+            <ChevronRight className="h-3 w-3" />
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="h-7 w-7 p-0 pointer-coarse:hidden"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onInfo(item);
+            }}
+            title="View info"
+            aria-label="View info"
+          >
+            <Info className="h-3 w-3" />
+          </Button>
+          <Button
+            variant="destructive"
+            size="sm"
+            className="h-7 w-7 p-0 pointer-coarse:hidden"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onDelete(item.id);
+            }}
+            disabled={isDeleting}
+            title="Delete"
+            aria-label="Delete"
+          >
+            {isDeleting ? (
+              <Loader2 className="h-3 w-3 animate-spin" />
+            ) : (
+              <Trash2 className="h-3 w-3" />
+            )}
+          </Button>
+          <MediaItemMenu
+            item={item}
+            currentSection={currentSection}
+            canMoveBack={canMoveBack}
+            canMoveForward={canMoveForward}
+            onDelete={onDelete}
+            onInfo={onInfo}
+            onMove={onMove}
+            onMoveToSection={onMoveToSection}
+          />
+        </div>
+      )}
 
-      {/* File name tooltip */}
-      {item.fileUpload?.name && (
-        <div className="absolute right-0 bottom-0 left-0 bg-linear-to-t from-black/80 to-transparent p-2 opacity-0 transition-opacity group-hover:opacity-100">
-          <p className="truncate text-xs text-white">{item.fileUpload.name}</p>
+      {/* Credit and tagged artists, with the credit always shown while
+          selecting so gaps stand out; file name on hover */}
+      {(item.creditName ??
+        selecting ??
+        item.artists[0] ??
+        item.fileUpload?.name) && (
+        <div
+          className={`pointer-events-none absolute right-0 bottom-0 left-0 bg-linear-to-t from-black/80 to-transparent p-2 transition-opacity ${
+            item.creditName || selecting || item.artists.length > 0
+              ? ""
+              : "opacity-0 group-hover:opacity-100"
+          }`}
+        >
+          {item.fileUpload?.name && (
+            <p className="hidden truncate text-xs text-white/70 group-hover:block">
+              {item.fileUpload.name}
+            </p>
+          )}
+          {item.creditName ? (
+            <p className="truncate text-xs text-white">{item.creditName}</p>
+          ) : (
+            selecting && (
+              <p className="truncate text-xs text-amber-400">No credit</p>
+            )
+          )}
+          {item.artists.length > 0 && (
+            <p className="truncate text-xs text-white/70">
+              With{" "}
+              {item.artists.map((a) => a.artistProfile.displayName).join(", ")}
+            </p>
+          )}
         </div>
       )}
     </div>
@@ -517,6 +597,7 @@ function MediaSection({
   onMoveToSection,
   deleteMediaId,
   isDeleting,
+  selecting,
 }: {
   section: Section;
   title: string;
@@ -530,6 +611,7 @@ function MediaSection({
   onMoveToSection: (id: string, target: Section) => void;
   deleteMediaId: string | null;
   isDeleting: boolean;
+  selecting: Selecting;
 }) {
   const { setNodeRef, isOver } = useDroppable({
     id: section,
@@ -598,6 +680,7 @@ function MediaSection({
                     canMoveBack={idx > 0}
                     canMoveForward={idx < items.length - 1}
                     isDeleting={isDeleting && deleteMediaId === id}
+                    selecting={selecting}
                   />
                 );
               })}
@@ -612,6 +695,7 @@ function MediaSection({
 export function GigMediaManager({
   gigId,
   media,
+  lineUp,
   onRefetch,
 }: GigMediaManagerProps) {
   // Build initial state from props
@@ -665,7 +749,10 @@ export function GigMediaManager({
   const [uploadSection, setUploadSection] = useState<"featured" | "gallery">(
     "gallery",
   );
-  const [infoMedia, setInfoMedia] = useState<MediaItem | null>(null);
+  const [infoMediaId, setInfoMediaId] = useState<string | null>(null);
+  // Read live, so the details follow edits like a new credit.
+  const infoMedia =
+    (infoMediaId ? mediaMap.get(infoMediaId) : undefined) ?? null;
   const [viewerSelection, setViewerSelection] =
     useState<ViewerSelection | null>(null);
   const viewerMedia = media.map((item) => ({
@@ -676,6 +763,13 @@ export function GigMediaManager({
     alt:
       item.fileUpload?.name ??
       (item.type === "video" ? "Gig video" : "Gig photo"),
+    credit: item.creditName
+      ? { name: item.creditName, url: item.creditUrl }
+      : undefined,
+    artists: item.artists.map(({ artistProfile: a }) => ({
+      name: a.displayName,
+      href: a.isPublished ? `/@${a.handle}` : null,
+    })),
   }));
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -688,7 +782,59 @@ export function GigMediaManager({
   );
   const [isAddingSelected, setIsAddingSelected] = useState(false);
   const [uploadWarnings, setUploadWarnings] = useState<string[]>([]);
+  // Credit for every file added through the upload or "Select from Uploaded"
+  // dialogs: a batch usually comes from one photographer.
+  const [batchCredit, setBatchCredit] = useState(EMPTY_CREDIT);
+  // The credit an upload batch started with, so edits mid-upload or before a
+  // retry can't split one batch between two credits.
+  const uploadCredit = useRef(EMPTY_CREDIT);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Select mode, for crediting many photos at once. Null when off.
+  const [selected, setSelected] = useState<Set<string> | null>(null);
+  const [selectAnchor, setSelectAnchor] = useState<string | null>(null);
+  const [creditTarget, setCreditTarget] = useState<{
+    ids: string[];
+    initial: PhotoCreditInput;
+  } | null>(null);
+  // Media being tagged with artists. Ids, so the dialog reads live rows.
+  const [tagIds, setTagIds] = useState<string[] | null>(null);
+  const displayOrder = [...items.featured, ...items.gallery];
+
+  const toggleSelected = (id: string, range: boolean) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      const from = selectAnchor ? displayOrder.indexOf(selectAnchor) : -1;
+      const to = displayOrder.indexOf(id);
+      if (range && from !== -1 && to !== -1) {
+        const [lo, hi] = from < to ? [from, to] : [to, from];
+        for (const rangeId of displayOrder.slice(lo, hi + 1)) next.add(rangeId);
+      } else if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+    setSelectAnchor(id);
+  };
+  const selecting: Selecting = selected && {
+    selected,
+    onToggle: toggleSelected,
+  };
+
+  /** Opens the credit dialog, prefilled when every photo shares one credit. */
+  const openCreditDialog = (ids: string[]) => {
+    const credits = ids.flatMap((id) => {
+      const item = mediaMap.get(id);
+      return item ? [creditOf(item)] : [];
+    });
+    const first = credits[0];
+    const shared =
+      first &&
+      credits.every((c) => c.name === first.name && c.url === first.url);
+    setCreditTarget({ ids, initial: shared ? first : EMPTY_CREDIT });
+  };
 
   const utils = api.useUtils();
 
@@ -730,6 +876,7 @@ export function GigMediaManager({
         gigId,
         fileUploadId: file.id,
         section: uploadSection,
+        credit: uploadCredit.current,
       });
     },
     onError: (message) => toast.error(message),
@@ -994,6 +1141,7 @@ export function GigMediaManager({
 
   const handleUpload = async () => {
     if (pendingFiles.length === 0) return;
+    uploadCredit.current = batchCredit;
 
     resetUploads();
     setUploadWarnings([]);
@@ -1032,7 +1180,7 @@ export function GigMediaManager({
   };
 
   const handleInfo = (item: MediaItem) => {
-    setInfoMedia(item);
+    setInfoMediaId(item.id);
     setCopiedUrl(false);
   };
 
@@ -1070,6 +1218,7 @@ export function GigMediaManager({
           gigId,
           fileUploadId,
           section: selectSection,
+          credit: batchCredit,
         });
       }
       setSelectedUploads(new Set());
@@ -1120,11 +1269,31 @@ export function GigMediaManager({
           <FolderOpen className="mr-2 h-4 w-4" />
           Select from Uploaded
         </Button>
+        <Button
+          variant={selected ? "default" : "outline"}
+          className="pointer-coarse:h-10"
+          disabled={!selected && (hasChanges || media.length === 0)}
+          title={hasChanges ? "Save or discard the new order first" : undefined}
+          onClick={() => {
+            setSelected(selected ? null : new Set());
+            setSelectAnchor(null);
+          }}
+        >
+          <SquareCheck className="mr-2 h-4 w-4" />
+          {selected ? "Done selecting" : "Select"}
+        </Button>
 
         <p className="text-muted-foreground text-sm">
-          Drag the grip to reorder or move between Featured and Gallery, or use
-          the <MoreHorizontal className="inline h-4 w-4 align-text-bottom" />{" "}
-          menu on each item.
+          {selected ? (
+            "Click photos to select them, shift-click to select a range, then set who captured them."
+          ) : (
+            <>
+              Drag the grip to reorder or move between Featured and Gallery, or
+              use the{" "}
+              <MoreHorizontal className="inline h-4 w-4 align-text-bottom" />{" "}
+              menu on each item.
+            </>
+          )}
         </p>
       </div>
 
@@ -1157,6 +1326,7 @@ export function GigMediaManager({
             onMoveToSection={handleMoveToSection}
             deleteMediaId={deleteMediaId}
             isDeleting={deleteMedia.isPending}
+            selecting={selecting}
           />
 
           <MediaSection
@@ -1172,6 +1342,7 @@ export function GigMediaManager({
             onMoveToSection={handleMoveToSection}
             deleteMediaId={deleteMediaId}
             isDeleting={deleteMedia.isPending}
+            selecting={selecting}
           />
         </div>
 
@@ -1196,6 +1367,79 @@ export function GigMediaManager({
           )}
         </DragOverlay>
       </DndContext>
+
+      {/* Select mode actions, stuck to the bottom like the unsaved bar. */}
+      {selected && (
+        <div className="bg-background border-primary sticky bottom-3 z-20 flex flex-wrap items-center gap-2 rounded-lg border-2 p-3 shadow-lg">
+          <p className="mr-auto font-medium">{selected.size} selected</p>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setSelected(new Set(displayOrder))}
+          >
+            Select all
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              setSelected(
+                new Set(
+                  displayOrder.filter((id) => !mediaMap.get(id)?.creditName),
+                ),
+              )
+            }
+          >
+            Select uncredited
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={selected.size === 0}
+            onClick={() => setSelected(new Set())}
+          >
+            Clear
+          </Button>
+          <Button
+            size="sm"
+            disabled={selected.size === 0}
+            onClick={() => openCreditDialog([...selected])}
+          >
+            <Tag className="mr-2 h-4 w-4" />
+            Set credit
+          </Button>
+          <Button
+            size="sm"
+            disabled={selected.size === 0}
+            onClick={() => setTagIds([...selected])}
+          >
+            <Users className="mr-2 h-4 w-4" />
+            Tag artists
+          </Button>
+        </div>
+      )}
+
+      <ArtistTagDialog
+        media={
+          tagIds?.flatMap((id) => {
+            const item = mediaMap.get(id);
+            return item ? [item] : [];
+          }) ?? null
+        }
+        lineUp={lineUp}
+        onClose={() => setTagIds(null)}
+        onChanged={onRefetch}
+      />
+
+      <CreditDialog
+        ids={creditTarget?.ids ?? null}
+        initial={creditTarget?.initial ?? EMPTY_CREDIT}
+        onClose={() => setCreditTarget(null)}
+        onSaved={() => {
+          setSelected((prev) => prev && new Set());
+          onRefetch();
+        }}
+      />
 
       {/* Unsaved order: sticks to the bottom of the screen while the sections
           are in view, so Save is reachable after reordering far down a list. */}
@@ -1299,6 +1543,12 @@ export function GigMediaManager({
               </div>
             </div>
 
+            <CreditFields
+              value={batchCredit}
+              onChange={setBatchCredit}
+              idPrefix="upload-credit"
+            />
+
             {/* Upload Progress */}
             <UploadProgressList
               items={uploadItems}
@@ -1321,7 +1571,11 @@ export function GigMediaManager({
               </Button>
               <Button
                 onClick={handleUpload}
-                disabled={isUploading || pendingFiles.length === 0}
+                disabled={
+                  isUploading ||
+                  pendingFiles.length === 0 ||
+                  creditErrors(batchCredit).any
+                }
               >
                 {isUploading ? (
                   <>
@@ -1381,7 +1635,7 @@ export function GigMediaManager({
         open={!!infoMedia}
         onOpenChange={(open) => {
           if (!open) {
-            setInfoMedia(null);
+            setInfoMediaId(null);
             setViewerSelection(null);
           }
         }}
@@ -1502,6 +1756,60 @@ export function GigMediaManager({
                     </p>
                   </div>
                 )}
+
+                {/* Credit */}
+                <div className="bg-muted/50 flex items-center gap-2 rounded-lg p-2.5">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-muted-foreground text-xs font-medium uppercase">
+                      Captured by
+                    </p>
+                    <p className="truncate text-sm font-medium">
+                      {infoMedia.creditName ?? "No credit"}
+                    </p>
+                    {infoMedia.creditUrl && (
+                      <a
+                        href={infoMedia.creditUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-muted-foreground block truncate text-xs underline"
+                      >
+                        {infoMedia.creditUrl}
+                      </a>
+                    )}
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="pointer-coarse:h-10"
+                    onClick={() => openCreditDialog([infoMedia.id])}
+                  >
+                    Edit
+                  </Button>
+                </div>
+
+                {/* Tagged artists */}
+                <div className="bg-muted/50 flex items-center gap-2 rounded-lg p-2.5">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-muted-foreground text-xs font-medium uppercase">
+                      Artists
+                    </p>
+                    <p className="text-sm font-medium">
+                      {infoMedia.artists.length > 0
+                        ? infoMedia.artists
+                            .map((a) => a.artistProfile.displayName)
+                            .join(", ")
+                        : "None tagged"}
+                    </p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="pointer-coarse:h-10"
+                    onClick={() => setTagIds([infoMedia.id])}
+                  >
+                    Edit
+                  </Button>
+                </div>
 
                 {/* URL */}
                 <div className="bg-muted/50 rounded-lg p-2.5">
@@ -1705,6 +2013,12 @@ export function GigMediaManager({
               </div>
             )}
 
+            <CreditFields
+              value={batchCredit}
+              onChange={setBatchCredit}
+              idPrefix="select-credit"
+            />
+
             {/* Actions */}
             <div className="flex justify-end gap-2">
               <Button
@@ -1719,7 +2033,11 @@ export function GigMediaManager({
               </Button>
               <Button
                 onClick={handleAddSelectedUploads}
-                disabled={isAddingSelected || selectedUploads.size === 0}
+                disabled={
+                  isAddingSelected ||
+                  selectedUploads.size === 0 ||
+                  creditErrors(batchCredit).any
+                }
               >
                 {isAddingSelected ? (
                   <>
