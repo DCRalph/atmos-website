@@ -321,6 +321,7 @@ function Gallery({ gig }: { gig: DetailGig }) {
         ? { name: m.creditName, url: m.creditUrl }
         : undefined,
       artists: m.artists.map(({ artistProfile: a }) => ({
+        id: a.id,
         name: a.displayName,
         href: a.isPublished ? `/@${a.handle}` : null,
       })),
@@ -337,6 +338,7 @@ function Gallery({ gig }: { gig: DetailGig }) {
         ? { name: m.creditName, url: m.creditUrl }
         : undefined,
       artists: m.artists.map(({ artistProfile: a }) => ({
+        id: a.id,
         name: a.displayName,
         href: a.isPublished ? `/@${a.handle}` : null,
       })),

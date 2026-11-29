@@ -767,6 +767,7 @@ export function GigMediaManager({
       ? { name: item.creditName, url: item.creditUrl }
       : undefined,
     artists: item.artists.map(({ artistProfile: a }) => ({
+      id: a.id,
       name: a.displayName,
       href: a.isPublished ? `/@${a.handle}` : null,
     })),
@@ -1428,7 +1429,6 @@ export function GigMediaManager({
         }
         lineUp={lineUp}
         onClose={() => setTagIds(null)}
-        onChanged={onRefetch}
       />
 
       <CreditDialog

@@ -50,24 +50,17 @@ export function ArtistTagDialog({
   media,
   lineUp,
   onClose,
-  onChanged,
 }: {
   /** Null closes the dialog. Pass live rows so the boxes follow each save. */
   media: TaggableMedia[] | null;
   lineUp: TaggedArtist[];
   onClose: () => void;
-  onChanged: () => void;
 }) {
   return (
     <Dialog open={media !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
         {media && (
-          <ArtistTagForm
-            media={media}
-            lineUp={lineUp}
-            onClose={onClose}
-            onChanged={onChanged}
-          />
+          <ArtistTagForm media={media} lineUp={lineUp} onClose={onClose} />
         )}
       </DialogContent>
     </Dialog>
@@ -78,12 +71,10 @@ function ArtistTagForm({
   media,
   lineUp,
   onClose,
-  onChanged,
 }: {
   media: TaggableMedia[];
   lineUp: TaggedArtist[];
   onClose: () => void;
-  onChanged: () => void;
 }) {
   // Artists picked from search this session, kept listed after their tag.
   const [picked, setPicked] = useState<TaggedArtist[]>([]);
@@ -93,8 +84,12 @@ function ArtistTagForm({
     { search },
     { enabled: search.length > 0 },
   );
+  const utils = api.useUtils();
   const setTag = api.gigs.setMediaArtist.useMutation({
-    onSuccess: onChanged,
+    // Both gallery editors read `getForEditor`. Staying pending until it has
+    // refetched keeps the boxes locked, so a quick second click can't act on
+    // stale rows.
+    onSuccess: () => utils.gigs.getForEditor.invalidate(),
     onError: (error) => toast.error(error.message),
   });
 

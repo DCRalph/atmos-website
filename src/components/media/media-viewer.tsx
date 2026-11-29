@@ -20,7 +20,7 @@ export type ViewerMedia = {
   /** Who captured it, shown beside the title. */
   credit?: { name: string; url: string | null };
   /** Artists tagged in it. A null href is an unpublished profile. */
-  artists?: { name: string; href: string | null }[];
+  artists?: { id: string; name: string; href: string | null }[];
 };
 
 export type ViewerSelection = { index: number; playback?: VideoPlayback };
@@ -216,17 +216,17 @@ function ViewerContent({
       }}
     >
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-3 pt-[env(safe-area-inset-top)] md:px-6">
-        <div className="flex min-w-0 items-baseline gap-x-3 truncate py-4 text-sm">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 py-4 text-sm">
           <Dialog.Title
             className={cn(
-              "truncate",
+              "max-w-full truncate",
               (item.credit ?? item.artists?.[0]) && "max-md:hidden",
             )}
           >
             {item.alt}
           </Dialog.Title>
           {item.credit && (
-            <p className="truncate">
+            <p className="max-w-full truncate">
               <span className="text-white/60">
                 {item.type === "video" ? "Video by " : "Photo by "}
               </span>
@@ -245,10 +245,10 @@ function ViewerContent({
             </p>
           )}
           {item.artists && item.artists.length > 0 && (
-            <p className="truncate">
+            <p className="min-w-0">
               <span className="text-white/60">With </span>
               {item.artists.map((artist, i) => (
-                <Fragment key={artist.name}>
+                <Fragment key={artist.id}>
                   {i > 0 && ", "}
                   {artist.href ? (
                     <Link href={artist.href} className={link}>
