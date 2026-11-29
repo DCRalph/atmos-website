@@ -991,6 +991,8 @@ model GigMedia {
   creditUrl    String?
   /// Artists tagged in it. See `GigMediaArtist`.
   artists      GigMediaArtist[]
+  /// Anyone else tagged in it, by name. See `GigMediaPerson`.
+  people       GigMediaPerson[]
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -1010,6 +1012,18 @@ model GigMediaArtist {
   @@id([mediaId, artistProfileId])
   @@index([artistProfileId])
   @@map("gig_media_artist")
+}
+
+/// Someone without an artist profile tagged in a gig photo or video, by name
+/// only. Shown after the tagged artists, without a link.
+model GigMediaPerson {
+  mediaId   String
+  media     GigMedia @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime @default(now())
+
+  @@id([mediaId, name])
+  @@map("gig_media_person")
 }
 
 /// An email left on a gig's photo signup page, to hear when its photos are up.
