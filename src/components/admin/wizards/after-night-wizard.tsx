@@ -14,6 +14,7 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { GigMediaManager } from "~/components/admin/gig-media-manager";
+import { lineUpArtists } from "~/components/admin/media-artist-tags";
 import { gigPath } from "~/lib/gig-url";
 import { GigGate } from "./gates";
 import { gigEditorHref, gigLabel, type EditorGig } from "./gig-common";
@@ -122,6 +123,7 @@ function Steps({ gig, onRefetch }: { gig: EditorGig; onRefetch: () => void }) {
               <GigMediaManager
                 gigId={gig.id}
                 media={gig.media}
+                lineUp={lineUpArtists(gig.scheduleItems)}
                 onRefetch={() => {
                   onRefetch();
                   void utils.photoSignup.forGig.invalidate({ gigId: gig.id });

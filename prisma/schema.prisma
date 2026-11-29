@@ -616,6 +616,8 @@ model ArtistProfile {
   socials       ArtistSocial[]
   /// Every slot this artist is in, across every gig. See `GigSetArtist`.
   setAppearances GigSetArtist[]
+  /// Gig photos and videos they're tagged in. See `GigMediaArtist`.
+  mediaTags     GigMediaArtist[]
   crewMembers   CrewMember[]
   claimRequests ArtistClaimRequest[]
   /// Paperwork details. Kept off this table on purpose: see `ArtistPrivateDetails`.
@@ -983,12 +985,31 @@ model GigMedia {
   // Sorting - separate sort orders for featured and gallery sections
   section      String   @default("gallery") // "featured" or "gallery"
   sortOrder    Int      @default(0) // Sort order within section
+  /// Who captured it, shown in the gig page's viewer. Null when uncredited.
+  creditName   String?
+  /// Where the credit links to. Only set alongside creditName.
+  creditUrl    String?
+  /// Artists tagged in it. See `GigMediaArtist`.
+  artists      GigMediaArtist[]
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
   @@index([gigId, section, sortOrder])
   @@index([fileUploadId])
   @@map("gig_media")
+}
+
+/// An artist tagged in a gig photo or video, named in the gig page's viewer.
+model GigMediaArtist {
+  mediaId         String
+  media           GigMedia      @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  artistProfileId String
+  artistProfile   ArtistProfile @relation(fields: [artistProfileId], references: [id], onDelete: Cascade)
+  createdAt       DateTime      @default(now())
+
+  @@id([mediaId, artistProfileId])
+  @@index([artistProfileId])
+  @@map("gig_media_artist")
 }
 
 /// An email left on a gig's photo signup page, to hear when its photos are up.
