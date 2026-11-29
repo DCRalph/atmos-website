@@ -214,7 +214,8 @@ function TagForm({
           aria-label="Search artists or type a name"
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key !== "Enter") return;
+            // Enter also confirms an input method's composition; not a submit.
+            if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
             e.preventDefault();
             if (canAddName && !pending) pick(personRow(name));
           }}
