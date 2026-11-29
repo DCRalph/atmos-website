@@ -217,7 +217,7 @@ const artistIdsIn = (rows: ScheduleItemInput): string[] =>
  * construction except where ordering needs them, and ordering is the only thing
  * they are used for — see `toPublicLineUp`.
  */
-/** The artists tagged in each gig media row, for the editor and the gig page. */
+/** Who is tagged in each gig media row, for the editor and the gig page. */
 const MEDIA_ARTISTS_INCLUDE = {
   artists: {
     orderBy: { createdAt: "asc" },
@@ -228,10 +228,12 @@ const MEDIA_ARTISTS_INCLUDE = {
           handle: true,
           displayName: true,
           isPublished: true,
+          avatarFileId: true,
         },
       },
     },
   },
+  people: { orderBy: { createdAt: "asc" }, select: { name: true } },
 } satisfies Prisma.GigMediaInclude;
 
 const LINE_UP_SELECT = {
@@ -1779,6 +1781,31 @@ export const gigsRouter = createTRPCRouter({
             mediaId: { in: input.mediaIds },
             artistProfileId: input.artistProfileId,
           },
+        });
+      }
+    }),
+
+  /** Tags someone by name (no artist profile) on every media id given, or untags them. */
+  setMediaPerson: adminProcedure
+    .input(
+      z.object({
+        mediaIds: z.array(z.string()).min(1).max(10_000),
+        name: z.string().trim().min(1).max(80),
+        tagged: z.boolean(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      if (input.tagged) {
+        await ctx.db.gigMediaPerson.createMany({
+          data: input.mediaIds.map((mediaId) => ({
+            mediaId,
+            name: input.name,
+          })),
+          skipDuplicates: true,
+        });
+      } else {
+        await ctx.db.gigMediaPerson.deleteMany({
+          where: { mediaId: { in: input.mediaIds }, name: input.name },
         });
       }
     }),

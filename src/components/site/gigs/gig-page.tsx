@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { api } from "~/trpc/react";
 import { cn } from "~/lib/utils";
+import { taggedPeople, type TaggedPerson } from "~/lib/media-tags";
 import { gigPath } from "~/lib/gig-url";
 import {
   buildMediaUrl,
@@ -27,7 +28,7 @@ import {
 } from "~/lib/media-url";
 import { venueMapsUrl } from "~/lib/venue";
 import { LexicalContent } from "~/components/lexical";
-import { Lineup } from "./lineup";
+import { Avatar, Lineup } from "./lineup";
 import { BuyPanel } from "~/components/ticketing/buy-panel";
 import { NewsletterForm } from "../newsletter-form";
 import { useHoverCursor } from "../hover-cursor";
@@ -304,6 +305,50 @@ function TicketsBlock({ gig }: { gig: DetailGig }) {
   return null;
 }
 
+/** How many tagged faces a grid tile shows before "+N". */
+const TILE_FACES = 3;
+
+/**
+ * Who shot a grid tile and who is in it, along its bottom edge. Fades in on
+ * hover with a mouse and stays on for touch, where there is no hover.
+ */
+function TileCredit({
+  credit,
+  tagged,
+}: {
+  credit: { name: string } | undefined;
+  tagged: TaggedPerson[];
+}) {
+  if (!credit && tagged.length === 0) return null;
+  const extra = tagged.length - TILE_FACES;
+  return (
+    <span className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-linear-to-t from-black/85 to-transparent px-2.5 pt-10 pb-2.5 text-left opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:opacity-100">
+      <span className="t-label min-w-0 truncate text-[10px] text-white/85">
+        {credit?.name}
+      </span>
+      {tagged.length > 0 && (
+        <span className="flex shrink-0 items-center">
+          {tagged.slice(0, TILE_FACES).map((person) => (
+            <Avatar
+              key={person.id}
+              profile={{
+                displayName: person.name,
+                avatarFileId: person.avatarFileId,
+              }}
+              className="-ml-2 size-6 bg-neutral-800 text-[9px] ring-2 ring-black first:ml-0"
+            />
+          ))}
+          {extra > 0 && (
+            <span className="relative -ml-2 flex size-6 items-center justify-center rounded-full bg-neutral-800 text-[10px] font-semibold text-white tabular-nums ring-2 ring-black">
+              +{extra}
+            </span>
+          )}
+        </span>
+      )}
+    </span>
+  );
+}
+
 /** Uploaded gig media, with uncropped video playback and a shared larger viewer. */
 function Gallery({ gig }: { gig: DetailGig }) {
   const [selection, setSelection] = useState<ViewerSelection | null>(null);
@@ -320,11 +365,7 @@ function Gallery({ gig }: { gig: DetailGig }) {
       credit: m.creditName
         ? { name: m.creditName, url: m.creditUrl }
         : undefined,
-      artists: m.artists.map(({ artistProfile: a }) => ({
-        id: a.id,
-        name: a.displayName,
-        href: a.isPublished ? `/@${a.handle}` : null,
-      })),
+      tagged: taggedPeople(m),
     }));
   const videos = gig.media
     .filter((m) => m.type === "video")
@@ -337,11 +378,7 @@ function Gallery({ gig }: { gig: DetailGig }) {
       credit: m.creditName
         ? { name: m.creditName, url: m.creditUrl }
         : undefined,
-      artists: m.artists.map(({ artistProfile: a }) => ({
-        id: a.id,
-        name: a.displayName,
-        href: a.isPublished ? `/@${a.handle}` : null,
-      })),
+      tagged: taggedPeople(m),
     }));
 
   const media = [...photos, ...videos];
@@ -371,10 +408,10 @@ function Gallery({ gig }: { gig: DetailGig }) {
             key={m.id}
             type="button"
             onClick={() => setSelection({ index: i })}
-            aria-label={`Open photo ${i + 1}`}
+            aria-label={`Open photo ${i + 1}${m.credit ? `, by ${m.credit.name}` : ""}`}
             {...cursor.targets}
             className={cn(
-              "relative overflow-hidden bg-white/5",
+              "group relative overflow-hidden bg-white/5",
               cursor.targets.className,
               i === 0 ? "col-span-2 row-span-2 aspect-square" : "aspect-square",
             )}
@@ -392,6 +429,7 @@ function Gallery({ gig }: { gig: DetailGig }) {
               }
               className="object-cover transition-transform duration-500 ease-out hover:scale-[1.03]"
             />
+            <TileCredit credit={m.credit} tagged={m.tagged} />
           </button>
         ))}
         {videos.map((v, i) => (

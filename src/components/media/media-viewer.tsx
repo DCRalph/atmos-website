@@ -9,6 +9,7 @@ import useEmblaCarousel, {
 } from "embla-carousel-react";
 import { ChevronLeft, ChevronRight, Download, Play, X } from "lucide-react";
 import { cn } from "~/lib/utils";
+import type { TaggedPerson } from "~/lib/media-tags";
 import { VideoPlayer, type VideoPlayback } from "./video-player";
 
 export type ViewerMedia = {
@@ -19,8 +20,8 @@ export type ViewerMedia = {
   download?: string;
   /** Who captured it, shown beside the title. */
   credit?: { name: string; url: string | null };
-  /** Artists tagged in it. A null href is an unpublished profile. */
-  artists?: { id: string; name: string; href: string | null }[];
+  /** People tagged in it. A null href shows the name without a link. */
+  tagged?: TaggedPerson[];
 };
 
 export type ViewerSelection = { index: number; playback?: VideoPlayback };
@@ -220,7 +221,7 @@ function ViewerContent({
           <Dialog.Title
             className={cn(
               "max-w-full truncate",
-              (item.credit ?? item.artists?.[0]) && "max-md:hidden",
+              (item.credit ?? item.tagged?.[0]) && "max-md:hidden",
             )}
           >
             {item.alt}
@@ -244,18 +245,18 @@ function ViewerContent({
               )}
             </p>
           )}
-          {item.artists && item.artists.length > 0 && (
+          {item.tagged && item.tagged.length > 0 && (
             <p className="min-w-0">
               <span className="text-white/60">With </span>
-              {item.artists.map((artist, i) => (
-                <Fragment key={artist.id}>
+              {item.tagged.map((person, i) => (
+                <Fragment key={person.id}>
                   {i > 0 && ", "}
-                  {artist.href ? (
-                    <Link href={artist.href} className={link}>
-                      {artist.name}
+                  {person.href ? (
+                    <Link href={person.href} className={link}>
+                      {person.name}
                     </Link>
                   ) : (
-                    artist.name
+                    person.name
                   )}
                 </Fragment>
               ))}

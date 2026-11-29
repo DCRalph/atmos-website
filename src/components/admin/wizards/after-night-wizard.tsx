@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { GigMediaManager } from "~/components/admin/gig-media-manager";
-import { lineUpArtists } from "~/components/admin/media-artist-tags";
+import { lineUpArtists } from "~/components/admin/media-tags";
 import { gigPath } from "~/lib/gig-url";
 import { GigGate } from "./gates";
 import { gigEditorHref, gigLabel, type EditorGig } from "./gig-common";

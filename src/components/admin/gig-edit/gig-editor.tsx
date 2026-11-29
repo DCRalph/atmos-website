@@ -22,7 +22,7 @@ import { GigMediaManager } from "~/components/admin/gig-media-manager";
 import {
   lineUpArtists,
   type TaggedArtist,
-} from "~/components/admin/media-artist-tags";
+} from "~/components/admin/media-tags";
 import { SaveBar } from "~/components/admin/save-status";
 import { SectionNav } from "~/components/admin/section-nav/section-nav";
 import { Button } from "~/components/ui/button";
@@ -101,6 +101,7 @@ type MediaRow = {
   creditName: string | null;
   creditUrl: string | null;
   artists: { artistProfile: TaggedArtist }[];
+  people: { name: string }[];
   fileUpload: {
     id: string;
     url: string;

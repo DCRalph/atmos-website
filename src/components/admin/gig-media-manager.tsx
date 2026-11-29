@@ -102,10 +102,8 @@ import {
   creditErrors,
 } from "~/components/admin/media-credit";
 import type { PhotoCreditInput } from "~/lib/photo-credit";
-import {
-  ArtistTagDialog,
-  type TaggedArtist,
-} from "~/components/admin/media-artist-tags";
+import { taggedPeople } from "~/lib/media-tags";
+import { TagDialog, type TaggedArtist } from "~/components/admin/media-tags";
 
 type MediaItem = {
   id: string;
@@ -116,6 +114,7 @@ type MediaItem = {
   creditName: string | null;
   creditUrl: string | null;
   artists: { artistProfile: TaggedArtist }[];
+  people: { name: string }[];
   fileUploadId?: string | null;
   fileUpload: {
     id: string;
@@ -299,6 +298,7 @@ function SortableMediaItem({
   const url = getMediaDisplayUrl(item);
   const isVideo = item.type === "video";
   const isSelected = selecting?.selected.has(item.id) ?? false;
+  const tagged = taggedPeople(item);
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -546,15 +546,12 @@ function SortableMediaItem({
         </div>
       )}
 
-      {/* Credit and tagged artists, with the credit always shown while
+      {/* Credit and tagged people, with the credit always shown while
           selecting so gaps stand out; file name on hover */}
-      {(item.creditName ??
-        selecting ??
-        item.artists[0] ??
-        item.fileUpload?.name) && (
+      {(item.creditName ?? selecting ?? tagged[0] ?? item.fileUpload?.name) && (
         <div
           className={`pointer-events-none absolute right-0 bottom-0 left-0 bg-linear-to-t from-black/80 to-transparent p-2 transition-opacity ${
-            item.creditName || selecting || item.artists.length > 0
+            item.creditName || selecting || tagged.length > 0
               ? ""
               : "opacity-0 group-hover:opacity-100"
           }`}
@@ -571,10 +568,9 @@ function SortableMediaItem({
               <p className="truncate text-xs text-amber-400">No credit</p>
             )
           )}
-          {item.artists.length > 0 && (
+          {tagged.length > 0 && (
             <p className="truncate text-xs text-white/70">
-              With{" "}
-              {item.artists.map((a) => a.artistProfile.displayName).join(", ")}
+              With {tagged.map((person) => person.name).join(", ")}
             </p>
           )}
         </div>
@@ -766,12 +762,12 @@ export function GigMediaManager({
     credit: item.creditName
       ? { name: item.creditName, url: item.creditUrl }
       : undefined,
-    artists: item.artists.map(({ artistProfile: a }) => ({
-      id: a.id,
-      name: a.displayName,
-      href: a.isPublished ? `/@${a.handle}` : null,
-    })),
+    tagged: taggedPeople(item),
   }));
+  // Names tagged anywhere on this gig, so the tag dialog can offer them again.
+  const gigPeople = [
+    ...new Set(media.flatMap((item) => item.people.map((p) => p.name))),
+  ];
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isSelectDialogOpen, setIsSelectDialogOpen] = useState(false);
@@ -1415,12 +1411,12 @@ export function GigMediaManager({
             onClick={() => setTagIds([...selected])}
           >
             <Users className="mr-2 h-4 w-4" />
-            Tag artists
+            Tag people
           </Button>
         </div>
       )}
 
-      <ArtistTagDialog
+      <TagDialog
         media={
           tagIds?.flatMap((id) => {
             const item = mediaMap.get(id);
@@ -1428,6 +1424,7 @@ export function GigMediaManager({
           }) ?? null
         }
         lineUp={lineUp}
+        gigPeople={gigPeople}
         onClose={() => setTagIds(null)}
       />
 
@@ -1787,18 +1784,16 @@ export function GigMediaManager({
                   </Button>
                 </div>
 
-                {/* Tagged artists */}
+                {/* Tagged people */}
                 <div className="bg-muted/50 flex items-center gap-2 rounded-lg p-2.5">
                   <div className="min-w-0 flex-1">
                     <p className="text-muted-foreground text-xs font-medium uppercase">
-                      Artists
+                      People
                     </p>
                     <p className="text-sm font-medium">
-                      {infoMedia.artists.length > 0
-                        ? infoMedia.artists
-                            .map((a) => a.artistProfile.displayName)
-                            .join(", ")
-                        : "None tagged"}
+                      {taggedPeople(infoMedia)
+                        .map((person) => person.name)
+                        .join(", ") || "None tagged"}
                     </p>
                   </div>
                   <Button
