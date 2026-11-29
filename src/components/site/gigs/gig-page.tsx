@@ -28,7 +28,7 @@ import {
 } from "~/lib/media-url";
 import { venueMapsUrl } from "~/lib/venue";
 import { LexicalContent } from "~/components/lexical";
-import { Avatar, Lineup } from "./lineup";
+import { ArtistDialog, Avatar, Lineup } from "./lineup";
 import { BuyPanel } from "~/components/ticketing/buy-panel";
 import { NewsletterForm } from "../newsletter-form";
 import { useHoverCursor } from "../hover-cursor";
@@ -309,43 +309,118 @@ function TicketsBlock({ gig }: { gig: DetailGig }) {
 const TILE_FACES = 3;
 
 /**
- * Who shot a grid tile and who is in it, along its bottom edge. Fades in on
- * hover with a mouse and stays on for touch, where there is no hover.
+ * Who shot a grid tile and who is in it, along its bottom edge. A tagged
+ * artist's face opens the same dialog as the line-up, switching between the
+ * photo's tagged artists; people tagged by name are just a letter.
  */
 function TileCredit({
+  gigId,
   credit,
   tagged,
 }: {
+  gigId: string;
   credit: { name: string } | undefined;
   tagged: TaggedPerson[];
 }) {
+  const [index, setIndex] = useState<number | null>(null);
+  const [open, setOpen] = useState(false);
+  // The photo's artists as line-up entries, for the dialog and its switcher.
+  const artists = tagged.flatMap((person) =>
+    person.handle
+      ? [
+          {
+            id: person.id,
+            role: null,
+            artistProfile: {
+              handle: person.handle,
+              displayName: person.name,
+              avatarFileId: person.avatarFileId,
+            },
+          },
+        ]
+      : [],
+  );
+  const selected = index === null ? undefined : artists[index];
+  const summary = api.artistProfiles.publicSummary.useQuery(
+    { handle: selected?.artistProfile.handle ?? "" },
+    { enabled: selected !== undefined, staleTime: 5 * 60_000 },
+  );
+
   if (!credit && tagged.length === 0) return null;
-  const extra = tagged.length - TILE_FACES;
+  const openArtist = (id: string) => {
+    setIndex(artists.findIndex((a) => a.id === id));
+    setOpen(true);
+  };
+  const shown = tagged.slice(0, TILE_FACES);
+  const hidden = tagged.slice(TILE_FACES);
+  // "+N" opens the first hidden artist; the switcher reaches the rest.
+  const firstHiddenArtist = hidden.find((person) => person.handle);
+
   return (
-    <span className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-linear-to-t from-black/85 to-transparent px-2.5 pt-10 pb-2.5 text-left opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:opacity-100">
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-linear-to-t from-black/85 to-transparent px-2.5 pt-10 pb-2.5">
       <span className="t-label min-w-0 truncate text-[10px] text-white/85">
         {credit?.name}
       </span>
       {tagged.length > 0 && (
-        <span className="flex shrink-0 items-center">
-          {tagged.slice(0, TILE_FACES).map((person) => (
-            <Avatar
-              key={person.id}
-              profile={{
-                displayName: person.name,
-                avatarFileId: person.avatarFileId,
-              }}
-              className="-ml-2 size-6 bg-neutral-800 text-[9px] ring-2 ring-black first:ml-0"
-            />
-          ))}
-          {extra > 0 && (
-            <span className="relative -ml-2 flex size-6 items-center justify-center rounded-full bg-neutral-800 text-[10px] font-semibold text-white tabular-nums ring-2 ring-black">
-              +{extra}
-            </span>
+        <span className="pointer-events-auto flex shrink-0 items-center">
+          {shown.map((person) =>
+            person.handle ? (
+              <button
+                key={person.id}
+                type="button"
+                title={person.name}
+                aria-label={person.name}
+                onClick={() => openArtist(person.id)}
+                className="relative -ml-2 rounded-full ring-2 ring-black transition-[translate,box-shadow] duration-150 first:ml-0 hover:z-10 hover:-translate-y-0.5 hover:ring-white/70"
+              >
+                <Avatar
+                  profile={{
+                    displayName: person.name,
+                    avatarFileId: person.avatarFileId,
+                  }}
+                  className="size-7 bg-neutral-800 text-[10px]"
+                />
+              </button>
+            ) : (
+              <Avatar
+                key={person.id}
+                profile={{
+                  displayName: person.name,
+                  avatarFileId: person.avatarFileId,
+                }}
+                className="-ml-2 size-7 bg-neutral-800 text-[10px] ring-2 ring-black first:ml-0"
+              />
+            ),
           )}
+          {hidden.length > 0 &&
+            (firstHiddenArtist ? (
+              <button
+                type="button"
+                aria-label={`${hidden.length} more`}
+                onClick={() => openArtist(firstHiddenArtist.id)}
+                className="relative -ml-2 flex size-7 items-center justify-center rounded-full bg-neutral-800 text-[10px] font-semibold text-white tabular-nums ring-2 ring-black hover:ring-white/70"
+              >
+                +{hidden.length}
+              </button>
+            ) : (
+              <span className="relative -ml-2 flex size-7 items-center justify-center rounded-full bg-neutral-800 text-[10px] font-semibold text-white tabular-nums ring-2 ring-black">
+                +{hidden.length}
+              </span>
+            ))}
         </span>
       )}
-    </span>
+      {index !== null && selected ? (
+        <ArtistDialog
+          gigId={gigId}
+          lineUp={artists}
+          index={index}
+          onSelect={setIndex}
+          summary={summary.data}
+          open={open}
+          onOpenChange={setOpen}
+        />
+      ) : null}
+    </div>
   );
 }
 
@@ -404,33 +479,38 @@ function Gallery({ gig }: { gig: DetailGig }) {
       </div>
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         {photos.map((m, i) => (
-          <button
+          // The photo and its tagged faces are sibling buttons: a button
+          // can't hold another.
+          <div
             key={m.id}
-            type="button"
-            onClick={() => setSelection({ index: i })}
-            aria-label={`Open photo ${i + 1}${m.credit ? `, by ${m.credit.name}` : ""}`}
-            {...cursor.targets}
             className={cn(
-              "group relative overflow-hidden bg-white/5",
-              cursor.targets.className,
+              "relative overflow-hidden bg-white/5",
               i === 0 ? "col-span-2 row-span-2 aspect-square" : "aspect-square",
             )}
           >
-            <Image
-              src={m.src}
-              alt=""
-              fill
-              // Tiles are square crops of mostly 3:2 shots, so ask for ~1.5x
-              // the tile width. The first tile spans two columns.
-              sizes={
-                i === 0
-                  ? "(min-width: 768px) 75vw, 150vw"
-                  : "(min-width: 768px) 38vw, 75vw"
-              }
-              className="object-cover transition-transform duration-500 ease-out hover:scale-[1.03]"
-            />
-            <TileCredit credit={m.credit} tagged={m.tagged} />
-          </button>
+            <button
+              type="button"
+              onClick={() => setSelection({ index: i })}
+              aria-label={`Open photo ${i + 1}${m.credit ? `, by ${m.credit.name}` : ""}`}
+              {...cursor.targets}
+              className={cn("absolute inset-0", cursor.targets.className)}
+            >
+              <Image
+                src={m.src}
+                alt=""
+                fill
+                // Tiles are square crops of mostly 3:2 shots, so ask for ~1.5x
+                // the tile width. The first tile spans two columns.
+                sizes={
+                  i === 0
+                    ? "(min-width: 768px) 75vw, 150vw"
+                    : "(min-width: 768px) 38vw, 75vw"
+                }
+                className="object-cover transition-transform duration-500 ease-out hover:scale-[1.03]"
+              />
+            </button>
+            <TileCredit gigId={gig.id} credit={m.credit} tagged={m.tagged} />
+          </div>
         ))}
         {videos.map((v, i) => (
           <VideoPlayer

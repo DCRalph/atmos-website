@@ -5,6 +5,8 @@ export type TaggedPerson = {
   name: string;
   /** Their artist page. Null for an unpublished profile or a name-only tag. */
   href: string | null;
+  /** An artist's handle, published or not. Null for a name-only tag. */
+  handle: string | null;
   /** An artist's face. Null shows their first letter. */
   avatarFileId: string | null;
 };
@@ -30,12 +32,14 @@ export function taggedPeople(media: {
       id: `artist:${a.id}`,
       name: a.displayName,
       href: a.isPublished ? `/@${a.handle}` : null,
+      handle: a.handle,
       avatarFileId: a.avatarFileId,
     })),
     ...media.people.map(({ name }) => ({
       id: `person:${name}`,
       name,
       href: null,
+      handle: null,
       avatarFileId: null,
     })),
   ];
