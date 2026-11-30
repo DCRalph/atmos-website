@@ -79,7 +79,7 @@ function Timeline({
         >
           <span
             className={cn(
-              "size-2 self-center rounded-full bg-current",
+              "aspect-square size-2 shrink-0 self-center rounded-full bg-current",
               row.tone === "plain"
                 ? "text-muted-foreground"
                 : toneText(row.tone),
@@ -218,7 +218,7 @@ export function ScanDialog({
       }
     >
       {earlier ? (
-        <p className="border-l-2 border-amber-400 py-0.5 pl-3">
+        <p className="border-warning border-l-2 py-0.5 pl-3">
           This ticket came in {minutesEarlier}{" "}
           {minutesEarlier === 1 ? "minute" : "minutes"} earlier
           {earlier.device ? ` at ${earlier.device}` : ""}.
@@ -449,7 +449,7 @@ function ScanActions({
           <select
             value={reason}
             onChange={(e) => setReason(e.target.value as DenyReasonValue)}
-            className="dark:bg-input/30 border-input h-8 rounded-md border bg-transparent px-2 text-sm"
+            className="bg-input/30 border-input shadow-recess h-8 rounded-md border px-2 text-sm"
             aria-label="Reason"
           >
             {DENY_REASONS.map((option) => (
@@ -568,7 +568,7 @@ function ScanActions({
         <Button
           size="sm"
           variant="outline"
-          className="ml-auto text-red-400 hover:text-red-400"
+          className="text-danger hover:text-danger ml-auto"
           disabled={busy}
           onClick={() => setForm("refuse")}
         >

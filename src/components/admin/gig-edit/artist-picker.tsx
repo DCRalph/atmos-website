@@ -2,7 +2,8 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { Loader2, Plus, Search, UserPlus } from "lucide-react";
+import { Plus, Search, UserPlus } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import {
@@ -163,7 +164,7 @@ export function ArtistPicker({
               className="w-full pr-9 pl-9"
             />
             {search.isFetching ? (
-              <Loader2 className="text-muted-foreground absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 animate-spin" />
+              <Pending className="text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2" />
             ) : null}
           </div>
 

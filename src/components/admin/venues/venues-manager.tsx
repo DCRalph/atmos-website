@@ -5,7 +5,6 @@ import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent } from "~/components/ui/card";
 import { DataTable, type DataTableColumn } from "~/components/data-table";
 import { useConfirm } from "~/components/confirm-provider";
 import { VenueDialog } from "./venue-dialog";
@@ -90,25 +89,23 @@ export function VenuesManager() {
   ];
 
   return (
-    <Card>
-      <CardContent className="space-y-4 pt-6">
-        <div className="flex justify-end">
-          <Button onClick={() => setEditing(null)}>
-            <Plus className="h-4 w-4" aria-hidden />
-            Add venue
-          </Button>
-        </div>
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        <Button onClick={() => setEditing(null)}>
+          <Plus className="h-4 w-4" aria-hidden />
+          Add venue
+        </Button>
+      </div>
 
-        <DataTable
-          columns={columns}
-          data={rows}
-          getRowId={(row) => row.id}
-          isLoading={venues.isLoading}
-          isFetching={venues.isFetching}
-          storageKey="admin-venues"
-          emptyMessage="No venues yet"
-        />
-      </CardContent>
+      <DataTable
+        columns={columns}
+        data={rows}
+        getRowId={(row) => row.id}
+        isLoading={venues.isLoading}
+        isFetching={venues.isFetching}
+        storageKey="admin-venues"
+        emptyMessage="No venues yet"
+      />
 
       <VenueDialog
         open={editing !== undefined}
@@ -118,6 +115,6 @@ export function VenuesManager() {
         venue={editing ?? undefined}
         onSaved={() => setEditing(undefined)}
       />
-    </Card>
+    </div>
   );
 }

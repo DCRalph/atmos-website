@@ -56,7 +56,7 @@ export function GigTasks({ gigId }: { gigId: string }) {
       {owners.map((owner) => (
         <p
           key={owner.userId}
-          className="border-destructive/30 rounded border p-3 text-sm"
+          className="border-warning-border bg-warning-soft rounded-lg border p-3 text-sm"
         >
           {tasks.find((t) => t.assigneeId === owner.userId)?.assignee?.name}{" "}
           owns {owner.count} of {owner.total} tasks on the longest dependency
@@ -64,12 +64,12 @@ export function GigTasks({ gigId }: { gigId: string }) {
         </p>
       ))}
       {apply ? (
-        <div className="max-w-lg rounded border p-4">
+        <div className="bg-card bg-sheen shadow-glass-panel max-w-lg rounded-lg border p-4">
           <ApplyPlaybook gigId={gigId} onDone={() => setApply(false)} />
         </div>
       ) : null}
       {premortem.data ? (
-        <div className="rounded border p-4 text-sm">
+        <div className="bg-card bg-sheen shadow-glass-panel rounded-lg border p-4 text-sm">
           <p className="font-medium">{premortem.data.summary}</p>
           {premortem.data.suggestions.map((s, i) => (
             <p className="mt-2" key={i}>

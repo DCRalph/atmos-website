@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Loader2, Plus } from "lucide-react";
+import { ArrowLeft, Palette, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { api } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
-import { Badge } from "~/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { EmptyState } from "~/components/ui/empty-state";
+import { Pending } from "~/components/ui/pending";
+import { StatusBadge } from "~/components/ui/status-badge";
 import { ThemeSwatch } from "~/components/artist-themes/theme-swatch";
 
 export function DashboardThemesView() {
@@ -22,91 +23,82 @@ export function DashboardThemesView() {
   });
 
   return (
-    <div className="bg-background min-h-dvh px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-5xl">
-        <div className="mb-6 flex items-center gap-3">
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/dashboard">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Dashboard
-            </Link>
-          </Button>
-          <h1 className="text-2xl font-bold">Themes</h1>
-          <div className="ml-auto">
-            <Button
-              onClick={() => createMut.mutate({ name: "New theme" })}
-              disabled={createMut.isPending}
-            >
-              {createMut.isPending ? (
-                <Loader2 className="mr-1 h-4 w-4 animate-spin" />
-              ) : (
-                <Plus className="mr-1 h-4 w-4" />
-              )}
-              New theme
-            </Button>
-          </div>
-        </div>
-
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle className="text-base">My themes</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {mineQ.isLoading ? (
-              <Loading />
-            ) : mineQ.data?.length ? (
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {mineQ.data.map((t) => (
-                  <ThemeSummaryCard
-                    key={t.id}
-                    theme={t}
-                    href={`/dashboard/themes/${t.id}`}
-                  />
-                ))}
-              </div>
-            ) : (
-              <p className="text-muted-foreground text-sm">
-                You don&apos;t have any themes yet. Create one or duplicate a
-                public theme below.
-              </p>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">
-              Browse public & starters
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {publicQ.isLoading ? (
-              <Loading />
-            ) : (
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {(publicQ.data ?? []).map((t) => (
-                  <ThemeSummaryCard
-                    key={t.id}
-                    theme={t}
-                    // public themes aren't editable; link to your profile with
-                    // themeId query to select
-                    href={`/dashboard/themes?browse=${t.id}`}
-                    disableEdit
-                  />
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+    <main className="mx-auto w-full max-w-3xl px-5 pt-4 pb-10">
+      <Button variant="ghost" size="sm" className="-ml-2.5" asChild>
+        <Link href="/dashboard">
+          <ArrowLeft className="size-4" />
+          Dashboard
+        </Link>
+      </Button>
+      <div className="mt-2 flex items-center justify-between gap-3">
+        <h1 className="text-[28px] leading-tight font-bold tracking-tight">
+          Themes
+        </h1>
+        <Button
+          className="h-11"
+          onClick={() => createMut.mutate({ name: "New theme" })}
+          disabled={createMut.isPending}
+        >
+          {createMut.isPending ? <Pending /> : <Plus className="size-4" />}
+          New theme
+        </Button>
       </div>
-    </div>
+
+      <section className="mt-6">
+        <h2 className="text-muted-foreground mb-2 text-xs font-semibold tracking-wide uppercase">
+          Mine
+        </h2>
+        {mineQ.isLoading ? (
+          <Loading />
+        ) : mineQ.data?.length ? (
+          <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+            {mineQ.data.map((t) => (
+              <ThemeSummaryCard
+                key={t.id}
+                theme={t}
+                href={`/dashboard/themes/${t.id}`}
+              />
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            icon={Palette}
+            title="No themes yet"
+            description="Make one, or start from a public theme below."
+            className="bg-card bg-sheen shadow-glass-panel rounded-lg border"
+          />
+        )}
+      </section>
+
+      <section className="mt-8">
+        <h2 className="text-muted-foreground mb-2 text-xs font-semibold tracking-wide uppercase">
+          Public and starters
+        </h2>
+        {publicQ.isLoading ? (
+          <Loading />
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+            {(publicQ.data ?? []).map((t) => (
+              <ThemeSummaryCard
+                key={t.id}
+                theme={t}
+                // public themes aren't editable; link to your profile with
+                // themeId query to select
+                href={`/dashboard/themes?browse=${t.id}`}
+                disableEdit
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    </main>
   );
 }
 
 function Loading() {
   return (
-    <div className="text-muted-foreground flex items-center gap-2 py-4 text-sm">
-      <Loader2 className="h-4 w-4 animate-spin" /> Loading...
+    <div className="text-muted-foreground flex items-center gap-2 py-4">
+      <Pending /> Loading...
     </div>
   );
 }
@@ -130,31 +122,31 @@ function ThemeSummaryCard({
   return (
     <Link
       href={href}
-      className="hover:border-foreground/30 block rounded-md border p-3 transition"
+      className="bg-card bg-sheen shadow-glass-panel hover:border-foreground/30 block rounded-lg border p-3.5 transition-colors"
     >
       <ThemeSwatch tokens={theme.tokens} className="mb-2" />
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <div className="truncate text-sm font-medium">{theme.name}</div>
+          <div className="truncate font-medium">{theme.name}</div>
           {theme.description && (
-            <div className="text-muted-foreground line-clamp-1 text-[11px]">
+            <div className="text-muted-foreground line-clamp-1 text-xs">
               {theme.description}
             </div>
           )}
         </div>
         <div className="flex gap-1">
-          {theme.isSystem && <Badge variant="secondary">Starter</Badge>}
+          {theme.isSystem && <StatusBadge tone="info">Starter</StatusBadge>}
           {theme.isPublic && !theme.isSystem && (
-            <Badge variant="secondary">Public</Badge>
+            <StatusBadge tone="success">Public</StatusBadge>
           )}
           {!theme.isPublic && !theme.isSystem && (
-            <Badge variant="outline">Private</Badge>
+            <StatusBadge>Private</StatusBadge>
           )}
         </div>
       </div>
       {disableEdit && (
-        <p className="text-muted-foreground mt-2 text-[11px]">
-          Read-only · use the picker in your profile or duplicate from there.
+        <p className="text-muted-foreground mt-2 text-xs">
+          Read-only. Pick or duplicate it from your page.
         </p>
       )}
     </Link>

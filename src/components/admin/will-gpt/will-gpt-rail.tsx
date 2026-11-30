@@ -29,7 +29,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import { cabin } from "~/lib/fonts";
 import { cn } from "~/lib/utils";
 import { WILL_GPT_MODELS, type WillGptToolCall } from "~/lib/will-gpt";
 import { CHAT_WIDTH, useWillGpt } from "./will-gpt-provider";
@@ -124,7 +123,7 @@ export function WillGptStage({ children }: { children: React.ReactNode }) {
           "--will-gpt-width": `min(${width}px, max(${CHAT_WIDTH.min}px, 100vw - ${MIN_PAGE_WIDTH}px))`,
         } as React.CSSProperties
       }
-      className="group/stage fixed inset-0 overflow-hidden bg-black data-resizing:cursor-col-resize data-resizing:select-none"
+      className="group/stage bg-sidebar fixed inset-0 overflow-hidden data-resizing:cursor-col-resize data-resizing:select-none"
     >
       <div data-open={open || undefined} className="will-gpt-stage">
         {children}
@@ -248,12 +247,7 @@ function RailHeader() {
       <span aria-hidden className="flex size-4.5 [&_svg]:size-full">
         <Star />
       </span>
-      <h2
-        className={cn(
-          cabin.className,
-          "flex-1 text-xl font-semibold whitespace-nowrap",
-        )}
-      >
+      <h2 className="flex-1 text-lg font-semibold whitespace-nowrap">
         Will GPT
       </h2>
       <Select
@@ -267,7 +261,7 @@ function RailHeader() {
         <SelectTrigger
           size="sm"
           aria-label="Model"
-          className="min-w-0 border-transparent bg-transparent shadow-none dark:bg-transparent"
+          className="min-w-0 border-transparent bg-transparent shadow-none"
         >
           <SelectValue />
         </SelectTrigger>
@@ -381,7 +375,7 @@ function Approval({ calls }: { calls: WillGptToolCall[] }) {
   return (
     <div
       role="alert"
-      className="border-destructive/45 bg-destructive/[0.07] flex flex-col gap-2.5 rounded-lg border p-3"
+      className="border-danger-border bg-danger-soft flex flex-col gap-2.5 rounded-lg border p-3"
     >
       <p className="text-destructive flex items-center gap-2 text-[13px] font-semibold">
         <TriangleAlert className="size-3.5" />
@@ -506,7 +500,7 @@ function Composer() {
                     setFiles((files) => files.filter((_, i) => i !== index))
                   }
                   aria-label={`Remove ${file.name}`}
-                  className="bg-muted absolute -top-1 -right-1 grid size-5 place-items-center rounded-full border disabled:opacity-50"
+                  className="bg-muted absolute -top-1 -right-1 grid aspect-square size-5 shrink-0 place-items-center rounded-full border disabled:opacity-50"
                 >
                   <X className="size-3" />
                 </button>
@@ -596,7 +590,7 @@ function Composer() {
                 !text.trim() || locked || busy || !ready || !conversationId
               }
               title="Send"
-              className="bg-linear-120 from-[#ff8a3d] via-[#ff4fd8] to-[#a855f7] text-white"
+              className="will-gpt-send text-white"
             >
               <ArrowUp />
               <span className="sr-only">Send</span>

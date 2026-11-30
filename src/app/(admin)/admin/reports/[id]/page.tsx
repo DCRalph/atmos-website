@@ -64,7 +64,7 @@ export default function ReportPage() {
         </Button>
       }
     >
-      <div className="overflow-hidden rounded-lg border">
+      <div className="bg-card bg-sheen shadow-glass-panel overflow-hidden rounded-lg border">
         <div className="bg-card text-muted-foreground flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 text-xs">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span className="flex items-center gap-1.5">

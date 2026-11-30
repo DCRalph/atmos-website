@@ -11,7 +11,6 @@ import { useRouter } from "next/navigation";
 import {
   Check,
   CircleAlert,
-  Loader2,
   Palette,
   Plus,
   Redo2,
@@ -22,6 +21,7 @@ import {
 } from "lucide-react";
 import { api } from "~/trpc/react";
 import { cn } from "~/lib/utils";
+import { Pending } from "~/components/ui/pending";
 import { getBlockDef } from "~/lib/artist-blocks";
 import { GRID } from "~/lib/artist-grid";
 import { BLOCK_ICONS } from "./block-meta";
@@ -369,7 +369,7 @@ function Dock({ store, save }: { store: EditorStore; save: Save }) {
             className="t-label inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-white/25 px-4 text-[10px] text-white transition-colors hover:border-white max-sm:hidden"
           >
             {publish.isPending ? (
-              <Loader2 className="size-3.5 animate-spin" />
+              <Pending className="size-3.5" />
             ) : null}
             Publish
           </button>
@@ -435,7 +435,7 @@ function RoundDockButton({
       aria-label={label}
       title={label}
       className={cn(
-        "inline-flex size-10 shrink-0 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-30",
+        "inline-flex aspect-square size-10 shrink-0 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-30",
         className,
       )}
       {...props}
@@ -467,7 +467,7 @@ function SaveStatus({ save, compact }: { save: Save; compact?: boolean }) {
     >
       {save.state === "saving" ? (
         <>
-          <Loader2 className="size-3.5 animate-spin" />
+          <Pending className="size-3.5" />
           <span className={compact ? "max-sm:sr-only" : undefined}>Saving</span>
         </>
       ) : (
@@ -541,7 +541,7 @@ function EditorPanel({ store }: { store: EditorStore }) {
               ? store.getState().select(null)
               : store.getState().openPanel(null)
           }
-          className="inline-flex size-9 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+          className="inline-flex aspect-square size-9 shrink-0 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white"
         >
           <X className="size-4" />
         </button>

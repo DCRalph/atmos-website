@@ -74,7 +74,7 @@ export function AddPanel({ store }: { store: EditorStore }) {
                     onClick={() => addBlock(store, def.type)}
                     className="group/add flex h-full w-full flex-col items-start gap-2.5 rounded-[14px] border border-white/10 bg-white/[0.03] p-3.5 text-left transition-colors hover:border-white/35 hover:bg-white/[0.07]"
                   >
-                    <span className="inline-flex size-8 items-center justify-center rounded-full bg-white/10 text-white transition-colors group-hover/add:bg-[var(--ed)] group-hover/add:text-black">
+                    <span className="inline-flex aspect-square size-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors group-hover/add:bg-[var(--ed)] group-hover/add:text-black">
                       <Icon className="size-4" />
                     </span>
                     <span>

@@ -1,14 +1,9 @@
 "use client";
 
-import {
-  Check,
-  CircleAlert,
-  Loader2,
-  PencilLine,
-  Save,
-  Undo2,
-} from "lucide-react";
+import { Check, CircleAlert, PencilLine, Save, Undo2 } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import { Button } from "~/components/ui/button";
+import { StatusBadge, type StatusTone } from "~/components/ui/status-badge";
 import { cn } from "~/lib/utils";
 
 export type SaveStatus = "idle" | "dirty" | "saving" | "saved" | "error";
@@ -30,43 +25,44 @@ export function SaveStatusPill({
 }: SaveStatusPillProps) {
   if (status === "idle") return null;
 
-  const config = {
-    dirty: {
-      icon: <PencilLine className="h-3.5 w-3.5" />,
-      label: "Unsaved changes",
-      classes:
-        "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400",
-    },
-    saving: {
-      icon: <Loader2 className="h-3.5 w-3.5 animate-spin" />,
-      label: "Saving…",
-      classes: "border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-400",
-    },
-    saved: {
-      icon: <Check className="h-3.5 w-3.5" />,
-      label: "Saved",
-      classes:
-        "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-    },
-    error: {
-      icon: <CircleAlert className="h-3.5 w-3.5" />,
-      label: errorMessage ?? "Save failed",
-      classes: "border-destructive/40 bg-destructive/10 text-destructive",
-    },
-  }[status];
+  const config = (
+    {
+      dirty: {
+        icon: <PencilLine />,
+        label: "Unsaved changes",
+        tone: "warning",
+      },
+      saving: {
+        icon: <Pending className="opacity-100" />,
+        label: "Saving…",
+        tone: "info",
+      },
+      saved: {
+        icon: <Check />,
+        label: "Saved",
+        tone: "success",
+      },
+      error: {
+        icon: <CircleAlert />,
+        label: errorMessage ?? "Save failed",
+        tone: "danger",
+      },
+    } satisfies Record<
+      Exclude<SaveStatus, "idle">,
+      { icon: React.ReactNode; label: string; tone: StatusTone }
+    >
+  )[status];
 
   return (
     <span
       role="status"
       aria-live="polite"
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
-        config.classes,
-        className,
-      )}
+      className={cn("inline-flex min-w-0", className)}
     >
-      {config.icon}
-      <span>{config.label}</span>
+      <StatusBadge tone={config.tone} className="max-w-full">
+        {config.icon}
+        <span className="min-w-0 truncate">{config.label}</span>
+      </StatusBadge>
     </span>
   );
 }
@@ -111,11 +107,11 @@ export function SaveBar({
 }: SaveBarProps) {
   return (
     <div className="flex flex-col">
-      <div className="bg-background/95 sticky top-20 z-20 -mx-2 mb-6 flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3 backdrop-blur max-sm:top-auto max-sm:bottom-0 max-sm:order-last max-sm:-mx-4 max-sm:mt-6 max-sm:-mb-5 max-sm:flex-nowrap max-sm:gap-2 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+      <div className="frost sticky top-20 z-20 -mx-2 mb-6 flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3 max-sm:top-auto max-sm:bottom-0 max-sm:order-last max-sm:-mx-4 max-sm:mt-6 max-sm:-mb-5 max-sm:flex-nowrap max-sm:gap-2 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         <SaveStatusPill
           status={status}
           errorMessage={errorMessage}
-          className="min-w-0 max-sm:[&>span]:truncate"
+          className="min-w-0"
         />
         {message ? (
           <span
@@ -139,11 +135,7 @@ export function SaveBar({
             </Button>
           ) : null}
           <Button onClick={onSave} disabled={isSaving || disabled}>
-            {isSaving ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <Save className="size-4" />
-            )}
+            {isSaving ? <Pending /> : <Save className="size-4" />}
             {isSaving ? "Saving…" : saveLabel}
           </Button>
         </div>

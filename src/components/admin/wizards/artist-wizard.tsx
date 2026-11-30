@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Search } from "lucide-react";
+import { Search } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import { toast } from "sonner";
 
 import { api, type RouterOutputs } from "~/trpc/react";
@@ -474,7 +475,7 @@ function FindProfile({
         </div>
         {profiles.isPending ? (
           <div className="text-muted-foreground flex items-center gap-2 py-6 text-sm">
-            <Loader2 className="size-4 animate-spin" aria-hidden />
+            <Pending />
             Loading...
           </div>
         ) : list.length === 0 ? (
@@ -508,7 +509,7 @@ function FindProfile({
                       "shrink-0 text-xs",
                       profile.claimStatus === "ACTIVE"
                         ? "text-muted-foreground"
-                        : "text-amber-200",
+                        : "text-warning",
                     )}
                   >
                     {CLAIM[profile.claimStatus]}

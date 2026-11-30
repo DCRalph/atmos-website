@@ -1,18 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { Pending } from "~/components/ui/pending";
 import Link from "next/link";
 import { api } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { DataTable, type DataTableColumn } from "~/components/data-table";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
 import { SectionNav } from "~/components/admin/section-nav/section-nav";
 import { toast } from "sonner";
 import {
@@ -21,7 +15,6 @@ import {
   Check,
   FileText,
   Inbox,
-  Loader2,
   Package,
   Pencil,
   Plus,
@@ -29,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { Badge } from "~/components/ui/badge";
+import { StatusBadge } from "~/components/ui/status-badge";
 import {
   Dialog,
   DialogContent,
@@ -204,7 +198,7 @@ function createEmptyDiscountRule(): DiscountRuleForm {
 }
 
 /** One section's content, mounted only while it is open. */
-function Panel({
+function TabPane({
   open,
   children,
 }: {
@@ -517,22 +511,17 @@ export function GearRentalManager() {
       sortable: true,
       accessor: (rental) => rental.status,
       cell: (rental) => (
-        <Badge
-          variant={
+        <StatusBadge
+          tone={
             rental.status === "APPROVED"
-              ? "outline"
+              ? "success"
               : rental.status === "REJECTED"
-                ? "destructive"
-                : "default"
-          }
-          className={
-            rental.status === "APPROVED"
-              ? "border-green-500/50 text-green-500"
-              : ""
+                ? "danger"
+                : "warning"
           }
         >
           {RENTAL_STATUS_LABELS[rental.status] ?? rental.status}
-        </Badge>
+        </StatusBadge>
       ),
     },
     {
@@ -552,7 +541,7 @@ export function GearRentalManager() {
               <Button
                 size="icon"
                 variant="outline"
-                className="text-green-500"
+                className="text-success"
                 aria-label={`Approve the request from ${rental.userName}`}
                 title="Approve"
                 disabled={approveRental.isPending || rejectRental.isPending}
@@ -563,7 +552,7 @@ export function GearRentalManager() {
               <Button
                 size="icon"
                 variant="outline"
-                className="text-red-500"
+                className="text-danger"
                 aria-label={`Reject the request from ${rental.userName}`}
                 title="Reject"
                 disabled={approveRental.isPending || rejectRental.isPending}
@@ -826,9 +815,9 @@ export function GearRentalManager() {
       id: "status",
       header: "Status",
       cell: (rule) => (
-        <Badge variant={rule.isActive ? "default" : "secondary"}>
+        <StatusBadge tone={rule.isActive ? "success" : "neutral"}>
           {rule.isActive ? "Active" : "Inactive"}
-        </Badge>
+        </StatusBadge>
       ),
     },
     {
@@ -954,16 +943,16 @@ export function GearRentalManager() {
         onValueChange={setActiveTab}
       />
 
-      <Panel open={activeTab === "requests"}>
-        <Card>
-          <CardHeader>
-            <CardTitle>Rental requests</CardTitle>
-            <CardDescription>
+      <TabPane open={activeTab === "requests"}>
+        <div className="space-y-3">
+          <div>
+            <h2 className="text-lg font-semibold">Rental requests</h2>
+            <p className="text-muted-foreground text-sm">
               Approve requests only when the inventory is still available, then
               track each hire through its agreement to payment.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+            </p>
+          </div>
+          <div>
             <DataTable
               columns={rentalColumns}
               data={rentalRows}
@@ -972,18 +961,18 @@ export function GearRentalManager() {
               storageKey="admin-rental-requests"
               emptyMessage="No rental requests yet."
             />
-          </CardContent>
-        </Card>
-      </Panel>
+          </div>
+        </div>
+      </TabPane>
 
-      <Panel open={activeTab === "inventory"}>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+      <TabPane open={activeTab === "inventory"}>
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <CardTitle>Inventory items</CardTitle>
-              <CardDescription>
+              <h2 className="text-lg font-semibold">Inventory items</h2>
+              <p className="text-muted-foreground text-sm">
                 Manage the underlying stock counts that packages consume.
-              </CardDescription>
+              </p>
             </div>
             <Dialog
               open={isAddingInventoryItem}
@@ -1120,17 +1109,13 @@ export function GearRentalManager() {
                       !newInventoryItem.name.trim()
                     }
                   >
-                    {createInventoryItem.isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      "Save Item"
-                    )}
+                    {createInventoryItem.isPending ? <Pending /> : "Save Item"}
                   </Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
-          </CardHeader>
-          <CardContent>
+          </div>
+          <div>
             <Dialog
               open={!!editingInventoryItem}
               onOpenChange={(open) => !open && setEditingInventoryItem(null)}
@@ -1261,7 +1246,7 @@ export function GearRentalManager() {
                     disabled={updateInventoryItem.isPending}
                   >
                     {updateInventoryItem.isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Pending />
                     ) : (
                       "Save Changes"
                     )}
@@ -1278,19 +1263,19 @@ export function GearRentalManager() {
               storageKey="admin-rental-inventory"
               emptyMessage="No inventory items yet."
             />
-          </CardContent>
-        </Card>
-      </Panel>
+          </div>
+        </div>
+      </TabPane>
 
-      <Panel open={activeTab === "packages"}>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+      <TabPane open={activeTab === "packages"}>
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <CardTitle>Rental packages</CardTitle>
-              <CardDescription>
+              <h2 className="text-lg font-semibold">Rental packages</h2>
+              <p className="text-muted-foreground text-sm">
                 Create rentable packages by combining inventory items with the
                 quantities each package consumes.
-              </CardDescription>
+              </p>
             </div>
             <Dialog open={isAddingPackage} onOpenChange={setIsAddingPackage}>
               <DialogTrigger asChild>
@@ -1419,17 +1404,13 @@ export function GearRentalManager() {
                       !packageHasItems(newPackage)
                     }
                   >
-                    {createPackage.isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      "Save Package"
-                    )}
+                    {createPackage.isPending ? <Pending /> : "Save Package"}
                   </Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
-          </CardHeader>
-          <CardContent>
+          </div>
+          <div>
             <Dialog
               open={!!editingPackage}
               onOpenChange={(open) => !open && setEditingPackage(null)}
@@ -1567,11 +1548,7 @@ export function GearRentalManager() {
                       !packageHasItems(editingPackage)
                     }
                   >
-                    {updatePackage.isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      "Save Changes"
-                    )}
+                    {updatePackage.isPending ? <Pending /> : "Save Changes"}
                   </Button>
                 </DialogFooter>
               </DialogContent>
@@ -1585,19 +1562,19 @@ export function GearRentalManager() {
               storageKey="admin-rental-packages"
               emptyMessage="No rental packages yet."
             />
-          </CardContent>
-        </Card>
-      </Panel>
+          </div>
+        </div>
+      </TabPane>
 
-      <Panel open={activeTab === "discounts"}>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+      <TabPane open={activeTab === "discounts"}>
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <CardTitle>Discount rules</CardTitle>
-              <CardDescription>
+              <h2 className="text-lg font-semibold">Discount rules</h2>
+              <p className="text-muted-foreground text-sm">
                 Define item quantity combinations that trigger a best single
                 discount for individual-item rentals.
-              </CardDescription>
+              </p>
             </div>
             <Dialog
               open={isAddingDiscountRule}
@@ -1641,17 +1618,13 @@ export function GearRentalManager() {
                       !discountRuleHasValidDiscountValues(newDiscountRule)
                     }
                   >
-                    {createDiscountRule.isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      "Save Rule"
-                    )}
+                    {createDiscountRule.isPending ? <Pending /> : "Save Rule"}
                   </Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
-          </CardHeader>
-          <CardContent>
+          </div>
+          <div>
             <Dialog
               open={!!editingDiscountRule}
               onOpenChange={(open) => !open && setEditingDiscountRule(null)}
@@ -1699,7 +1672,7 @@ export function GearRentalManager() {
                     }
                   >
                     {updateDiscountRule.isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Pending />
                     ) : (
                       "Save Changes"
                     )}
@@ -1716,9 +1689,9 @@ export function GearRentalManager() {
               storageKey="admin-rental-discounts"
               emptyMessage="No discount rules yet."
             />
-          </CardContent>
-        </Card>
-      </Panel>
+          </div>
+        </div>
+      </TabPane>
     </div>
   );
 }

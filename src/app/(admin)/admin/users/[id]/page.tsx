@@ -11,10 +11,10 @@ import {
   FileText,
   KeyRound,
   LayoutDashboard,
-  Loader2,
   Lock,
   MonitorSmartphone,
   TriangleAlert,
+  UserX,
   XCircle,
 } from "lucide-react";
 
@@ -27,6 +27,11 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Badge } from "~/components/ui/badge";
+import { Alert } from "~/components/ui/alert";
+import { EmptyState } from "~/components/ui/empty-state";
+import { Pending } from "~/components/ui/pending";
+import { StatusBadge } from "~/components/ui/status-badge";
+import { StatTile } from "~/components/admin/stat";
 import {
   Card,
   CardContent,
@@ -66,12 +71,9 @@ export default function UserManagementPage({ params }: PageProps) {
   if (isLoading) {
     return (
       <Shell>
-        <div className="flex items-center justify-center py-12">
-          <Loader2
-            className="text-muted-foreground h-8 w-8 animate-spin"
-            aria-hidden
-          />
-          <span className="text-muted-foreground ml-2">Loading user…</span>
+        <div className="text-muted-foreground flex items-center justify-center gap-2 py-12">
+          <Pending />
+          <span>Loading user…</span>
         </div>
       </Shell>
     );
@@ -80,11 +82,7 @@ export default function UserManagementPage({ params }: PageProps) {
   if (!user) {
     return (
       <Shell>
-        <Card>
-          <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground">User not found</p>
-          </CardContent>
-        </Card>
+        <EmptyState icon={UserX} title="User not found" />
       </Shell>
     );
   }
@@ -183,15 +181,10 @@ function RestrictedView({ user }: { user: User }) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <DetailsCard user={user} />
-      <Card>
-        <CardContent className="text-muted-foreground flex items-start gap-3 pt-6 text-sm">
-          <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <p>
-            Only superadmins can view or change another admin&apos;s
-            permissions, password, sign-in methods, and sessions.
-          </p>
-        </CardContent>
-      </Card>
+      <Alert tone="info" icon={Lock} title="Superadmins only" className="h-fit">
+        Only superadmins can view or change another admin&apos;s permissions,
+        password, sign-in methods, and sessions.
+      </Alert>
     </div>
   );
 }
@@ -207,13 +200,13 @@ function ManageableView({ user }: { user: ManageableUser }) {
   return (
     <>
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Sign-in methods" value={user.accounts.length} />
-        <Stat label="Active sessions" value={user.sessions.length} />
-        <Stat
+        <StatTile label="Sign-in methods" value={user.accounts.length} />
+        <StatTile label="Active sessions" value={user.sessions.length} />
+        <StatTile
           label="Email"
           value={<VerifiedBadge verified={user.emailVerified} />}
         />
-        <Stat
+        <StatTile
           label="Last login"
           value={
             user.lastLoginAt ? (
@@ -276,28 +269,17 @@ function ManageableView({ user }: { user: ManageableUser }) {
   );
 }
 
-function Stat({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <Card className="gap-1 py-4">
-      <CardContent className="px-4">
-        <div className="text-xl font-bold">{value}</div>
-        <div className="text-muted-foreground text-xs">{label}</div>
-      </CardContent>
-    </Card>
-  );
-}
-
 function VerifiedBadge({ verified }: { verified: boolean }) {
   return verified ? (
-    <Badge variant="outline" className="text-xs text-green-600">
-      <CheckCircle2 className="mr-1 h-3 w-3" aria-hidden />
+    <StatusBadge tone="success">
+      <CheckCircle2 aria-hidden />
       Verified
-    </Badge>
+    </StatusBadge>
   ) : (
-    <Badge variant="outline" className="text-xs">
-      <XCircle className="mr-1 h-3 w-3" aria-hidden />
+    <StatusBadge>
+      <XCircle aria-hidden />
       Unverified
-    </Badge>
+    </StatusBadge>
   );
 }
 
@@ -306,7 +288,6 @@ function DetailsCard({ user }: { user: User }) {
     <Card>
       <CardHeader>
         <CardTitle>Details</CardTitle>
-        <CardDescription>Basic user information</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="space-y-2">
@@ -458,14 +439,7 @@ function PermissionsCard({ user }: { user: ManageableUser }) {
             disabled={setPermissions.isPending}
             className="w-full"
           >
-            {setPermissions.isPending ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Updating…
-              </>
-            ) : (
-              "Save permissions"
-            )}
+            {setPermissions.isPending ? "Updating…" : "Save permissions"}
           </Button>
         )}
       </CardContent>
@@ -607,9 +581,7 @@ function PasswordCard({ user }: { user: ManageableUser }) {
               }
             }}
           >
-            {setPasswordMutation.isPending ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : null}
+            {setPasswordMutation.isPending ? <Pending /> : null}
             Set password
           </Button>
           <Button
@@ -617,9 +589,7 @@ function PasswordCard({ user }: { user: ManageableUser }) {
             disabled={sendReset.isPending}
             onClick={() => sendReset.mutate({ id: user.id })}
           >
-            {sendReset.isPending ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : null}
+            {sendReset.isPending ? <Pending /> : null}
             Email reset link
           </Button>
         </div>
@@ -646,11 +616,13 @@ function SessionsCard({ user }: { user: ManageableUser }) {
   });
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-start justify-between gap-4">
+    <section className="flex flex-col gap-3">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <CardTitle>Sessions</CardTitle>
-          <CardDescription>Devices currently signed in</CardDescription>
+          <h2 className="text-sm font-semibold">Sessions</h2>
+          <p className="text-muted-foreground text-sm">
+            Devices currently signed in
+          </p>
         </div>
         <Button
           variant="outline"
@@ -668,16 +640,14 @@ function SessionsCard({ user }: { user: ManageableUser }) {
         >
           Sign out everywhere
         </Button>
-      </CardHeader>
-      <CardContent>
-        <SessionsTable
-          sessions={user.sessions}
-          storageKey="admin-user-sessions"
-          isRevoking={revokeOne.isPending}
-          onRevoke={(sessionId) => revokeOne.mutate({ id: user.id, sessionId })}
-        />
-      </CardContent>
-    </Card>
+      </div>
+      <SessionsTable
+        sessions={user.sessions}
+        storageKey="admin-user-sessions"
+        isRevoking={revokeOne.isPending}
+        onRevoke={(sessionId) => revokeOne.mutate({ id: user.id, sessionId })}
+      />
+    </section>
   );
 }
 
@@ -771,9 +741,7 @@ function DangerCard({ user }: { user: ManageableUser }) {
               if (ok) deleteUser.mutate({ id: user.id });
             }}
           >
-            {deleteUser.isPending ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : null}
+            {deleteUser.isPending ? <Pending /> : null}
             Delete
           </Button>
         </DangerRow>

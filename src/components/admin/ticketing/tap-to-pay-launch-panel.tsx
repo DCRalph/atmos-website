@@ -1,8 +1,9 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { Pending } from "~/components/ui/pending";
+import { StatTile } from "~/components/admin/stat";
 import { api } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
 import { Skeleton } from "~/components/ui/skeleton";
@@ -61,25 +62,28 @@ export function TapToPayLaunchPanel() {
         </p>
       </div>
 
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label="Eligible staff" value={data.eligible} />
-        <Stat label="Pushed" value={data.pushed} total={data.eligible} />
-        <Stat label="Emailed" value={data.emailed} total={data.eligible} />
-        <Stat
-          label="Seen the splash"
-          value={data.splashSeen}
-          total={data.eligible}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <StatTile label="Eligible staff" value={data.eligible} />
+        <StatTile
+          label="Pushed"
+          value={<OutOf value={data.pushed} total={data.eligible} />}
         />
-      </dl>
+        <StatTile
+          label="Emailed"
+          value={<OutOf value={data.emailed} total={data.eligible} />}
+        />
+        <StatTile
+          label="Seen the splash"
+          value={<OutOf value={data.splashSeen} total={data.eligible} />}
+        />
+      </div>
 
       <div className="flex flex-wrap gap-2">
         <Button
           disabled={send.isPending}
           onClick={() => send.mutate({ push: true, email: true })}
         >
-          {send.isPending ? (
-            <Loader2 className="mr-2 size-4 animate-spin" />
-          ) : null}
+          {send.isPending ? <Pending /> : null}
           Send push and email
         </Button>
         <Button
@@ -106,27 +110,15 @@ export function TapToPayLaunchPanel() {
   );
 }
 
-function Stat({
-  label,
-  value,
-  total,
-}: {
-  label: string;
-  value: number;
-  total?: number;
-}) {
+/** A count with its total trailing in muted text. */
+function OutOf({ value, total }: { value: number; total: number }) {
   return (
-    <div className="rounded-md border p-3">
-      <dt className="text-muted-foreground text-xs">{label}</dt>
-      <dd className="text-2xl font-semibold tabular-nums">
-        {value}
-        {total !== undefined ? (
-          <span className="text-muted-foreground text-sm font-normal">
-            {" / "}
-            {total}
-          </span>
-        ) : null}
-      </dd>
-    </div>
+    <>
+      {value}
+      <span className="text-muted-foreground text-sm font-normal">
+        {" / "}
+        {total}
+      </span>
+    </>
   );
 }

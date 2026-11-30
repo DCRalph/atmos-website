@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Pending } from "~/components/ui/pending";
 import Link from "next/link";
 import {
   ChevronDown,
@@ -8,7 +9,6 @@ import {
   ExternalLink,
   LayoutGrid,
   Link2,
-  Loader2,
   Plus,
   Unlink,
   X,
@@ -303,7 +303,7 @@ function CoreDetails({
               type="submit"
               disabled={(!textDirty && !avatarDirty) || saving || uploading}
             >
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              {saving ? <Pending /> : null}
               Save
             </Button>
           </div>

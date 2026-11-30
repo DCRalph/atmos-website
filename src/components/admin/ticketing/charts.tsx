@@ -25,7 +25,7 @@ import { cn } from "~/lib/utils";
  * hover layer.
  */
 
-type Series = "revenue" | "arrivals" | "views";
+export type Series = "revenue" | "arrivals" | "views";
 
 const PAD = { top: 12, right: 12, bottom: 22, left: 44 };
 
@@ -78,86 +78,6 @@ function usePointer() {
   return [pointer, onPointerMove] as const;
 }
 
-export function StatTile({
-  label,
-  value,
-  sub,
-  accent,
-  tone,
-}: {
-  label: string;
-  value: string;
-  sub?: string;
-  accent?: Series;
-  /** Money made or lost, like profit. */
-  tone?: "gain" | "loss";
-}) {
-  return (
-    <div className="rounded-lg border p-3">
-      <p className="text-muted-foreground text-xs tracking-wide uppercase">
-        {label}
-      </p>
-      <p
-        className={cn(
-          "mt-1 text-2xl font-semibold tabular-nums",
-          tone === "gain" && "text-emerald-600 dark:text-emerald-400",
-          tone === "loss" && "text-destructive",
-        )}
-        style={accent ? { color: `var(--ticket-series-${accent})` } : undefined}
-      >
-        {value}
-      </p>
-      {sub && <p className="text-muted-foreground mt-0.5 text-sm">{sub}</p>}
-    </div>
-  );
-}
-
-/**
- * Headline numbers without the boxes: label over value, four across, the same
- * information as a row of `StatTile`s in a fraction of the height.
- */
-export function StatStrip({
-  items,
-  className,
-}: {
-  items: { label: string; value: string; sub?: string; accent?: Series }[];
-  /** For a different number across, like five on a wide screen. */
-  className?: string;
-}) {
-  return (
-    <dl
-      className={cn(
-        "grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-4",
-        className,
-      )}
-    >
-      {items.map((item) => (
-        <div
-          key={item.label}
-          className="flex min-w-0 flex-wrap items-baseline gap-x-2"
-        >
-          <dt className="text-muted-foreground w-full text-xs tracking-wide uppercase">
-            {item.label}
-          </dt>
-          <dd
-            className="text-xl font-semibold tabular-nums"
-            style={
-              item.accent
-                ? { color: `var(--ticket-series-${item.accent})` }
-                : undefined
-            }
-          >
-            {item.value}
-          </dd>
-          {item.sub ? (
-            <dd className="text-muted-foreground text-sm">{item.sub}</dd>
-          ) : null}
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 /**
  * Page views today and this week, for a card's top right: "41 views today ·
  * 212 this week".
@@ -195,7 +115,12 @@ export function ChartCard({
   children: ReactNode;
 }) {
   return (
-    <figure className={cn("min-w-0 rounded-lg border p-3", className)}>
+    <figure
+      className={cn(
+        "bg-card bg-sheen shadow-glass-panel min-w-0 rounded-lg border p-3",
+        className,
+      )}
+    >
       <figcaption className="mb-2 flex min-h-6 items-center justify-between gap-2">
         <span className="text-muted-foreground text-sm font-medium">
           {title}
@@ -258,7 +183,7 @@ function Tooltip({
 }) {
   return (
     <div
-      className="bg-popover text-popover-foreground pointer-events-none absolute z-10 rounded-md border px-2.5 py-1.5 text-xs whitespace-nowrap shadow-sm"
+      className="frost text-popover-foreground pointer-events-none absolute z-10 rounded-md border px-2.5 py-1.5 text-xs whitespace-nowrap"
       style={{
         left: at.x,
         top: at.y,
@@ -823,7 +748,7 @@ export function WeekHeatmap({
                 >
                   {views && n > 0 ? (
                     <span
-                      className="block rounded-[2px] shadow-[0_0_0_1px_rgb(0_0_0/0.35)]"
+                      className="ring-foreground/35 block rounded-[2px] ring-1"
                       style={{
                         background: `var(--ticket-series-${series})`,
                         width: `${34 + 46 * strength(n, max)}%`,
@@ -924,7 +849,7 @@ export function BarList({
                 {row.detail}
               </span>
             </div>
-            <div className="bg-muted mt-1 h-1.5 w-full overflow-hidden rounded-full">
+            <div className="bg-muted shadow-recess mt-1 h-1.5 w-full overflow-hidden rounded-full">
               <div
                 className="h-full rounded-full"
                 style={{

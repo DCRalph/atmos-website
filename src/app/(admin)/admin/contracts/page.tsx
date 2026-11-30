@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { AdminSection } from "~/components/admin/admin-section";
 import { ContractRowActions } from "~/components/admin/contracts/contract-row-actions";
-import { Badge } from "~/components/ui/badge";
+import { StatusBadge } from "~/components/ui/status-badge";
 import { buttonVariants } from "~/components/ui/button";
 import {
   Table,
@@ -46,12 +46,12 @@ function ContractProgress({
   > | null;
   urgent?: boolean;
 }) {
-  const waiting = cn(urgent ? "text-amber-500" : "text-muted-foreground");
+  const waiting = cn(urgent ? "text-warning" : "text-muted-foreground");
   if (!contract) return <span className={waiting}>Not started</span>;
   if (contract.status === "SIGNED") {
     return (
       <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-        <Badge>Signed</Badge>
+        <StatusBadge tone="success">Signed</StatusBadge>
         <span className="text-muted-foreground text-xs">
           {contract.signedAt ? day.format(contract.signedAt) : null}
           {contract.signedName ? "" : " · on paper"}
@@ -62,7 +62,7 @@ function ContractProgress({
   if (contract.status === "SENT") {
     return (
       <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-        <Badge variant="outline">Sent</Badge>
+        <StatusBadge tone="info">Sent</StatusBadge>
         <span className={cn(waiting, "text-xs")}>
           {contract.sentAt ? `${day.format(contract.sentAt)} · ` : null}
           not signed yet
@@ -72,7 +72,7 @@ function ContractProgress({
   }
   return (
     <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-      <Badge variant="outline">Draft</Badge>
+      <StatusBadge>Draft</StatusBadge>
       <span className={cn(waiting, "text-xs")}>not sent</span>
     </span>
   );
@@ -137,10 +137,8 @@ export default async function AdminContractsPage() {
       }
     >
       <div className="space-y-4">
-        <section className="rounded-lg border p-4">
-          <h2 className="text-muted-foreground mb-2 text-sm font-medium">
-            Performers
-          </h2>
+        <section className="bg-card bg-sheen shadow-glass-panel rounded-lg border p-4">
+          <h2 className="mb-2 text-sm font-semibold">Performers</h2>
           {gigs.length === 0 ? (
             <p className="text-muted-foreground text-sm">
               No upcoming gig has a line-up yet.
@@ -185,9 +183,7 @@ export default async function AdminContractsPage() {
                           <span
                             className={cn(
                               "text-sm tabular-nums",
-                              urgent
-                                ? "text-amber-500"
-                                : "text-muted-foreground",
+                              urgent ? "text-warning" : "text-muted-foreground",
                             )}
                           >
                             {signed} of {artists.length} signed
@@ -232,10 +228,8 @@ export default async function AdminContractsPage() {
           )}
         </section>
 
-        <section className="rounded-lg border p-4">
-          <h2 className="text-muted-foreground mb-2 text-sm font-medium">
-            Equipment hire
-          </h2>
+        <section className="bg-card bg-sheen shadow-glass-panel rounded-lg border p-4">
+          <h2 className="mb-2 text-sm font-semibold">Equipment hire</h2>
           {rentals.length === 0 ? (
             <p className="text-muted-foreground text-sm">
               No current hire requests.
@@ -266,11 +260,15 @@ export default async function AdminContractsPage() {
                         {day.format(rental.endDate)} · {relativeDay(days)}
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline">
+                        <StatusBadge
+                          tone={
+                            rental.status === "APPROVED" ? "success" : "neutral"
+                          }
+                        >
                           {rental.status === "APPROVED"
                             ? "Approved"
                             : "Pending"}
-                        </Badge>
+                        </StatusBadge>
                       </TableCell>
                       <TableCell>
                         <ContractProgress
@@ -299,10 +297,8 @@ export default async function AdminContractsPage() {
           )}
         </section>
 
-        <section className="rounded-lg border p-4">
-          <h2 className="text-muted-foreground mb-2 text-sm font-medium">
-            All contracts
-          </h2>
+        <section className="bg-card bg-sheen shadow-glass-panel rounded-lg border p-4">
+          <h2 className="mb-2 text-sm font-semibold">All contracts</h2>
           {contracts.length === 0 ? (
             <p className="text-muted-foreground text-sm">
               Nothing saved yet. Open a performer or a hire above to start one.

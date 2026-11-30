@@ -8,13 +8,6 @@ import { api, type RouterOutputs } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
 import { Switch } from "~/components/ui/switch";
 import { DataTable, type DataTableColumn } from "~/components/data-table";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
 import { useConfirm } from "~/components/confirm-provider";
 import { stripSvg } from "~/lib/ticketing/pass-theme";
 import {
@@ -210,38 +203,25 @@ export function AccessLevelsPanel() {
   ];
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex flex-col gap-2">
-            <CardTitle>Access levels</CardTitle>
-            <CardDescription>
-              Lowest access first — the order decides how far a wallet pass
-              floods with the level&apos;s colour, so access-all-areas belongs
-              at the bottom.
-            </CardDescription>
-          </div>
-          <Button asChild>
-            <Link href="/admin/access-levels/new">
-              <Plus className="size-4" aria-hidden />
-              Add level
-            </Link>
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <DataTable
-          columns={columns}
-          data={rows}
-          isLoading={isLoading}
-          getRowId={(row) => row.code}
-          getRowHref={(row) =>
-            `/admin/access-levels/${encodeURIComponent(row.code)}`
-          }
-          storageKey="admin-access-levels"
-          rowClassName={(row) => (row.archived ? "opacity-50" : undefined)}
-        />
-      </CardContent>
-    </Card>
+    <DataTable
+      description="Lowest access first. The order decides how far a wallet pass floods with the level's colour, so access-all-areas belongs at the bottom."
+      toolbarActions={
+        <Button asChild>
+          <Link href="/admin/access-levels/new">
+            <Plus className="size-4" aria-hidden />
+            Add level
+          </Link>
+        </Button>
+      }
+      columns={columns}
+      data={rows}
+      isLoading={isLoading}
+      getRowId={(row) => row.code}
+      getRowHref={(row) =>
+        `/admin/access-levels/${encodeURIComponent(row.code)}`
+      }
+      storageKey="admin-access-levels"
+      rowClassName={(row) => (row.archived ? "opacity-50" : undefined)}
+    />
   );
 }

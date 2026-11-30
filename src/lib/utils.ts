@@ -1,5 +1,20 @@
 import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+/**
+ * tailwind-merge that knows the glass utilities from globals.css. Without
+ * this it reads `bg-sheen` as a background colour and drops the real one
+ * (`bg-primary bg-sheen-fill` lost its fill), and reads `shadow-glass` as a
+ * shadow colour.
+ */
+const twMerge = extendTailwindMerge({
+  extend: {
+    classGroups: {
+      "bg-image": ["bg-sheen", "bg-sheen-fill"],
+      shadow: ["shadow-glass", "shadow-glass-sm", "shadow-glass-panel", "shadow-recess"],
+    },
+  },
+});
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));

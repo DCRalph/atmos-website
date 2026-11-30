@@ -21,9 +21,9 @@ import {
   BarList,
   BucketBarChart,
   ChartCard,
-  StatStrip,
   WeekHeatmap,
 } from "~/components/admin/ticketing/charts";
+import { StatStrip } from "~/components/admin/stat";
 import {
   bucketSeries,
   bucketUnit,
@@ -347,7 +347,7 @@ function PagesTable({
                   key={page.path}
                   onClick={() => onToggle(page.path)}
                   className={cn(
-                    "hover:bg-muted/50 cursor-pointer border-b border-white/5 last:border-0",
+                    "hover:bg-muted/50 cursor-pointer border-b last:border-0",
                     on &&
                       "bg-(--ticket-series-views)/10 shadow-[inset_2px_0_0_var(--ticket-series-views)]",
                     picked.length > 0 && !on && "opacity-50",
@@ -380,7 +380,7 @@ function PagesTable({
                     {page.views.toLocaleString("en-NZ")}
                   </td>
                   <td className="hidden py-1.5 pl-2 sm:table-cell">
-                    <div className="bg-muted h-1.5 w-full overflow-hidden rounded-full">
+                    <div className="bg-muted shadow-recess h-1.5 w-full overflow-hidden rounded-full">
                       <div
                         className="h-full rounded-full bg-(--ticket-series-views)"
                         style={{ width: `${(page.views / max) * 100}%` }}

@@ -7,10 +7,10 @@ import {
   ArrowRight,
   ExternalLink,
   ImageOff,
-  Loader2,
   Upload,
   UserPlus,
 } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import { toast } from "sonner";
 
 import { api } from "~/trpc/react";
@@ -211,9 +211,7 @@ export function StepLineUp({
 
       <div className="flex flex-wrap items-center gap-2">
         <Button onClick={onContinue} disabled={isSaving}>
-          {isSaving ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-          ) : null}
+          {isSaving ? <Pending /> : null}
           Continue to publish
           <ArrowRight className="size-4" aria-hidden />
         </Button>
@@ -332,7 +330,7 @@ function PosterCard({
             <Button variant="outline" size="sm" asChild disabled={isBusy}>
               <span>
                 {isBusy ? (
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
+                  <Pending />
                 ) : (
                   <Upload className="size-4" aria-hidden />
                 )}

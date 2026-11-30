@@ -2,13 +2,8 @@
 
 import { useCallback, useState, type ReactNode } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CircleCheck,
-  ExternalLink,
-  Loader2,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleCheck, ExternalLink } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 
 import { AdminSection } from "~/components/admin/admin-section";
 import { StepRail, type RailStep } from "~/components/admin/step-rail";
@@ -175,9 +170,7 @@ export function WizardFooter({
           </Button>
         ) : null}
         <Button onClick={onNext} disabled={Boolean(disabled) || isPending}>
-          {isPending ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-          ) : null}
+          {isPending ? <Pending /> : null}
           {label}
           {isNext ? <ArrowRight className="size-4" aria-hidden /> : null}
         </Button>
@@ -214,7 +207,7 @@ export function DonePanel({
       <CardHeader>
         <div className="flex items-start gap-3">
           <CircleCheck
-            className="mt-0.5 size-5 shrink-0 text-emerald-400"
+            className="text-success mt-0.5 size-5 shrink-0"
             aria-hidden
           />
           <div className="space-y-1.5">

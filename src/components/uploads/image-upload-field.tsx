@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FolderOpen, ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { FolderOpen, ImagePlus, Trash2 } from "lucide-react";
 import { api } from "~/trpc/react";
 import { MediaImagePicker } from "./media-image-picker";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
+import { Pending } from "~/components/ui/pending";
 import { buildMediaUrl } from "~/lib/media-url";
 import { cn } from "~/lib/utils";
 import { useUpload } from "~/hooks/use-upload";
@@ -124,15 +125,15 @@ export function ImageUploadField<K extends UploadPresetName>({
             )}
           >
             {isUploading ? (
-              <Loader2 className="text-foreground h-5 w-5 animate-spin" />
+              <Pending className="text-foreground size-5" />
             ) : (
               <ImagePlus className="text-foreground h-5 w-5" />
             )}
           </div>
           {isUploading ? (
-            <div className="bg-muted absolute inset-x-0 bottom-0 h-1">
+            <div className="bg-muted shadow-recess absolute inset-x-0 bottom-0 h-1">
               <div
-                className="bg-primary h-full transition-all duration-200"
+                className="bg-admin-accent h-full transition-all duration-200"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -148,11 +149,7 @@ export function ImageUploadField<K extends UploadPresetName>({
               disabled={pending}
               onClick={() => inputRef.current?.click()}
             >
-              {isUploading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <ImagePlus className="h-4 w-4" />
-              )}
+              {isUploading ? <Pending /> : <ImagePlus className="h-4 w-4" />}
               <span className="ml-1.5">{value ? "Replace" : "Upload"}</span>
             </Button>
             {canChooseExisting ? (

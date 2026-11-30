@@ -177,7 +177,9 @@ export function ThemeTabsPanel(props: ComponentProps<typeof ThemeTabs>) {
   return (
     <div
       className={cn(
-        "site cp rounded-[16px] border border-white/10 bg-[rgb(8_8_8)] p-5 text-white",
+        // Always dark, like the page editor it mirrors: `dark` keeps any app
+        // tokens inside on their dark values when the dashboard is Light.
+        "site cp dark rounded-[16px] border border-white/10 bg-[rgb(8_8_8)] p-5 text-white",
         artistFontVariables,
       )}
       style={
@@ -614,7 +616,7 @@ function ColourField({
               aria-pressed={value.toLowerCase() === c}
               onClick={() => onChange(c)}
               className={cn(
-                "size-8 rounded-full border border-white/20 transition-shadow",
+                "aspect-square size-8 shrink-0 rounded-full border border-white/20 transition-shadow",
                 value.toLowerCase() === c
                   ? "shadow-[0_0_0_2px_#000,0_0_0_4px_var(--ed)]"
                   : "hover:shadow-[0_0_0_2px_#000,0_0_0_4px_rgb(255_255_255/0.4)]",
@@ -625,7 +627,7 @@ function ColourField({
         </div>
       ) : null}
       <div className="flex items-center gap-2">
-        <label className="relative size-11 shrink-0 cursor-pointer overflow-hidden rounded-full border border-white/20">
+        <label className="relative aspect-square size-11 shrink-0 cursor-pointer overflow-hidden rounded-full border border-white/20">
           <span className="sr-only">{label} picker</span>
           <span className="absolute inset-0" style={{ background: value }} />
           <input

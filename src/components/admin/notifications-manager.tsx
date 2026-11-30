@@ -10,7 +10,6 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -237,7 +236,7 @@ export function NotificationsManager() {
                         selected
                           ? "opacity-70"
                           : reachesPunters
-                            ? "text-amber-500"
+                            ? "text-warning"
                             : "text-muted-foreground"
                       }`}
                     >
@@ -330,15 +329,15 @@ export function NotificationsManager() {
       </Card>
 
       <div className="flex flex-col gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Devices</CardTitle>
-            <CardDescription>
+        <section className="space-y-3">
+          <div>
+            <h2 className="text-lg font-semibold">Devices</h2>
+            <p className="text-muted-foreground text-sm">
               Staff handsets and whether they are subscribed to{" "}
               <span className="font-mono">{topic}</span>
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+            </p>
+          </div>
+          <div>
             <DataTable
               columns={deviceColumns}
               data={devices}
@@ -354,22 +353,22 @@ export function NotificationsManager() {
                 listed, because they are not staff.
               </p>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </section>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Recently sent</CardTitle>
-            <CardDescription>
-              The last 10. Open one to see everything that was sent
-            </CardDescription>
-            <CardAction>
-              <Button variant="outline" size="sm" asChild>
-                <Link href="/admin/notifications/history">Full history</Link>
-              </Button>
-            </CardAction>
-          </CardHeader>
-          <CardContent>
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold">Recently sent</h2>
+              <p className="text-muted-foreground text-sm">
+                The last 10. Open one to see everything that was sent
+              </p>
+            </div>
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/admin/notifications/history">Full history</Link>
+            </Button>
+          </div>
+          <div>
             <DataTable
               columns={sentColumns}
               data={sentRows}
@@ -379,8 +378,8 @@ export function NotificationsManager() {
               storageKey="admin-notify-recent"
               emptyMessage="Nothing sent yet"
             />
-          </CardContent>
-        </Card>
+          </div>
+        </section>
         <NotificationDialog
           notification={openSent}
           onClose={() => setOpenSent(null)}

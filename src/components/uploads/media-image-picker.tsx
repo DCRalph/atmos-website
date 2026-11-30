@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Search } from "lucide-react";
+import { Check, ImageOff, Search } from "lucide-react";
 import { api, type RouterOutputs } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
+import { EmptyState } from "~/components/ui/empty-state";
 import { Input } from "~/components/ui/input";
 import {
   Dialog,
@@ -88,14 +89,15 @@ export function MediaImagePicker({
               </Button>
             </div>
           ) : images.data.files.length === 0 ? (
-            <p
-              role="status"
-              className="text-muted-foreground py-12 text-center text-sm"
-            >
-              {debouncedSearch
-                ? "No images match your search."
-                : "No compatible images yet. Close this window and upload one."}
-            </p>
+            <EmptyState
+              icon={ImageOff}
+              title={debouncedSearch ? "No matches" : "No images yet"}
+              description={
+                debouncedSearch
+                  ? "No images match your search."
+                  : "No compatible images yet. Close this window and upload one."
+              }
+            />
           ) : (
             <div
               role="group"
@@ -129,7 +131,7 @@ export function MediaImagePicker({
                         className="h-full w-full object-cover"
                       />
                       {checked ? (
-                        <span className="bg-primary text-primary-foreground absolute right-1 bottom-1 rounded-full p-1">
+                        <span className="bg-primary text-primary-foreground shadow-glass-sm absolute right-1 bottom-1 aspect-square shrink-0 rounded-full p-1">
                           <Check className="size-3" />
                         </span>
                       ) : null}

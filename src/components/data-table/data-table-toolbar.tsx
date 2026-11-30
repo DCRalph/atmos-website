@@ -1,21 +1,20 @@
 "use client";
 
 import {
-  ArrowDown01Icon,
-  ArrowUp01Icon,
-  ArrowUpDownIcon,
-  Cancel01Icon,
-  Loading03Icon,
-  Search01Icon,
-  SlidersHorizontalIcon,
-} from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { Pending } from "~/components/ui/pending";
 import {
   Popover,
   PopoverContent,
@@ -47,7 +46,7 @@ function SortMenu<TRow>({
           aria-label="Sort"
           className={cn(active && "text-foreground")}
         >
-          <HugeiconsIcon icon={ArrowUpDownIcon} strokeWidth={2} />
+          <ArrowUpDown />
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64 gap-1 p-2">
@@ -63,11 +62,7 @@ function SortMenu<TRow>({
             >
               <span className="flex items-center gap-1.5 text-sm">
                 {column.icon && (
-                  <HugeiconsIcon
-                    icon={column.icon}
-                    strokeWidth={2}
-                    className="text-muted-foreground size-4"
-                  />
+                  <column.icon className="text-muted-foreground size-4" />
                 )}
                 {column.header}
               </span>
@@ -78,7 +73,7 @@ function SortMenu<TRow>({
                   aria-label={`Sort ${column.header} ascending`}
                   onClick={() => api.setSortDirection(column.id, false)}
                 >
-                  <HugeiconsIcon icon={ArrowUp01Icon} strokeWidth={2} />
+                  <ArrowUp />
                 </Button>
                 <Button
                   variant={isActive && active?.desc ? "secondary" : "ghost"}
@@ -86,7 +81,7 @@ function SortMenu<TRow>({
                   aria-label={`Sort ${column.header} descending`}
                   onClick={() => api.setSortDirection(column.id, true)}
                 >
-                  <HugeiconsIcon icon={ArrowDown01Icon} strokeWidth={2} />
+                  <ArrowDown />
                 </Button>
               </div>
             </div>
@@ -99,7 +94,7 @@ function SortMenu<TRow>({
             className="mt-1 justify-start"
             onClick={api.clearSort}
           >
-            <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+            <X />
             Clear sorting
           </Button>
         )}
@@ -122,7 +117,7 @@ function ColumnToggle<TRow>({
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon-sm" aria-label="Toggle columns">
-          <HugeiconsIcon icon={SlidersHorizontalIcon} strokeWidth={2} />
+          <SlidersHorizontal />
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-56 gap-1 p-2">
@@ -139,11 +134,7 @@ function ColumnToggle<TRow>({
               onCheckedChange={() => api.toggleColumn(column.id)}
             />
             {column.icon && (
-              <HugeiconsIcon
-                icon={column.icon}
-                strokeWidth={2}
-                className="text-muted-foreground size-4"
-              />
+              <column.icon className="text-muted-foreground size-4" />
             )}
             <span className="text-sm">{column.header}</span>
           </label>
@@ -183,11 +174,7 @@ export function DataTableToolbar<TRow>({
           // Full width on a phone, so the search box takes its own row and the
           // toolbar buttons wrap underneath instead of being crushed beside it.
           <div className="relative w-full flex-1 sm:w-auto sm:max-w-72 sm:min-w-[200px]">
-            <HugeiconsIcon
-              icon={Search01Icon}
-              strokeWidth={2}
-              className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-            />
+            <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
             <Input
               value={api.search}
               onChange={(event) => api.setSearch(event.target.value)}
@@ -199,22 +186,16 @@ export function DataTableToolbar<TRow>({
                 type="button"
                 aria-label="Clear search"
                 onClick={() => api.setSearch("")}
-                className="text-muted-foreground hover:bg-muted hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-0.5"
+                className="text-muted-foreground hover:bg-muted hover:text-foreground absolute top-1/2 right-2.5 aspect-square shrink-0 -translate-y-1/2 rounded-full p-0.5 [&_svg]:size-3.5"
               >
-                <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+                <X />
               </button>
             )}
           </div>
         )}
 
         <div className="ml-auto flex items-center gap-0.5">
-          {isFetching && (
-            <HugeiconsIcon
-              icon={Loading03Icon}
-              strokeWidth={2}
-              className="text-muted-foreground mr-1 size-4 animate-spin"
-            />
-          )}
+          {isFetching && <Pending className="text-muted-foreground mr-1" />}
           <SortMenu columns={columns} api={api} />
           <DataTableFilters columns={columns} api={api} />
           <ColumnToggle columns={columns} api={api} />

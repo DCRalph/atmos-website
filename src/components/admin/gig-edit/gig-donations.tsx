@@ -7,7 +7,8 @@ import { DonationDialog } from "~/components/admin/payments/donation-dialog";
 import { Badge } from "~/components/ui/badge";
 import { RangeSwitch } from "~/components/admin/range-switch";
 import { rangeStart, type AnalyticsRange } from "~/lib/analytics-range";
-import { StatTile, TimeSeriesChart } from "~/components/admin/ticketing/charts";
+import { TimeSeriesChart } from "~/components/admin/ticketing/charts";
+import { StatTile } from "~/components/admin/stat";
 import { Skeleton } from "~/components/ui/skeleton";
 import {
   Table,
@@ -91,7 +92,7 @@ export function GigDonations({ gigId }: { gigId: string }) {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <RaisedOverTime cumulative={summary.cumulative} />
 
-        <section className="space-y-3 rounded-lg border p-4">
+        <section className="bg-card bg-sheen shadow-glass-panel space-y-3 rounded-lg border p-4">
           <h2 className="text-muted-foreground text-sm font-medium">
             What people picked
           </h2>
@@ -111,7 +112,7 @@ export function GigDonations({ gigId }: { gigId: string }) {
                   {pick.count}
                 </span>
               </div>
-              <div className="bg-muted mt-1.5 h-2 w-full overflow-hidden rounded-full">
+              <div className="bg-muted shadow-recess mt-1.5 h-2 w-full overflow-hidden rounded-full">
                 <div
                   className="h-full rounded-full"
                   style={{
@@ -125,7 +126,7 @@ export function GigDonations({ gigId }: { gigId: string }) {
         </section>
       </div>
 
-      <section className="rounded-lg border p-4">
+      <section className="bg-card bg-sheen shadow-glass-panel rounded-lg border p-4">
         <Table>
           <TableHeader>
             <TableRow>

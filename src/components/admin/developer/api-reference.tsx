@@ -392,7 +392,7 @@ function Guide({ guide, spec }: { guide: GuideKey; spec: OpenApiSpec }) {
                         <span
                           className={
                             entry.dangerous
-                              ? "text-amber-500"
+                              ? "text-warning"
                               : "text-muted-foreground"
                           }
                         >

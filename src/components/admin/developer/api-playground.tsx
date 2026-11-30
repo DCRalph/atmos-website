@@ -334,7 +334,7 @@ function RequestBuilder({
             <ScopeBadge key={scope} scope={scope} />
           ))}
           {missingScopes.length > 0 && (
-            <span className="text-amber-500">
+            <span className="text-warning">
               This key lacks {missingScopes.join(", ")}
             </span>
           )}
@@ -380,7 +380,7 @@ function RequestBuilder({
               spellCheck={false}
               className="min-h-48 font-mono text-xs"
             />
-            {bodyError && <p className="text-xs text-red-500">{bodyError}</p>}
+            {bodyError && <p className="text-danger text-xs">{bodyError}</p>}
           </FieldGroup>
         )}
 
@@ -600,10 +600,10 @@ function Response({ call }: { call: ApiCall }) {
 function StatusText({ status }: { status: number }) {
   const tone =
     status < 300
-      ? "text-emerald-500"
+      ? "text-success"
       : status < 500
-        ? "text-amber-500"
-        : "text-red-500";
+        ? "text-warning"
+        : "text-danger";
   return (
     <span className={`font-mono font-semibold tabular-nums ${tone}`}>
       {status}
@@ -779,7 +779,7 @@ function Updates({
                 : "Starts from now."}
           </span>
         </div>
-        {error && <Block className="max-h-40 text-red-500">{error}</Block>}
+        {error && <Block className="text-danger max-h-40">{error}</Block>}
 
         <div className="divide-border divide-y rounded-md border font-mono text-xs">
           {updates.length === 0 ? (

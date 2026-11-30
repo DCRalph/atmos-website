@@ -1,5 +1,4 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { MinusSignIcon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { Check, Minus } from "lucide-react";
 
 import { Badge } from "~/components/ui/badge";
 import { formatDate as formatAdminDate } from "~/lib/date-utils";
@@ -68,7 +67,12 @@ export function DataTableCell<TRow>({
           className="gap-1.5 font-medium"
         >
           {meta.dotClassName && (
-            <span className={cn("size-1.5 rounded-full", meta.dotClassName)} />
+            <span
+              className={cn(
+                "aspect-square size-1.5 shrink-0 rounded-full",
+                meta.dotClassName,
+              )}
+            />
           )}
           {label}
         </Badge>
@@ -96,12 +100,9 @@ export function DataTableCell<TRow>({
       return <span className="text-muted-foreground">{formatDate(value)}</span>;
     case "boolean":
       return value ? (
-        <HugeiconsIcon icon={Tick02Icon} className="text-success size-4" />
+        <Check aria-label="Yes" className="text-success size-4" />
       ) : (
-        <HugeiconsIcon
-          icon={MinusSignIcon}
-          className="text-muted-foreground size-4"
-        />
+        <Minus aria-label="No" className="text-muted-foreground size-4" />
       );
     default:
       return (

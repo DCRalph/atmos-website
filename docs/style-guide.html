@@ -572,14 +572,14 @@ span.logo{display:block;flex-shrink:0;background-position:center;background-size
 <p class="lead">Tokens already switch. What is missing is the wiring, the logo and the toaster.</p>
 <div class="twocol">
 <div class="prose"><h3 class="sub" style="margin-top:0">Wiring</h3><ol class="list" style="padding-left:18px;display:grid;gap:6px">
-<li>Root <code>ThemeProvider</code>: <code>attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange</code>. No <code>forcedTheme</code>. Delete <code>ThemeOverrideProvider</code>.</li>
-<li>Dark-only surfaces put <code>dark</code> on their root, as <code>(screen)/layout.tsx</code> already does: SiteShell, <code>(tickets)</code>, <code>/l</code>, artist pages, <code>(auth)</code>, door, screen. Tokens resolve dark inside, whatever the user picked.</li>
-<li>Overscroll and form controls: <code>html:has(.dark-only) { color-scheme: dark; background: #000 }</code>.</li>
+<li>Root <code>ThemeProvider</code> (<code>components/theme-provider.tsx</code>): <code>attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange</code>.</li>
+<li>Which routes are themed lives in one place, <code>isThemedPath()</code> in <code>lib/theme-surfaces.ts</code>: <code>/admin</code>, <code>/organiser</code>, <code>/share</code>, <code>/dashboard</code>, minus live screens. Every other route gets <code>forcedTheme="dark"</code>, so <code>&lt;html&gt;</code> always carries the class the page draws with. New routes are dark until added.</li>
+<li>A dark preview inside a themed page (the artist theme tabs) puts <code>dark</code> on its own root.</li>
 <li>Theme choice lives in the user menu only. No second control.</li>
 </ol></div>
 <div class="prose"><h3 class="sub" style="margin-top:0">Logo, toaster</h3><ul class="list">
 <li><code>ThemedLogo</code> renders <code>atmos-black.png</code> with <code>dark:hidden</code> and <code>atmos-white.png</code> with <code>hidden dark:block</code>. The only allowed <code>dark:</code>.</li>
-<li>Mount a toaster per shell, not at the root. App shells: <code>AppToaster</code> reads <code>resolvedTheme</code> and styles with <code>bg-popover border-border rounded-xl</code>. SiteShell keeps its dark glass toaster.</li>
+<li>One <code>AppToaster</code> at the root. On themed routes it follows <code>resolvedTheme</code> and wears <code>frost</code>; elsewhere it keeps the site's dark glass.</li>
 <li>Toasts take status icons in token colours.</li>
 </ul></div>
 </div>

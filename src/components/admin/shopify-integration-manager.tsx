@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Pending } from "~/components/ui/pending";
 import {
   DndContext,
   KeyboardSensor,
@@ -21,7 +22,6 @@ import { CSS } from "@dnd-kit/utilities";
 import {
   GripVertical,
   ImageOff,
-  Loader2,
   RefreshCw,
   RotateCcw,
   Save,
@@ -107,7 +107,7 @@ function SortableProductRow({
       style={style}
       className={cn(
         "border-border bg-background flex items-center gap-3 rounded-md border px-3 py-2",
-        isDragging && "opacity-70 shadow-lg",
+        isDragging && "frost opacity-70",
       )}
     >
       <Tooltip>
@@ -305,7 +305,7 @@ export function ShopifyIntegrationManager() {
             onClick={() => syncMutation.mutate()}
           >
             {syncMutation.isPending ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Pending className="mr-2" />
             ) : (
               <RefreshCw className="mr-2 h-4 w-4" />
             )}
@@ -341,7 +341,7 @@ export function ShopifyIntegrationManager() {
                 disabled={!hasChanges || isSaving || order.length === 0}
               >
                 {isSaving ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Pending className="mr-2" />
                 ) : (
                   <Save className="mr-2 h-4 w-4" />
                 )}
@@ -367,7 +367,7 @@ export function ShopifyIntegrationManager() {
         <CardContent className="pt-6">
           {isLoadingProducts ? (
             <div className="text-muted-foreground flex items-center gap-2 text-sm">
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Pending />
               Loading products…
             </div>
           ) : order.length === 0 ? (

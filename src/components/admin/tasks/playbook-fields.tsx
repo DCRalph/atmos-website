@@ -796,7 +796,7 @@ function RoleRow({
           className={cn(
             "h-8 px-2 text-xs font-normal",
             highlighted
-              ? "bg-admin-accent/10 text-admin-accent hover:text-admin-accent"
+              ? "bg-admin-accent/10 text-admin-accent-text hover:text-admin-accent-text"
               : "text-muted-foreground",
           )}
         >

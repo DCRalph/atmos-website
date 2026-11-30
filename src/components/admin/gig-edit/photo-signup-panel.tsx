@@ -2,21 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  Download,
-  ExternalLink,
-  Info,
-  Loader2,
-  Plus,
-  Send,
-  Trash2,
-} from "lucide-react";
+import { Download, ExternalLink, Info, Plus, Send, Trash2 } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import { toast } from "sonner";
 
 import { api, type RouterOutputs } from "~/trpc/react";
 import { gigSlug } from "~/lib/gig-url";
 import { shortLinkUrl } from "~/lib/short-links/domains";
-import { StatTile } from "~/components/admin/ticketing/charts";
+import { StatTile } from "~/components/admin/stat";
 import { CopyButton } from "~/components/admin/short-links/copy-button";
 import {
   QrDownloadButtons,
@@ -83,7 +76,7 @@ export function PhotoSignupPanel({
       <CardContent>
         {!data ? (
           <div className="text-muted-foreground flex items-center gap-2 py-6">
-            <Loader2 className="h-4 w-4 animate-spin" /> Loading...
+            <Pending /> Loading...
           </div>
         ) : data.link ? (
           <SignupNumbers gigId={gigId} data={data} link={data.link} />
@@ -151,7 +144,7 @@ function CreateLink({ gigId, gigTitle }: { gigId: string; gigTitle: string }) {
         type="submit"
         disabled={!domain || !slug.trim() || create.isPending}
       >
-        {create.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+        {create.isPending ? <Pending /> : null}
         Create signup link
       </Button>
       <p className="text-muted-foreground w-full text-sm">
@@ -275,7 +268,7 @@ function SignupNumbers({
             onClick={() => void sendPhotos()}
           >
             {send.isPending ? (
-              <Loader2 className="size-4 animate-spin" />
+              <Pending />
             ) : (
               <Send className="size-4" aria-hidden />
             )}
@@ -297,7 +290,7 @@ function SignupNumbers({
         />
       </div>
 
-      <section className="rounded-lg border">
+      <section className="bg-card bg-sheen shadow-glass-panel rounded-lg border">
         <div className="flex flex-wrap items-center justify-between gap-3 p-4">
           <h3 className="font-semibold">QR codes</h3>
           <form

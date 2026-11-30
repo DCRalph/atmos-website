@@ -239,7 +239,7 @@ function RevealKey({
           </pre>
         </div>
 
-        <p className="flex items-start gap-2 text-xs text-amber-500">
+        <p className="text-warning flex items-start gap-2 text-xs">
           <TriangleAlert className="mt-px size-3.5 shrink-0" aria-hidden />
           Treat it like a password. Anyone holding it can do what its scopes
           allow until it is turned off or deleted.

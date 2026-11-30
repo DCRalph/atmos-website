@@ -19,7 +19,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "~/components/ui/dialog";
-import { Card, CardContent } from "~/components/ui/card";
 import { useConfirm } from "~/components/confirm-provider";
 
 const DEFAULT_COLOUR = "#FFFFFF";
@@ -166,110 +165,108 @@ export function GigTagsManager() {
   ];
 
   return (
-    <Card>
-      <CardContent className="space-y-4 pt-6">
-        <div className="flex justify-end">
-          <Dialog
-            open={isOpen}
-            onOpenChange={(open) => {
-              setIsOpen(open);
-              if (!open) resetForm();
-            }}
-          >
-            <DialogTrigger asChild>
-              <Button onClick={resetForm}>
-                <Plus className="h-4 w-4" aria-hidden />
-                Add tag
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>
-                  {editingId ? "Edit gig tag" : "Add gig tag"}
-                </DialogTitle>
-                <DialogDescription>
-                  {editingId
-                    ? "Changes apply everywhere this tag is already used."
-                    : "Tags group gigs together and carry a colour used wherever they are shown."}
-                </DialogDescription>
-              </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="tag-name">Name</Label>
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        <Dialog
+          open={isOpen}
+          onOpenChange={(open) => {
+            setIsOpen(open);
+            if (!open) resetForm();
+          }}
+        >
+          <DialogTrigger asChild>
+            <Button onClick={resetForm}>
+              <Plus className="h-4 w-4" aria-hidden />
+              Add tag
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>
+                {editingId ? "Edit gig tag" : "Add gig tag"}
+              </DialogTitle>
+              <DialogDescription>
+                {editingId
+                  ? "Changes apply everywhere this tag is already used."
+                  : "Tags group gigs together and carry a colour used wherever they are shown."}
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="tag-name">Name</Label>
+                <Input
+                  id="tag-name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="tag-description">Description</Label>
+                <Textarea
+                  id="tag-description"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  rows={3}
+                />
+                <p className="text-muted-foreground text-xs">Optional.</p>
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="tag-colour">Colour</Label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    aria-label="Colour picker"
+                    value={isHexColour(colour) ? colour : DEFAULT_COLOUR}
+                    onChange={(e) => setColour(e.target.value.toUpperCase())}
+                    className="border-border size-9 shrink-0 cursor-pointer rounded border bg-transparent p-1"
+                  />
                   <Input
-                    id="tag-name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    id="tag-colour"
+                    value={colour}
+                    onChange={(e) => setColour(e.target.value)}
+                    placeholder={DEFAULT_COLOUR}
+                    className={`font-mono ${isHexColour(colour) ? "" : "border-destructive"}`}
                     required
                   />
                 </div>
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="tag-description">Description</Label>
-                  <Textarea
-                    id="tag-description"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    rows={3}
-                  />
-                  <p className="text-muted-foreground text-xs">Optional.</p>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="tag-colour">Colour</Label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="color"
-                      aria-label="Colour picker"
-                      value={isHexColour(colour) ? colour : DEFAULT_COLOUR}
-                      onChange={(e) => setColour(e.target.value.toUpperCase())}
-                      className="border-border size-9 shrink-0 cursor-pointer rounded border bg-transparent p-1"
-                    />
-                    <Input
-                      id="tag-colour"
-                      value={colour}
-                      onChange={(e) => setColour(e.target.value)}
-                      placeholder={DEFAULT_COLOUR}
-                      className={`font-mono ${isHexColour(colour) ? "" : "border-destructive"}`}
-                      required
-                    />
-                  </div>
-                  {!isHexColour(colour) && (
-                    <p className="text-destructive text-xs">
-                      Six-digit hex, like {DEFAULT_COLOUR}.
-                    </p>
-                  )}
-                </div>
-                <DialogFooter>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setIsOpen(false)}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    type="submit"
-                    disabled={
-                      !canSubmit || createTag.isPending || updateTag.isPending
-                    }
-                  >
-                    {editingId ? "Save" : "Create"}
-                  </Button>
-                </DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
-        </div>
+                {!isHexColour(colour) && (
+                  <p className="text-destructive text-xs">
+                    Six-digit hex, like {DEFAULT_COLOUR}.
+                  </p>
+                )}
+              </div>
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={
+                    !canSubmit || createTag.isPending || updateTag.isPending
+                  }
+                >
+                  {editingId ? "Save" : "Create"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
 
-        <DataTable
-          columns={columns}
-          data={rows}
-          getRowId={(row) => row.id}
-          isLoading={isLoading}
-          isFetching={isFetching}
-          storageKey="admin-gig-tags"
-          emptyMessage="No gig tags yet"
-        />
-      </CardContent>
-    </Card>
+      <DataTable
+        columns={columns}
+        data={rows}
+        getRowId={(row) => row.id}
+        isLoading={isLoading}
+        isFetching={isFetching}
+        storageKey="admin-gig-tags"
+        emptyMessage="No gig tags yet"
+      />
+    </div>
   );
 }

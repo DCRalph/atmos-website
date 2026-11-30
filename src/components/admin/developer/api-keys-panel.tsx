@@ -229,7 +229,7 @@ export function ScopeBadges({ scopes }: { scopes: ApiScope[] }) {
             key={entry.scope}
             variant="outline"
             title={entry.description}
-            className={`font-mono ${entry.dangerous ? "border-amber-500/50 text-amber-500" : ""}`}
+            className={`font-mono ${entry.dangerous ? "border-warning-border text-warning" : ""}`}
           >
             {entry.scope.split(":")[1]}
           </Badge>
@@ -245,7 +245,7 @@ function Expiry({ at, expired }: { at: Date | null; expired: boolean }) {
   }
   return (
     <span
-      className={`text-xs tabular-nums ${expired ? "text-amber-500" : "text-muted-foreground"}`}
+      className={`text-xs tabular-nums ${expired ? "text-warning" : "text-muted-foreground"}`}
     >
       {expired ? "Expired" : formatDate(at)}
     </span>

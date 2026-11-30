@@ -4,15 +4,15 @@ import "react-lite-youtube-embed/dist/LiteYouTubeEmbed.css";
 import { type Metadata } from "next";
 
 import { TRPCReactProvider } from "~/trpc/react";
-import { ThemeOverrideProvider } from "~/components/theme-overide-provider";
+import { ThemeProvider } from "~/components/theme-provider";
+import { AppToaster } from "~/components/app-toaster";
 import { MobileMenuProvider } from "~/components/mobile-menu-provider";
 import { LayoutGroupProvider } from "~/components/layout-group-provider";
 import { MerchCartProvider } from "~/components/merch/merch-cart-provider";
 import { ConfirmProvider } from "~/components/confirm-provider";
-import { montserrat } from "~/lib/fonts";
+import { siteBody } from "~/lib/site-fonts";
 
 import NextTopLoader from "nextjs-toploader";
-import { Toaster } from "sonner";
 import {
   SITE_NAME,
   SITE_NAME_FULL,
@@ -58,7 +58,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${montserrat.className} overflow-x-hidden antialiased`}
+      className={`${siteBody.variable} overflow-x-hidden font-sans antialiased`}
       suppressHydrationWarning
     >
       <body>
@@ -70,9 +70,7 @@ export default function RootLayout({
             screen. It also needs `experimental.viewTransition` in
             next.config.js, which is not set. */}
         <LayoutGroupProvider>
-          <ThemeOverrideProvider
-          // defaultForcedTheme="dark"
-          >
+          <ThemeProvider>
             <TRPCReactProvider>
               <MerchCartProvider>
                 <MobileMenuProvider>
@@ -100,20 +98,7 @@ export default function RootLayout({
                       {children}
                     </div>
 
-                    {/* Dark and quiet, in the public site's colours: these land on top of
-                        buying and paying, so they shouldn't look borrowed. */}
-                    <Toaster
-                      theme="dark"
-                      position="bottom-right"
-                      toastOptions={{
-                        style: {
-                          background: "#0b0b0b",
-                          border: "1px solid rgb(255 255 255 / 0.14)",
-                          borderRadius: "16px",
-                          color: "#fff",
-                        },
-                      }}
-                    />
+                    <AppToaster />
 
                     <VercelAnalytics />
                     <PostHogInit />
@@ -121,7 +106,7 @@ export default function RootLayout({
                 </MobileMenuProvider>
               </MerchCartProvider>
             </TRPCReactProvider>
-          </ThemeOverrideProvider>
+          </ThemeProvider>
         </LayoutGroupProvider>
       </body>
     </html>

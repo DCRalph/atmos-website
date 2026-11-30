@@ -12,7 +12,7 @@ export function ReportFrame({ html, title }: { html: string; title: string }) {
       srcDoc={html}
       sandbox="allow-same-origin"
       referrerPolicy="no-referrer"
-      className="min-h-80 w-full border-0 bg-[#0a0a0a]"
+      className="min-h-80 w-full border-0 bg-black"
       onLoad={(event) => {
         const frame = event.currentTarget;
         const body = frame.contentDocument?.body;

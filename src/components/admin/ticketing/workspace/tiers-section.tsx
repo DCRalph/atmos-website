@@ -71,7 +71,7 @@ import {
   type TierDraft,
 } from "./draft";
 import type { EventDraftState } from "./use-event-draft";
-import { Field } from "./fields";
+import { Field } from "~/components/ui/field";
 import { sellOutPlan } from "./sell-out";
 
 /**
@@ -195,7 +195,7 @@ export function TiersSection({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <CardTitle>Tiers</CardTitle>
-              <CardDescription className={cn(over && "text-amber-500")}>
+              <CardDescription className={cn(over && "text-warning")}>
                 {capacity === null
                   ? "No cap set, so the allocations decide how many tickets exist."
                   : over
@@ -711,7 +711,7 @@ function MeterLegend({
         .map((segment) => (
           <span key={segment.label} className="flex items-center gap-1.5">
             <span
-              className="size-2 rounded-full"
+              className="aspect-square size-2 shrink-0 rounded-full"
               style={{ background: segment.color }}
             />
             <span className="text-muted-foreground">{segment.label}</span>
@@ -733,12 +733,7 @@ function Stat({
   warn?: boolean;
 }) {
   return (
-    <span
-      className={cn(
-        "flex items-center gap-1.5",
-        warn && "text-amber-600 dark:text-amber-500",
-      )}
-    >
+    <span className={cn("flex items-center gap-1.5", warn && "text-warning")}>
       <span className={cn(!warn && "text-muted-foreground")}>{label}</span>
       <span className="font-medium">{value}</span>
     </span>
@@ -757,7 +752,7 @@ function MeterBar({
 }) {
   return (
     <div className="relative">
-      <div className="bg-muted flex h-2 w-full overflow-hidden rounded-full">
+      <div className="bg-muted shadow-recess flex h-2 w-full overflow-hidden rounded-full">
         {segments.map((segment) =>
           segment.value > 0 ? (
             <div
@@ -835,11 +830,7 @@ function SellOutCard({ plan }: { plan: ReturnType<typeof sellOutPlan> }) {
           <HeadlineStat
             label="Profit"
             value={formatNZDWhole(profit)}
-            className={
-              profit < 0
-                ? "text-destructive"
-                : "text-emerald-600 dark:text-emerald-400"
-            }
+            className={profit < 0 ? "text-destructive" : "text-success"}
           />
           <HeadlineStat
             label="Break even"
@@ -849,7 +840,7 @@ function SellOutCard({ plan }: { plan: ReturnType<typeof sellOutPlan> }) {
                 : `${breakEven} ${breakEven === 1 ? "ticket" : "tickets"}`
             }
             className={cn(
-              breakEven !== null && breakEven > sellable && "text-amber-500",
+              breakEven !== null && breakEven > sellable && "text-warning",
             )}
           />
         </dl>
@@ -862,7 +853,7 @@ function SellOutCard({ plan }: { plan: ReturnType<typeof sellOutPlan> }) {
               .map((segment) => (
                 <span key={segment.label} className="flex items-center gap-1.5">
                   <span
-                    className="size-2 rounded-full"
+                    className="aspect-square size-2 shrink-0 rounded-full"
                     style={{ background: segment.color }}
                   />
                   <span className="text-muted-foreground">{segment.label}</span>
@@ -905,13 +896,10 @@ function SellOutCard({ plan }: { plan: ReturnType<typeof sellOutPlan> }) {
                     )}
                   </span>
                   {cut > 0 ? (
-                    <span className="text-amber-600 dark:text-amber-500">
-                      {" "}
-                      · {cut} cut by cap
-                    </span>
+                    <span className="text-warning"> · {cut} cut by cap</span>
                   ) : null}
                 </span>
-                <div className="bg-muted h-1.5 overflow-hidden rounded-full">
+                <div className="bg-muted shadow-recess h-1.5 overflow-hidden rounded-full">
                   <div
                     className="h-full"
                     style={{

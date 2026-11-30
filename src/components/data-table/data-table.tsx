@@ -1,17 +1,12 @@
 "use client";
 
-import {
-  ArrowDown01Icon,
-  ArrowUp01Icon,
-  ArrowUpDownIcon,
-  Cancel01Icon,
-} from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { ArrowDown, ArrowUp, ArrowUpDown, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { MouseEvent, ReactNode } from "react";
 
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
+import { EmptyState } from "~/components/ui/empty-state";
 import { Skeleton } from "~/components/ui/skeleton";
 import {
   Table,
@@ -53,6 +48,11 @@ export interface DataTableProps<TRow> {
   className?: string;
   storageKey?: string;
   loadingRows?: number;
+}
+
+/** Numbers line up on the right unless the column says otherwise. */
+function columnAlign<TRow>(column: DataTableColumn<TRow>) {
+  return column.align ?? (column.type === "number" ? "right" : undefined);
 }
 
 function alignClass(align?: "left" | "right" | "center") {
@@ -198,7 +198,7 @@ export function DataTable<TRow>({
         actions={toolbarActions}
       />
 
-      <div className="border-border bg-card relative overflow-hidden rounded-2xl border">
+      <div className="border-border bg-card bg-sheen shadow-glass-panel relative overflow-hidden rounded-lg border">
         {enableSelection && selectedCount > 0 && (
           <div className="border-border bg-accent/40 flex items-center gap-2 border-b px-3 py-2 text-sm">
             <span className="font-medium">{selectedCount} selected</span>
@@ -210,9 +210,7 @@ export function DataTable<TRow>({
                   variant={action.variant ?? "outline"}
                   onClick={() => action.onClick(api.getSelectedRows(rows))}
                 >
-                  {action.icon && (
-                    <HugeiconsIcon icon={action.icon} strokeWidth={2} />
-                  )}
+                  {action.icon && <action.icon />}
                   {action.label}
                 </Button>
               ))}
@@ -222,7 +220,7 @@ export function DataTable<TRow>({
                 aria-label="Clear selection"
                 onClick={api.clearSelection}
               >
-                <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+                <X />
               </Button>
             </div>
           </div>
@@ -230,7 +228,7 @@ export function DataTable<TRow>({
 
         <Table>
           <TableHeader>
-            <TableRow className="border-border hover:bg-transparent">
+            <TableRow className="border-border bg-muted/50 hover:bg-muted/50">
               {enableSelection && (
                 <TableHead className="w-10 pl-4">
                   <Checkbox
@@ -251,30 +249,22 @@ export function DataTable<TRow>({
               {visibleColumns.map((column) => {
                 const sortState = api.sort[0];
                 const isSorted = sortState?.id === column.id;
+                const align = columnAlign(column);
                 const inner = (
                   <>
                     {column.icon && (
-                      <HugeiconsIcon
-                        icon={column.icon}
-                        strokeWidth={2}
-                        className="text-muted-foreground size-4"
-                      />
+                      <column.icon className="text-muted-foreground size-4" />
                     )}
                     {column.header}
                     {column.sortable &&
                       (isSorted ? (
-                        <HugeiconsIcon
-                          icon={
-                            sortState?.desc ? ArrowDown01Icon : ArrowUp01Icon
-                          }
-                          strokeWidth={2}
-                        />
+                        sortState?.desc ? (
+                          <ArrowDown className="size-4" />
+                        ) : (
+                          <ArrowUp className="size-4" />
+                        )
                       ) : (
-                        <HugeiconsIcon
-                          icon={ArrowUpDownIcon}
-                          strokeWidth={2}
-                          className="text-muted-foreground/40 opacity-0 transition-opacity group-hover/th:opacity-100"
-                        />
+                        <ArrowUpDown className="text-muted-foreground/40 size-4 opacity-0 transition-opacity group-hover/th:opacity-100" />
                       ))}
                   </>
                 );
@@ -293,7 +283,7 @@ export function DataTable<TRow>({
                     }
                     className={cn(
                       "text-foreground/80",
-                      alignClass(column.align),
+                      alignClass(align),
                       column.headerClassName,
                     )}
                   >
@@ -305,8 +295,8 @@ export function DataTable<TRow>({
                         type="button"
                         onClick={() => api.toggleSort(column.id)}
                         className={cn(
-                          "group/th hover:text-foreground focus-visible:ring-ring inline-flex items-center gap-1.5 rounded-sm transition-colors outline-none select-none focus-visible:ring-2",
-                          column.align === "right" && "flex-row-reverse",
+                          "group/th hover:text-foreground focus-visible:ring-ring inline-flex items-center gap-1.5 align-middle rounded-sm transition-colors outline-none select-none focus-visible:ring-2",
+                          align === "right" && "flex-row-reverse",
                         )}
                       >
                         {inner}
@@ -314,8 +304,8 @@ export function DataTable<TRow>({
                     ) : (
                       <span
                         className={cn(
-                          "inline-flex items-center gap-1.5",
-                          column.align === "right" && "flex-row-reverse",
+                          "inline-flex items-center gap-1.5 align-middle",
+                          align === "right" && "flex-row-reverse",
                         )}
                       >
                         {inner}
@@ -393,7 +383,7 @@ export function DataTable<TRow>({
                       <TableCell
                         key={column.id}
                         className={cn(
-                          alignClass(column.align),
+                          alignClass(columnAlign(column)),
                           column.className,
                         )}
                       >
@@ -406,11 +396,8 @@ export function DataTable<TRow>({
 
             {!isLoading && rows.length === 0 && (
               <TableRow className="border-border hover:bg-transparent">
-                <TableCell
-                  colSpan={colSpan}
-                  className="text-muted-foreground py-12 text-center text-sm"
-                >
-                  {emptyMessage}
+                <TableCell colSpan={colSpan} className="p-0 whitespace-normal">
+                  <EmptyState title={emptyMessage} />
                 </TableCell>
               </TableRow>
             )}

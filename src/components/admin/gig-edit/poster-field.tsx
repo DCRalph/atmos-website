@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ImageOff, Loader2, RotateCcw, Trash2, Upload } from "lucide-react";
+import { ImageOff, RotateCcw, Trash2, Upload } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import {
   Card,
   CardContent,
@@ -202,7 +203,7 @@ export function PosterField({
 
             {isBusy ? (
               <div className="bg-background/70 absolute inset-0 flex flex-col items-center justify-center gap-2">
-                <Loader2 className="h-5 w-5 animate-spin" />
+                <Pending className="size-5" />
                 <span className="text-xs font-medium">
                   Uploading {uploadProgress}%
                 </span>

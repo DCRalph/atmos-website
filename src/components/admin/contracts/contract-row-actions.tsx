@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, Send } from "lucide-react";
+import { Send } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import { toast } from "sonner";
 import type { ContractStatus } from "~Prisma/browser";
 
@@ -50,7 +51,7 @@ export function ContractRowActions({
           }
         >
           {send.isPending ? (
-            <Loader2 className="size-3.5 animate-spin" aria-hidden />
+            <Pending className="size-3.5" />
           ) : (
             <Send className="size-3.5" aria-hidden />
           )}

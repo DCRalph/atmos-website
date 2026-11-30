@@ -8,13 +8,14 @@ import {
   useRef,
   useState,
 } from "react";
-import { Check, ChevronsUpDown, Loader2, Search, X } from "lucide-react";
+import { Check, ChevronsUpDown, Search, X } from "lucide-react";
 
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "~/components/ui/popover";
+import { Pending } from "~/components/ui/pending";
 import { cn } from "~/lib/utils";
 
 /**
@@ -204,7 +205,7 @@ export function SearchableSelect({
           aria-haspopup="listbox"
           disabled={disabled}
           className={cn(
-            "border-input bg-background ring-offset-background focus-visible:ring-ring flex h-10 w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+            "border-input bg-background shadow-recess ring-offset-background focus-visible:ring-ring flex h-10 w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
             className,
           )}
         >
@@ -267,12 +268,7 @@ export function SearchableSelect({
             }
             className="placeholder:text-muted-foreground h-10 w-full bg-transparent text-sm outline-none"
           />
-          {loading && (
-            <Loader2
-              className="text-muted-foreground size-4 shrink-0 animate-spin"
-              aria-label="Searching"
-            />
-          )}
+          {loading && <Pending className="text-muted-foreground" />}
         </div>
 
         <div

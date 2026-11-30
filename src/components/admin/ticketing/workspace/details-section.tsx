@@ -4,8 +4,9 @@ import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import type { SerializedEditorState } from "lexical";
-import { Copy, Loader2, Wand2 } from "lucide-react";
+import { Copy, Wand2 } from "lucide-react";
 
+import { Pending } from "~/components/ui/pending";
 import { api } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -26,7 +27,8 @@ import { LexicalRichTextEditor } from "~/components/lexical";
 import { buildMediaUrl } from "~/lib/media-url";
 import type { AdminEvent, Visibility } from "./draft";
 import type { EventDraftState } from "./use-event-draft";
-import { Field, Toggle } from "./fields";
+import { Field } from "~/components/ui/field";
+import { Toggle } from "./fields";
 import { VenuePicker } from "~/components/admin/venues/venue-picker";
 
 /**
@@ -247,11 +249,7 @@ export function DetailsSection({
                     disabled={copyingGig}
                     onClick={() => draft.gigId && void copyFromGig(draft.gigId)}
                   >
-                    {copyingGig ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Wand2 className="h-4 w-4" />
-                    )}
+                    {copyingGig ? <Pending /> : <Wand2 className="h-4 w-4" />}
                     Copy details
                   </Button>
                 ) : null}

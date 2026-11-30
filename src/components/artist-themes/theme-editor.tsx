@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { api } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
-import { Label } from "~/components/ui/label";
+import { Field } from "~/components/ui/field";
+import { Pending } from "~/components/ui/pending";
 import { Textarea } from "~/components/ui/textarea";
-import { Badge } from "~/components/ui/badge";
+import { StatusBadge } from "~/components/ui/status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Switch } from "~/components/ui/switch";
 import { useConfirm } from "~/components/confirm-provider";
@@ -173,7 +174,7 @@ export function ThemeEditor({
   if (themeQ.isLoading || !theme) {
     return (
       <div className="text-muted-foreground flex items-center gap-2 py-12">
-        <Loader2 className="h-4 w-4 animate-spin" />
+        <Pending />
         Loading theme...
       </div>
     );
@@ -202,20 +203,20 @@ export function ThemeEditor({
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <CardTitle className="text-base">Theme details</CardTitle>
-              {theme.isSystem && <Badge variant="secondary">System</Badge>}
-              {theme.isPublic && <Badge variant="secondary">Public</Badge>}
+              <CardTitle className="text-sm">Details</CardTitle>
+              {theme.isSystem && <StatusBadge tone="info">Starter</StatusBadge>}
+              {theme.isPublic && <StatusBadge tone="success">Public</StatusBadge>}
               {!theme.isPublic && !theme.isSystem && (
-                <Badge variant="outline">Private</Badge>
+                <StatusBadge>Private</StatusBadge>
               )}
             </div>
             <div className="text-muted-foreground text-xs">
               {saving ? (
                 <span className="inline-flex items-center gap-1">
-                  <Loader2 className="h-3 w-3 animate-spin" /> Saving...
+                  <Pending className="size-3.5" /> Saving...
                 </span>
               ) : dirty ? (
-                <span>Unsaved changes</span>
+                <span className="text-warning">Unsaved changes</span>
               ) : lastSavedAt ? (
                 <span>Saved {lastSavedAt.toLocaleTimeString()}</span>
               ) : (
@@ -223,9 +224,8 @@ export function ThemeEditor({
               )}
             </div>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="space-y-1">
-              <Label htmlFor="theme-name">Name</Label>
+          <CardContent className="space-y-4">
+            <Field id="theme-name" label="Name">
               <Input
                 id="theme-name"
                 value={name}
@@ -235,9 +235,8 @@ export function ThemeEditor({
                 }}
                 maxLength={80}
               />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="theme-description">Description</Label>
+            </Field>
+            <Field id="theme-description" label="Description">
               <Textarea
                 id="theme-description"
                 rows={2}
@@ -248,9 +247,9 @@ export function ThemeEditor({
                 }}
                 maxLength={500}
               />
-            </div>
+            </Field>
             <div className="flex flex-wrap items-center gap-4 pt-1">
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex min-h-11 items-center gap-2">
                 <Switch
                   checked={theme.isPublic}
                   onCheckedChange={(v) =>
@@ -261,7 +260,7 @@ export function ThemeEditor({
                 Public (anyone can use it)
               </label>
               {mode === "admin" && (
-                <label className="flex items-center gap-2 text-sm">
+                <label className="flex min-h-11 items-center gap-2">
                   <Switch
                     checked={theme.isSystem}
                     onCheckedChange={(v) =>
@@ -275,15 +274,15 @@ export function ThemeEditor({
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-destructive hover:text-destructive ml-auto"
+                className="text-danger hover:text-danger ml-auto"
                 onClick={() => void handleDelete()}
                 disabled={deleteMut.isPending}
               >
-                <Trash2 className="mr-1 h-4 w-4" /> Delete
+                <Trash2 className="size-4" /> Delete
               </Button>
             </div>
             {updateMut.error && (
-              <p className="text-destructive text-xs">
+              <p className="text-danger text-xs">
                 {updateMut.error.message}
               </p>
             )}

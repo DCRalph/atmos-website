@@ -105,7 +105,7 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
       </div>
 
       {data.suppressedAt && (
-        <div className="space-y-2 border-l-2 border-red-500 pl-3 text-sm">
+        <div className="border-danger space-y-2 border-l-2 pl-3 text-sm">
           <p>
             No marketing goes here:{" "}
             {data.suppressedReason === "COMPLAINED"

@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Ban, Loader2, Search, ShieldOff, Trash2 } from "lucide-react";
+import { Ban, Search, ShieldOff, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { api } from "~/trpc/react";
 import { AdminSection } from "~/components/admin/admin-section";
-import { Badge } from "~/components/ui/badge";
+import { DetailRow } from "~/components/admin/detail-row";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
+import { Pending } from "~/components/ui/pending";
+import { StatusBadge } from "~/components/ui/status-badge";
 import { useConfirm } from "~/components/confirm-provider";
 import { useDebouncedValue } from "~/hooks/use-debounced-value";
 import { formatDate } from "~/lib/date-utils";
@@ -80,7 +82,7 @@ export default function PatronsPage() {
 
         {results.isPending ? (
           <p className="text-muted-foreground flex items-center gap-2 text-sm">
-            <Loader2 className="size-4 animate-spin" aria-hidden />
+            <Pending />
             Looking…
           </p>
         ) : results.data?.patrons.length === 0 ? (
@@ -104,10 +106,10 @@ export default function PatronsPage() {
                     <p className="flex items-center gap-2 font-semibold">
                       {patron.fullName}
                       {patron.ban && (
-                        <Badge variant="destructive" className="gap-1">
-                          <Ban className="size-3" aria-hidden />
+                        <StatusBadge tone="danger">
+                          <Ban aria-hidden />
                           {denyReasonLabel(patron.ban.reason)}
-                        </Badge>
+                        </StatusBadge>
                       )}
                     </p>
                     <p className="text-muted-foreground text-sm">
@@ -125,7 +127,7 @@ export default function PatronsPage() {
                       const ok = await confirm({
                         title: `Delete everything about ${patron.fullName}?`,
                         description:
-                          "The name, date of birth, document number and photo go, along with any ban standing against them — a later check will read as a first-time visit. The count of checks this door ran survives; the identity in it does not. This cannot be undone.",
+                          "The name, date of birth, document number and photo go, along with any ban standing against them. A later check will read as a first-time visit. The count of checks this door ran survives; the identity in it does not. This cannot be undone.",
                         confirmLabel: "Delete the record",
                         variant: "destructive",
                       });
@@ -167,7 +169,7 @@ function PatronDetail({
   if (detail.isPending) {
     return (
       <p className="text-muted-foreground flex items-center gap-2 px-1 pb-4 text-sm">
-        <Loader2 className="size-4 animate-spin" aria-hidden />
+        <Pending />
         Loading…
       </p>
     );
@@ -177,7 +179,7 @@ function PatronDetail({
   const person = detail.data;
 
   return (
-    <div className="bg-muted/30 mb-4 space-y-5 border p-4">
+    <div className="bg-muted/30 mb-4 space-y-5 rounded-lg border p-4">
       <div className="flex flex-wrap gap-5">
         {person.photoPath && (
           // The portrait is served by a route that re-checks door access on
@@ -191,45 +193,50 @@ function PatronDetail({
           />
         )}
 
-        <dl className="grid min-w-60 flex-1 grid-cols-2 gap-x-6 gap-y-2 text-sm">
-          <Field label="Name">{person.fullName}</Field>
-          <Field label="Date of birth">{person.dateOfBirth}</Field>
-          <Field label="Document">{person.documentLabel}</Field>
-          <Field label="Number">{person.documentNumber ?? "—"}</Field>
-          <Field label="First seen">
-            {formatDate(person.firstSeenAt, "short")}
-          </Field>
-          <Field label="Last seen">
-            {formatDate(person.lastSeenAt, "short")}
-          </Field>
-          <Field label="Checks">{person.checkCount}</Field>
-          <Field label="Deleted on">
-            {person.purgeAfter
-              ? formatDate(person.purgeAfter, "short")
-              : "Held — a ban is standing"}
-          </Field>
+        <dl className="grid min-w-60 flex-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+          <DetailRow label="Name" value={person.fullName} />
+          <DetailRow label="Date of birth" value={person.dateOfBirth} />
+          <DetailRow label="Document" value={person.documentLabel} />
+          <DetailRow label="Number" value={person.documentNumber ?? "—"} />
+          <DetailRow
+            label="First seen"
+            value={formatDate(person.firstSeenAt, "short")}
+          />
+          <DetailRow
+            label="Last seen"
+            value={formatDate(person.lastSeenAt, "short")}
+          />
+          <DetailRow label="Checks" value={person.checkCount} />
+          <DetailRow
+            label="Deleted on"
+            value={
+              person.purgeAfter
+                ? formatDate(person.purgeAfter, "short")
+                : "Held while a ban stands"
+            }
+          />
         </dl>
       </div>
 
       {person.bans.length > 0 && (
-        <div className="space-y-2">
+        <div>
           <p className="text-xs font-semibold tracking-widest uppercase">
             Bans
           </p>
           {person.bans.map((ban) => (
             <div
               key={ban.id}
-              className="flex flex-wrap items-start justify-between gap-3 border p-3 text-sm"
+              className="flex flex-wrap items-start justify-between gap-3 border-b py-3 text-sm last:border-b-0"
             >
               <div className="min-w-0">
                 <p className="flex items-center gap-2 font-semibold">
                   {denyReasonLabel(ban.reason)}
                   {ban.active ? (
-                    <Badge variant="destructive">Active</Badge>
+                    <StatusBadge tone="danger">Active</StatusBadge>
                   ) : (
-                    <Badge variant="outline">
+                    <StatusBadge>
                       {ban.liftedAt ? "Lifted" : "Expired"}
-                    </Badge>
+                    </StatusBadge>
                   )}
                 </p>
                 {ban.note && <p className="mt-1">“{ban.note}”</p>}
@@ -295,23 +302,6 @@ function PatronDetail({
           with it.
         </p>
       </div>
-    </div>
-  );
-}
-
-function Field({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <dt className="text-muted-foreground text-xs tracking-wide uppercase">
-        {label}
-      </dt>
-      <dd className="font-medium">{children}</dd>
     </div>
   );
 }

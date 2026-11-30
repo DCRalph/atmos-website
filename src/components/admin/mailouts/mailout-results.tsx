@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { api, type RouterOutputs } from "~/trpc/react";
-import { StatTile } from "~/components/admin/ticketing/charts";
+import { StatTile } from "~/components/admin/stat";
 import { useConfirm } from "~/components/confirm-provider";
 import { Button } from "~/components/ui/button";
 import { formatEventDateTime } from "~/lib/ticketing/dates";

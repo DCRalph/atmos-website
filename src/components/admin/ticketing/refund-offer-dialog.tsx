@@ -225,7 +225,7 @@ function OfferForm({ target, onDone }: { target: Target; onDone: () => void }) {
             <span
               aria-hidden
               className={cn(
-                "mt-0.5 size-4 shrink-0 rounded-full border",
+                "mt-0.5 aspect-square size-4 shrink-0 rounded-full border",
                 amount === option.value
                   ? "border-foreground border-[5px]"
                   : "border-muted-foreground",

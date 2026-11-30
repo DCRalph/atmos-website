@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Pencil, Plus } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
+import { Pencil, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
@@ -283,7 +284,7 @@ export function CrewMemberDialog({
               Cancel
             </Button>
             <Button type="submit" form="crew-member-form" disabled={isSaving}>
-              {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              {isSaving ? <Pending /> : null}
               {member ? "Save" : "Add to crew"}
             </Button>
           </DialogFooter>
@@ -380,7 +381,7 @@ function ProfilePicker({
           >
             <span className="text-muted-foreground grid size-8 place-items-center">
               {createProfile.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Pending />
               ) : (
                 <Plus className="h-4 w-4" />
               )}

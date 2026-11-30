@@ -55,7 +55,7 @@ export function ScopeChecklist({
                       </span>
                     </span>
                     <span
-                      className={`block text-xs ${entry.dangerous ? "text-amber-500" : "text-muted-foreground"}`}
+                      className={`block text-xs ${entry.dangerous ? "text-warning" : "text-muted-foreground"}`}
                     >
                       {entry.description}
                     </span>

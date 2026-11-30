@@ -99,7 +99,7 @@ export function WalletSection({
             onClick={() =>
               level ? setLevelLayer(level.code, {}) : setEventLayer({})
             }
-            className="inline-flex min-h-9 items-center text-xs text-white/50 underline underline-offset-4 hover:text-white lg:min-h-0"
+            className="text-muted-foreground hover:text-foreground inline-flex min-h-9 items-center text-xs underline underline-offset-4 lg:min-h-0"
           >
             {level
               ? `Clear ${level.label} changes`
@@ -151,7 +151,7 @@ export function WalletSection({
 function SetDot() {
   return (
     <span
-      className="size-1.5 rounded-full bg-current"
+      className="aspect-square size-1.5 shrink-0 rounded-full bg-current"
       aria-label="Customised"
       role="img"
     />

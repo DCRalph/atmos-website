@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ExternalLink, Monitor, Smartphone } from "lucide-react";
 import { cn } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
+import { Segmented } from "~/components/ui/segmented";
 import type { ArtistTheme } from "~/lib/artist-theme";
 import {
   postPreviewMessage,
@@ -12,6 +13,10 @@ import {
 
 const DESKTOP = { width: 1440, height: 1000 };
 const PHONE = { width: 390, height: 780 };
+const DEVICES = [
+  { value: "desktop", label: "Desktop", icon: Monitor },
+  { value: "phone", label: "Phone", icon: Smartphone },
+] as const;
 
 /**
  * A live artist profile inside the editors. Desktop renders at full desktop
@@ -70,26 +75,12 @@ export function ProfilePreviewFrame({
       <div className="flex items-center justify-between gap-2">
         <p className="text-muted-foreground truncate text-xs">{label}</p>
         <div className="flex items-center gap-1">
-          <Button
-            type="button"
-            size="sm"
-            variant={device === "desktop" ? "secondary" : "ghost"}
-            onClick={() => setDevice("desktop")}
-            aria-pressed={device === "desktop"}
-          >
-            <Monitor className="h-4 w-4" />
-            <span className="sr-only sm:not-sr-only sm:ml-1.5">Desktop</span>
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant={device === "phone" ? "secondary" : "ghost"}
-            onClick={() => setDevice("phone")}
-            aria-pressed={device === "phone"}
-          >
-            <Smartphone className="h-4 w-4" />
-            <span className="sr-only sm:not-sr-only sm:ml-1.5">Phone</span>
-          </Button>
+          <Segmented
+            label="Preview size"
+            options={DEVICES}
+            value={device}
+            onChange={setDevice}
+          />
           <Button type="button" size="sm" variant="ghost" asChild>
             <a
               href={src}
@@ -97,7 +88,7 @@ export function ProfilePreviewFrame({
               rel="noreferrer"
               aria-label="Open preview in a new tab"
             >
-              <ExternalLink className="h-4 w-4" />
+              <ExternalLink className="size-4" />
             </a>
           </Button>
         </div>
@@ -105,8 +96,9 @@ export function ProfilePreviewFrame({
       <div
         ref={boxRef}
         className={cn(
-          "overflow-hidden rounded-md border bg-black",
-          device === "phone" && "bg-muted/40 flex justify-center py-4",
+          // The frame holds the public site, which is always dark.
+          "overflow-hidden rounded-lg border bg-black",
+          device === "phone" && "bg-muted shadow-recess flex justify-center py-4",
         )}
         style={
           device === "desktop"

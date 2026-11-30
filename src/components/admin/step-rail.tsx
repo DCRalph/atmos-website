@@ -60,11 +60,11 @@ export function StepRail<Key extends string>({
             >
               <span
                 className={cn(
-                  "grid size-5 shrink-0 place-items-center rounded-full border text-[11px]",
+                  "grid aspect-square size-5 shrink-0 place-items-center rounded-full border text-[11px]",
                   isCurrent &&
                     "bg-primary text-primary-foreground border-primary font-semibold",
                   isDone &&
-                    "border-emerald-500/40 bg-emerald-500/10 text-emerald-400",
+                    "border-success-border bg-success-soft text-success",
                   !isCurrent && !isDone && "border-input",
                 )}
               >

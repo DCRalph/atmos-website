@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge } from "~/components/ui/badge";
+import { StatusBadge, type StatusTone } from "~/components/ui/status-badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { useTabParam } from "~/hooks/use-tab-param";
 import { DataTable, type DataTableColumn } from "~/components/data-table";
@@ -11,16 +12,13 @@ import { soldFaceValueCents } from "~/lib/ticketing/tiers";
 
 export type TicketEventRow = RouterOutputs["ticketEvents"]["list"][number];
 
-const STATUS_VARIANT: Record<
-  string,
-  "default" | "secondary" | "destructive" | "outline"
-> = {
-  DRAFT: "outline",
-  PUBLISHED: "default",
-  SALES_PAUSED: "secondary",
-  SOLD_OUT: "secondary",
-  CANCELLED: "destructive",
-  ARCHIVED: "outline",
+const STATUS_TONE: Record<string, StatusTone> = {
+  DRAFT: "neutral",
+  PUBLISHED: "success",
+  SALES_PAUSED: "warning",
+  SOLD_OUT: "info",
+  CANCELLED: "danger",
+  ARCHIVED: "neutral",
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -37,9 +35,9 @@ const statusLabel = (status: string) => STATUS_LABELS[status] ?? status;
 /** An event's status, the same badge in the list and on the event page. */
 export function EventStatusBadge({ status }: { status: string }) {
   return (
-    <Badge variant={STATUS_VARIANT[status] ?? "outline"}>
+    <StatusBadge tone={STATUS_TONE[status] ?? "neutral"}>
       {statusLabel(status)}
-    </Badge>
+    </StatusBadge>
   );
 }
 
@@ -128,10 +126,7 @@ export function TicketEventsTable({
       type: "badge",
       sortable: true,
       accessor: (row) => statusLabel(row.status),
-      badge: (_value, row) => ({
-        label: statusLabel(row.status),
-        variant: STATUS_VARIANT[row.status] ?? "outline",
-      }),
+      cell: (row) => <EventStatusBadge status={row.status} />,
     },
     {
       id: "startsAt",

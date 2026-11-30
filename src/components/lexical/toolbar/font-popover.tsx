@@ -87,7 +87,7 @@ export function FontFamilyPopover({
           onMouseDown={(e) => e.preventDefault()}
           className={cn(
             "h-8 gap-1.5 px-2 text-xs",
-            active && "bg-accent text-accent-foreground",
+            active && "bg-background bg-sheen shadow-glass-sm text-foreground",
           )}
         >
           <Type className="h-4 w-4" />

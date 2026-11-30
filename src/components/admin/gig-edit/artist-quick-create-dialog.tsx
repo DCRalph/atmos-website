@@ -1,14 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import {
-  Check,
-  ChevronDown,
-  ImagePlus,
-  Loader2,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Check, ChevronDown, ImagePlus, Trash2, X } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -249,9 +243,9 @@ function QuickCreateForm({
               className="pl-7"
             />
             {handleTouched && availability.isFetching ? (
-              <Loader2 className="text-muted-foreground absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 animate-spin" />
+              <Pending className="text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2" />
             ) : handleTouched && availability.data?.available ? (
-              <Check className="absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-emerald-500" />
+              <Check className="text-success absolute top-1/2 right-3 size-4 -translate-y-1/2" />
             ) : null}
           </div>
           <p
@@ -433,7 +427,7 @@ function QuickCreateForm({
         <Button onClick={() => void submit()} disabled={!canSubmit}>
           {isWorking ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Pending />
               Creating...
             </>
           ) : (

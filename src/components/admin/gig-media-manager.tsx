@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useRef, useEffect, useMemo } from "react";
+import { Pending } from "~/components/ui/pending";
+import { StatusBadge } from "~/components/ui/status-badge";
 import {
   DndContext,
   DragOverlay,
@@ -63,7 +65,6 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import {
-  Loader2,
   Upload,
   Trash2,
   GripVertical,
@@ -310,7 +311,7 @@ function SortableMediaItem({
   // For drag overlay, use simpler styling
   if (isDragOverlay) {
     return (
-      <div className="border-primary bg-muted relative aspect-video w-40 overflow-hidden rounded-lg border-2 shadow-2xl sm:w-64">
+      <div className="border-primary bg-muted shadow-glass relative aspect-video w-40 overflow-hidden rounded-lg border-2 sm:w-64">
         {isVideo ? (
           <div className="relative h-full w-full">
             <video
@@ -528,7 +529,7 @@ function SortableMediaItem({
             aria-label="Delete"
           >
             {isDeleting ? (
-              <Loader2 className="h-3 w-3 animate-spin" />
+              <Pending className="h-3 w-3" />
             ) : (
               <Trash2 className="h-3 w-3" />
             )}
@@ -565,7 +566,11 @@ function SortableMediaItem({
             <p className="truncate text-xs text-white">{item.creditName}</p>
           ) : (
             selecting && (
-              <p className="truncate text-xs text-amber-400">No credit</p>
+              <p className="truncate text-xs">
+                <span className="bg-warning-solid rounded px-1 text-white">
+                  No credit
+                </span>
+              </p>
             )
           )}
           {tagged.length > 0 && (
@@ -623,24 +628,20 @@ function MediaSection({
       ref={setNodeRef}
       className={`transition-all ${
         isOver ? "ring-primary ring-2 ring-offset-2" : ""
-      } ${hasChanges ? "ring-2 ring-orange-500" : ""}`}
+      } ${hasChanges ? "ring-warning ring-2" : ""}`}
     >
       <CardHeader className="px-4 pb-3 sm:px-6">
         <div className="flex flex-wrap items-center gap-2">
           {section === "featured" ? (
-            <span className="rounded bg-yellow-500/20 px-2 py-0.5 text-xs font-medium text-yellow-600">
-              ★ Featured
-            </span>
+            <StatusBadge tone="accent">★ Featured</StatusBadge>
           ) : (
-            <span className="bg-muted text-muted-foreground rounded px-2 py-0.5 text-xs font-medium">
-              Gallery
-            </span>
+            <StatusBadge>Gallery</StatusBadge>
           )}
           <CardTitle className="text-lg">{title}</CardTitle>
           {hasChanges && (
-            <span className="rounded bg-orange-500/20 px-2 py-0.5 text-xs font-medium text-orange-500">
+            <StatusBadge tone="warning" dot>
               Unsaved
-            </span>
+            </StatusBadge>
           )}
         </div>
         <CardDescription>{description}</CardDescription>
@@ -1367,7 +1368,7 @@ export function GigMediaManager({
 
       {/* Select mode actions, stuck to the bottom like the unsaved bar. */}
       {selected && (
-        <div className="bg-background border-primary sticky bottom-3 z-20 flex flex-wrap items-center gap-2 rounded-lg border-2 p-3 shadow-lg">
+        <div className="frost sticky bottom-3 z-20 flex flex-wrap items-center gap-2 rounded-lg border p-3">
           <p className="mr-auto font-medium">{selected.size} selected</p>
           <Button
             variant="outline"
@@ -1441,9 +1442,15 @@ export function GigMediaManager({
       {/* Unsaved order: sticks to the bottom of the screen while the sections
           are in view, so Save is reachable after reordering far down a list. */}
       {hasChanges && (
-        <div className="bg-background sticky bottom-3 z-20 flex flex-wrap items-center gap-3 rounded-lg border-2 border-orange-500 p-3 shadow-lg">
+        <div className="frost sticky bottom-3 z-20 flex flex-wrap items-center gap-3 rounded-lg border p-3">
           <div className="min-w-0 flex-1">
-            <p className="font-medium text-orange-500">Unsaved changes</p>
+            <p className="text-warning flex items-center gap-2 font-medium">
+              <span
+                aria-hidden
+                className="bg-warning aspect-square size-2 shrink-0 rounded-full"
+              />
+              Unsaved changes
+            </p>
             <p className="text-muted-foreground hidden text-sm sm:block">
               You have rearranged media items. Save to keep the new order.
             </p>
@@ -1460,10 +1467,10 @@ export function GigMediaManager({
           <Button
             onClick={handleSaveChanges}
             disabled={isSaving}
-            className="bg-orange-600 hover:bg-orange-700 pointer-coarse:h-10"
+            className="pointer-coarse:h-10"
           >
             {isSaving ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Pending className="mr-2" />
             ) : (
               <Save className="mr-2 h-4 w-4" />
             )}
@@ -1576,7 +1583,7 @@ export function GigMediaManager({
               >
                 {isUploading ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Pending className="mr-2" />
                     Uploading...
                   </>
                 ) : (
@@ -1616,7 +1623,7 @@ export function GigMediaManager({
             >
               {deleteMedia.isPending ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Pending className="mr-2" />
                   Deleting...
                 </>
               ) : (
@@ -1824,7 +1831,7 @@ export function GigMediaManager({
                       }
                     >
                       {copiedUrl ? (
-                        <Check className="h-3 w-3 text-green-500" />
+                        <Check className="text-success h-3 w-3" />
                       ) : (
                         <Copy className="h-3 w-3" />
                       )}
@@ -1914,7 +1921,7 @@ export function GigMediaManager({
             <div className="max-h-[50vh] overflow-y-auto rounded-lg border p-2">
               {isLoadingUploads ? (
                 <div className="flex h-32 items-center justify-center">
-                  <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
+                  <Pending className="text-muted-foreground h-6 w-6" />
                 </div>
               ) : !availableUploads || availableUploads.length === 0 ? (
                 <div className="text-muted-foreground flex h-32 flex-col items-center justify-center gap-2">
@@ -1942,7 +1949,7 @@ export function GigMediaManager({
                       >
                         {/* Selection indicator */}
                         <div
-                          className={`absolute top-2 right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full transition-all ${
+                          className={`absolute top-2 right-2 z-10 flex aspect-square size-6 shrink-0 items-center justify-center rounded-full transition-all ${
                             isSelected
                               ? "bg-primary text-primary-foreground"
                               : "bg-black/50 text-white opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100"
@@ -1951,7 +1958,7 @@ export function GigMediaManager({
                           {isSelected ? (
                             <CheckCircle2 className="h-4 w-4" />
                           ) : (
-                            <div className="h-3 w-3 rounded-full border-2 border-white" />
+                            <div className="aspect-square size-3 shrink-0 rounded-full border-2 border-white" />
                           )}
                         </div>
 
@@ -2036,7 +2043,7 @@ export function GigMediaManager({
               >
                 {isAddingSelected ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Pending className="mr-2" />
                     Adding...
                   </>
                 ) : (
@@ -2062,7 +2069,7 @@ export function GigMediaManager({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-yellow-500" />
+              <AlertTriangle className="text-warning size-5" />
               Duplicate Files Detected
             </AlertDialogTitle>
             <AlertDialogDescription asChild>

@@ -270,7 +270,7 @@ function Steps({ start }: { start: Target | null }) {
                   <Select value={domain} onValueChange={setDomain}>
                     <SelectTrigger
                       aria-label="Domain"
-                      className="bg-muted dark:bg-muted text-muted-foreground max-w-[55%] min-w-0 rounded-r-none border-r-0 font-mono"
+                      className="bg-muted text-muted-foreground max-w-[55%] min-w-0 rounded-r-none border-r-0 font-mono"
                     >
                       <SelectValue>
                         {domain === ALL_DOMAINS ? "any domain" : domain}/

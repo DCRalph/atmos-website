@@ -1,6 +1,6 @@
 "use client";
 
-import { Segmented } from "~/components/admin/segmented";
+import { Segmented } from "~/components/ui/segmented";
 import {
   ANALYTICS_RANGES,
   ANALYTICS_RANGE_LABELS,

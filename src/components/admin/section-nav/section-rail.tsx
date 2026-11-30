@@ -106,7 +106,7 @@ function RailMenu({ nav }: { nav: SectionNavConfig }) {
                       <span className="flex-1 truncate">{item.label}</span>
                       {item.dirty ? (
                         <span
-                          className="size-1.5 shrink-0 rounded-full bg-amber-500"
+                          className="bg-warning aspect-square size-1.5 shrink-0 rounded-full"
                           aria-label="Unsaved changes"
                         />
                       ) : null}
@@ -115,7 +115,7 @@ function RailMenu({ nav }: { nav: SectionNavConfig }) {
                           className={cn(
                             "shrink-0 text-xs tabular-nums",
                             active
-                              ? "text-sidebar-accent-foreground/70"
+                              ? "text-admin-accent-text/70"
                               : "text-sidebar-foreground/50",
                           )}
                         >

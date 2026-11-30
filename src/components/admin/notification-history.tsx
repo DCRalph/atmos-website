@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { Pending } from "~/components/ui/pending";
 import Link from "next/link";
 import { formatDistanceToNowStrict } from "date-fns";
 import { z } from "zod";
-import { ChevronRight, Loader2, Search } from "lucide-react";
+import { ChevronRight, Search } from "lucide-react";
 
 import { api, type RouterOutputs } from "~/trpc/react";
 import { useDebouncedValue } from "~/hooks/use-debounced-value";
@@ -235,7 +236,7 @@ export function NotificationHistory({
           >
             {history.isFetchingNextPage ? (
               <>
-                <Loader2 className="mr-2 size-4 animate-spin" aria-hidden />
+                <Pending className="mr-2" />
                 Loading…
               </>
             ) : (
@@ -370,7 +371,7 @@ function NotificationDetail({ row }: { row: SentNotification }) {
           <DetailRow
             label="Not delivered"
             value={
-              <span className={missed > 0 ? "text-amber-500" : undefined}>
+              <span className={missed > 0 ? "text-warning" : undefined}>
                 {missed}
               </span>
             }
@@ -393,7 +394,7 @@ function DeliveryCount({ row }: { row: SentNotification }) {
   return (
     <span
       className={`text-xs tabular-nums ${
-        row.delivered < row.devices ? "text-amber-500" : "text-muted-foreground"
+        row.delivered < row.devices ? "text-warning" : "text-muted-foreground"
       }`}
     >
       {row.delivered}/{row.devices}

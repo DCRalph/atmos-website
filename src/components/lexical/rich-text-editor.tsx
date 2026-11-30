@@ -103,7 +103,7 @@ export function LexicalRichTextEditor({
         <div
           ref={editorWrapperRef}
           className={cn(
-            "border-input bg-background focus-within:border-ring focus-within:ring-ring/50 relative border shadow-xs transition-colors focus-within:ring-[3px]",
+            "border-input bg-background focus-within:border-ring focus-within:ring-ring/50 shadow-recess relative border transition-colors focus-within:ring-[3px]",
             showToolbar ? "rounded-b-md" : "rounded-md",
             fillParent && "min-h-0 flex-1 overflow-hidden",
           )}

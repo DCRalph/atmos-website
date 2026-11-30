@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
-import { Segmented } from "~/components/admin/segmented";
+import { Segmented } from "~/components/ui/segmented";
 import { TaskDrawer } from "~/components/admin/tasks/task-drawer";
 import { TaskForm } from "~/components/admin/tasks/task-form";
 import { cn } from "~/lib/utils";
@@ -215,7 +215,7 @@ function Pulse({ pulse }: { pulse: Overview["pulse"] }) {
           <span
             className={cn(
               "text-foreground font-semibold tabular-nums",
-              item.warn && "text-amber-400",
+              item.warn && "text-warning",
             )}
           >
             {item.value}

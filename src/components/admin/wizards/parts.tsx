@@ -2,11 +2,10 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronRight, Loader2, Search } from "lucide-react";
+import { ChevronRight, Search, TriangleAlert } from "lucide-react";
 
 import { api, type RouterOutputs } from "~/trpc/react";
 import { Input } from "~/components/ui/input";
-import { Label } from "~/components/ui/label";
 import {
   Card,
   CardContent,
@@ -14,41 +13,13 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
-import { Segmented } from "~/components/admin/segmented";
+import { Pending } from "~/components/ui/pending";
+import { Segmented } from "~/components/ui/segmented";
 import { formatEventDate, formatEventDateTime } from "~/lib/ticketing/dates";
 import { cn } from "~/lib/utils";
 
-/** A labelled input, as the gig editor lays them out. */
-export function Field({
-  id,
-  label,
-  hint,
-  error,
-  required,
-  children,
-}: {
-  id: string;
-  label: string;
-  hint?: ReactNode;
-  error?: string;
-  required?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={id}>
-        {label}
-        {required ? <span className="text-destructive ml-0.5">*</span> : null}
-      </Label>
-      {children}
-      {error ? (
-        <p className="text-destructive text-xs">{error}</p>
-      ) : hint ? (
-        <p className="text-muted-foreground text-xs">{hint}</p>
-      ) : null}
-    </div>
-  );
-}
+/** The shared form field; wizards import it from here. */
+export { Field } from "~/components/ui/field";
 
 /** One line of a review: what a field was, and what it will be. */
 export type DiffRow = {
@@ -121,11 +92,12 @@ export function DiffList({
   );
 }
 
-/** A warning line under a review, in the amber the dashboard uses. */
+/** A warning line under a review. */
 export function Caution({ children }: { children: ReactNode }) {
   return (
-    <p className="rounded-lg border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-xs text-amber-200">
-      {children}
+    <p className="border-warning-border bg-warning-soft text-warning flex items-start gap-2 rounded-lg border px-3 py-2 text-xs">
+      <TriangleAlert className="mt-px size-3.5 shrink-0" aria-hidden />
+      <span className="min-w-0">{children}</span>
     </p>
   );
 }
@@ -227,7 +199,7 @@ export function ChoiceList({
         </div>
         {isLoading ? (
           <div className="text-muted-foreground flex items-center gap-2 py-6 text-sm">
-            <Loader2 className="size-4 animate-spin" aria-hidden />
+            <Pending />
             Loading...
           </div>
         ) : visible.length === 0 ? (
@@ -262,7 +234,7 @@ export function ChoiceList({
                     ) : null}
                   </span>
                   {choice.hint ? (
-                    <span className="hidden shrink-0 text-xs text-amber-200 sm:inline">
+                    <span className="text-warning hidden shrink-0 text-xs sm:inline">
                       {choice.hint}
                     </span>
                   ) : null}
@@ -344,13 +316,13 @@ export function EventChoiceList({
 export function Loading({ what = "Loading..." }: { what?: string }) {
   return (
     <div className="text-muted-foreground flex items-center gap-2 py-16 text-sm">
-      <Loader2 className="size-4 animate-spin" aria-hidden />
+      <Pending />
       {what}
     </div>
   );
 }
 
-/** A plain bordered box for things that are not a whole card. */
+/** A box (panel glass tier) for things that are not a whole card. */
 export function Panel({
   className,
   children,
@@ -359,7 +331,12 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <div className={cn("border-border rounded-lg border p-4", className)}>
+    <div
+      className={cn(
+        "bg-card bg-sheen shadow-glass-panel rounded-lg border p-4",
+        className,
+      )}
+    >
       {children}
     </div>
   );

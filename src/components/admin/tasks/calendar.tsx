@@ -23,39 +23,17 @@ const shortDay = new Intl.DateTimeFormat("en-NZ", {
 export type CalendarColorBy = "person" | "gig";
 
 /**
- * A bar and a faint wash per person or gig, readable on the dark admin and
- * clear of the reds, ambers and lime that already mean late, critical and
- * today. Neighbours differ most, since gigs close together sit side by side.
+ * A bar and a faint wash per person or gig, from the chart tokens so they hold
+ * up in Light and Dark and stay clear of the status colours that already mean
+ * late, critical and today. Neighbours differ most, since gigs close together
+ * sit side by side.
  */
 const SWATCHES = [
-  { bar: "border-l-sky-400", wash: "bg-sky-400/10", dot: "bg-sky-400" },
-  {
-    bar: "border-l-orange-400",
-    wash: "bg-orange-400/10",
-    dot: "bg-orange-400",
-  },
-  {
-    bar: "border-l-violet-400",
-    wash: "bg-violet-400/10",
-    dot: "bg-violet-400",
-  },
-  {
-    bar: "border-l-emerald-400",
-    wash: "bg-emerald-400/10",
-    dot: "bg-emerald-400",
-  },
-  { bar: "border-l-pink-400", wash: "bg-pink-400/10", dot: "bg-pink-400" },
-  {
-    bar: "border-l-yellow-200",
-    wash: "bg-yellow-200/10",
-    dot: "bg-yellow-200",
-  },
-  { bar: "border-l-cyan-300", wash: "bg-cyan-300/10", dot: "bg-cyan-300" },
-  {
-    bar: "border-l-indigo-300",
-    wash: "bg-indigo-300/10",
-    dot: "bg-indigo-300",
-  },
+  { bar: "border-l-chart-1", wash: "bg-chart-1/10", dot: "bg-chart-1" },
+  { bar: "border-l-chart-2", wash: "bg-chart-2/10", dot: "bg-chart-2" },
+  { bar: "border-l-chart-3", wash: "bg-chart-3/10", dot: "bg-chart-3" },
+  { bar: "border-l-chart-4", wash: "bg-chart-4/10", dot: "bg-chart-4" },
+  { bar: "border-l-chart-5", wash: "bg-chart-5/10", dot: "bg-chart-5" },
 ] as const;
 /** Unassigned, or not for a gig. */
 const PLAIN = {
@@ -190,7 +168,7 @@ export function TasksCalendar({
   );
 
   return (
-    <div className="overflow-x-auto rounded-lg border">
+    <div className="bg-card bg-sheen shadow-glass-panel overflow-x-auto rounded-lg border">
       {legend.length > 0 ? (
         <ul
           aria-label={`Colors by ${colorBy}`}
@@ -198,13 +176,18 @@ export function TasksCalendar({
         >
           {legend.map(({ key, name }) => (
             <li key={key} className="flex items-center gap-1.5">
-              <span className={cn("size-2 rounded-full", swatch(key).dot)} />
+              <span
+                className={cn(
+                  "aspect-square size-2 shrink-0 rounded-full",
+                  swatch(key).dot,
+                )}
+              />
               <span className="text-foreground/85">{name}</span>
             </li>
           ))}
           {shown.some(paused) ? (
             <li className="flex items-center gap-1.5">
-              <span className="bg-muted-foreground/40 size-2 rounded-full opacity-60" />
+              <span className="bg-muted-foreground/40 aspect-square size-2 shrink-0 rounded-full opacity-60" />
               Grayed out: waiting on something else
             </li>
           ) : null}
@@ -325,7 +308,7 @@ export function TasksCalendar({
                       {timeOfDay.format(at(task))}
                     </span>
                     {moved ? (
-                      <span className="text-admin-accent block">
+                      <span className="text-admin-accent-text block">
                         Moved, was {shortDay.format(task.dueAt)}
                       </span>
                     ) : task.projectedDueAt.getTime() !==

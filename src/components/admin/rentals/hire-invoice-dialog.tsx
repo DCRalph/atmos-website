@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { useConfirm } from "~/components/confirm-provider";
-import { Badge } from "~/components/ui/badge";
+import { StatusBadge, type StatusTone } from "~/components/ui/status-badge";
 import { Button } from "~/components/ui/button";
 import {
   Dialog,
@@ -22,11 +22,11 @@ import { api, type RouterOutputs } from "~/trpc/react";
 
 type Rental = RouterOutputs["rentals"]["adminGetRentals"][number];
 
-const TONES: Record<PaymentTone, string> = {
-  ok: "border-green-500/50 text-green-500",
-  warn: "border-amber-400/50 text-amber-400",
-  bad: "border-red-500/50 text-red-500",
-  mute: "text-muted-foreground",
+const TONES: Record<PaymentTone, StatusTone> = {
+  ok: "success",
+  warn: "warning",
+  bad: "danger",
+  mute: "neutral",
 };
 
 const when = (date: Date) =>
@@ -53,9 +53,7 @@ export function HirePaymentCell({ rental }: { rental: Rental }) {
   if (!state) return <span className="text-muted-foreground">—</span>;
 
   const badge = (
-    <Badge variant="outline" className={TONES[state.tone]}>
-      {state.label}
-    </Badge>
+    <StatusBadge tone={TONES[state.tone]}>{state.label}</StatusBadge>
   );
   if (rental.contractStatus !== "SIGNED") return badge;
 

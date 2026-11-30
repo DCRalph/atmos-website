@@ -151,7 +151,7 @@ function ConversationRow({ conversation }: { conversation: Conversation }) {
   const Chevron = open ? ChevronDown : ChevronRight;
 
   return (
-    <div className="bg-card rounded-lg border">
+    <div className="bg-card bg-sheen shadow-glass-panel rounded-lg border">
       <button
         type="button"
         onClick={() => setOpen(!open)}
@@ -200,7 +200,7 @@ function ChangeState({ count, waiting }: { count: number; waiting: number }) {
     >
       {count > 0 ? (
         <>
-          <Check className="size-3.5 text-emerald-400" />
+          <Check className="text-success size-3.5" />
           {count}
         </>
       ) : (
@@ -238,7 +238,7 @@ function Changes({ conversation }: { conversation: Conversation }) {
       ) : (
         shown.map((change) => (
           <div key={change.callId} className="flex min-h-6 items-center gap-2">
-            <Check className="size-3.5 shrink-0 text-emerald-400" />
+            <Check className="text-success size-3.5 shrink-0" />
             <span className="min-w-0 flex-1 truncate">{change.summary}</span>
             <span className="text-muted-foreground shrink-0 font-mono text-[11.5px]">
               {change.path}

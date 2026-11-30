@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -155,7 +155,7 @@ function VenueForm({
           Cancel
         </Button>
         <Button type="submit" disabled={!canSubmit}>
-          {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+          {isPending ? <Pending /> : null}
           {venue ? "Save" : createLabel}
         </Button>
       </DialogFooter>

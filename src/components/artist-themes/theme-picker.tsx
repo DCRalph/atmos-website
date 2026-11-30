@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Loader2, Plus } from "lucide-react";
+import { Check, Copy, Plus } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api } from "~/trpc/react";
@@ -157,7 +158,7 @@ export function ThemePicker({
 function LoadingRow() {
   return (
     <div className="text-muted-foreground flex items-center gap-2 py-3 text-xs">
-      <Loader2 className="h-3 w-3 animate-spin" /> Loading...
+      <Pending className="size-3.5" /> Loading...
     </div>
   );
 }

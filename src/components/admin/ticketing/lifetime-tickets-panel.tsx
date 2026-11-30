@@ -6,7 +6,6 @@ import {
   Check,
   Copy,
   ExternalLink,
-  Loader2,
   Mail,
   Plus,
   RefreshCw,
@@ -16,6 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { Pending } from "~/components/ui/pending";
 import { api, type RouterOutputs } from "~/trpc/react";
 import { formatDate, formatDateTime } from "~/lib/date-utils";
 import { formatEventDate } from "~/lib/ticketing/dates";
@@ -31,7 +31,7 @@ import { denyReasonLabel } from "~/lib/ticketing/deny-reasons";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
-import { Badge } from "~/components/ui/badge";
+import { StatusBadge } from "~/components/ui/status-badge";
 import { Switch } from "~/components/ui/switch";
 import { Textarea } from "~/components/ui/textarea";
 import { DataTable, type DataTableColumn } from "~/components/data-table";
@@ -50,9 +50,9 @@ type PassDetail = RouterOutputs["lifetimeTickets"]["byId"];
 
 /** Log rows in the admin's own palette; the door's map is for its dark sheets. */
 const TONE_TEXT: Record<ScanResultTone, string> = {
-  in: "text-emerald-400",
-  out: "text-red-400",
-  bad: "text-amber-400",
+  in: "text-success",
+  out: "text-danger",
+  bad: "text-warning",
   neutral: "text-muted-foreground",
 };
 
@@ -109,9 +109,9 @@ export function LifetimeTicketsPanel() {
       accessor: (row) => row.status,
       cell: (row) =>
         row.status === "ACTIVE" ? (
-          <Badge variant="outline">Active</Badge>
+          <StatusBadge tone="success">Active</StatusBadge>
         ) : (
-          <Badge variant="destructive">Revoked</Badge>
+          <StatusBadge tone="danger">Revoked</StatusBadge>
         ),
     },
     {
@@ -228,7 +228,7 @@ function CreateForm({
 
   return (
     <form
-      className="grid gap-4 rounded-lg border p-5 md:grid-cols-2"
+      className="bg-card bg-sheen shadow-glass-panel grid gap-4 rounded-lg border p-5 md:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
         if (!canSubmit) return;
@@ -307,7 +307,7 @@ function CreateForm({
         <Button type="submit" disabled={!canSubmit}>
           {create.isPending ? (
             <>
-              <Loader2 className="size-4 animate-spin" aria-hidden /> Issuing…
+              <Pending /> Issuing…
             </>
           ) : (
             "Issue pass"
@@ -345,7 +345,7 @@ function PassDialog({
                   {detail.data.holderName}
                 </span>
                 {detail.data.status === "REVOKED" && (
-                  <Badge variant="destructive">Revoked</Badge>
+                  <StatusBadge tone="danger">Revoked</StatusBadge>
                 )}
               </>
             )}
@@ -542,7 +542,7 @@ function PassDetailBody({
       </section>
 
       {/* Getting it to them */}
-      <section className="space-y-3 rounded-lg border p-4">
+      <section className="bg-card bg-sheen shadow-glass-panel space-y-3 rounded-lg border p-4">
         <p className="text-sm font-medium">Send</p>
         <div className="flex flex-wrap items-center gap-2">
           <code className="bg-muted min-w-0 flex-1 truncate px-2 py-1.5 font-mono text-xs">
@@ -671,7 +671,7 @@ function PassDetailBody({
       </section>
 
       {revoking && active && (
-        <section className="space-y-2 rounded-lg border border-red-500/40 bg-red-500/5 p-4">
+        <section className="border-danger-border bg-danger-soft shadow-glass-panel space-y-2 rounded-lg border p-4">
           <Label htmlFor="lt-revoke-reason">Why?</Label>
           <Textarea
             id="lt-revoke-reason"
@@ -704,10 +704,10 @@ function PassDetailBody({
       )}
 
       {!active && (
-        <p className="text-sm text-red-300">
+        <p className="text-danger text-sm">
           Revoked{" "}
           {pass.revokedAt ? formatDateTime(new Date(pass.revokedAt)) : ""}
-          {pass.revokeReason ? ` — ${pass.revokeReason}` : ""}
+          {pass.revokeReason ? `: ${pass.revokeReason}` : ""}
         </p>
       )}
 
@@ -719,7 +719,7 @@ function PassDetailBody({
             Not used anywhere yet.
           </p>
         ) : (
-          <ul className="divide-y rounded-lg border text-sm">
+          <ul className="bg-card bg-sheen shadow-glass-panel divide-y rounded-lg border text-sm">
             {pass.events.map((ticket) => (
               <li
                 key={ticket.id}
@@ -749,7 +749,7 @@ function PassDetailBody({
         {pass.log.length === 0 ? (
           <p className="text-muted-foreground text-sm">No scans yet.</p>
         ) : (
-          <ul className="divide-y rounded-lg border text-sm">
+          <ul className="bg-card bg-sheen shadow-glass-panel divide-y rounded-lg border text-sm">
             {pass.log.map((entry) => (
               <li key={entry.id} className="space-y-0.5 px-3 py-2">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">

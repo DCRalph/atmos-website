@@ -59,7 +59,7 @@ export function PaginationControls({
   return (
     <div className={`flex items-center justify-between ${className}`}>
       {showResultsText ? (
-        <div className="text-muted-foreground text-sm">
+        <div className="text-muted-foreground text-sm tabular-nums">
           Showing <span className="font-medium">{startResult}</span> to{" "}
           <span className="font-medium">{endResult}</span> of{" "}
           <span className="font-medium">{total}</span> results
@@ -95,7 +95,7 @@ export function PaginationControls({
               <span>of {totalPages}</span>
             </div>
           ) : (
-            <span className="text-muted-foreground text-sm">
+            <span className="text-muted-foreground text-sm tabular-nums">
               Page {page} of {totalPages}
             </span>
           )}

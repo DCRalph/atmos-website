@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { Alert } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
@@ -266,8 +267,8 @@ export function WalletPassDebugger() {
   const certificateDot = !signingReady
     ? "bg-destructive"
     : certificateDays !== null && certificateDays <= 30
-      ? "bg-amber-400"
-      : "bg-emerald-400";
+      ? "bg-warning"
+      : "bg-success";
 
   const level = composed?.level;
   const layers: InheritedLayer[] = composed
@@ -353,7 +354,7 @@ export function WalletPassDebugger() {
 
   if (loadError) {
     return (
-      <div className="border-destructive/50 bg-destructive/5 rounded-lg border p-5">
+      <div className="border-danger-border bg-danger-soft shadow-glass-panel rounded-lg border p-5">
         <p className="font-medium">The debugger could not load</p>
         <p className="text-muted-foreground mt-1 text-sm">{loadError}</p>
         <Button
@@ -443,7 +444,9 @@ export function WalletPassDebugger() {
         }
         status={
           <span className="border-input bg-input/20 flex h-9 items-center gap-2 rounded-md border px-3 text-sm">
-            <span className={`size-2 rounded-full ${certificateDot}`} />
+            <span
+              className={`aspect-square size-2 shrink-0 rounded-full ${certificateDot}`}
+            />
             {certificateStatus}
           </span>
         }
@@ -461,11 +464,15 @@ export function WalletPassDebugger() {
       />
 
       {defaults && !signingReady ? (
-        <div className="mt-4 rounded-md border border-amber-500/35 bg-amber-500/5 px-4 py-3 text-sm text-amber-200">
+        <Alert
+          tone="warning"
+          className="mt-4"
+          title={configured ? "Certificate expired" : "Signing not set up"}
+        >
           {configured
             ? "The Apple Wallet certificate has expired. You can design the pass, but download and email stay disabled until it is replaced."
             : "Apple Wallet signing variables are missing. You can design the pass, but nothing can be validated, downloaded or emailed until the certificate is configured."}
-        </div>
+        </Alert>
       ) : null}
 
       <div className="mt-6">
@@ -485,7 +492,7 @@ export function WalletPassDebugger() {
         />
       </div>
 
-      <div className="border-border sticky bottom-0 z-20 -mx-4 mt-6 border-t bg-black px-4 py-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+      <div className="frost-bar border-border sticky bottom-0 z-20 -mx-4 mt-6 border-t px-4 py-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-end">
           <div className="min-w-0 flex-1">
             <Label htmlFor="wallet-pass-recipient">Email recipient</Label>
@@ -570,7 +577,7 @@ function BundleStatus({
         "Composing…"
       ) : (
         <>
-          <span className="text-emerald-400">Valid</span> pass.json
+          <span className="text-success">Valid</span> pass.json
         </>
       )}{" "}
       · {composed.validation.keys} keys · {size}. Nothing on this page is saved;
@@ -721,7 +728,7 @@ function SourceBar({
           </Select>
         </div>
       ) : (
-        <div className="self-center text-sm text-amber-200 md:pb-2">
+        <div className="text-warning self-center text-sm md:pb-2">
           {real
             ? "This is the holder's real pass and QR. Send it only to yourself."
             : "Load a ticket by its number."}

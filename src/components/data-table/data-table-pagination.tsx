@@ -1,12 +1,11 @@
 "use client";
 
-import { HugeiconsIcon } from "@hugeicons/react";
 import {
-  ArrowLeft01Icon,
-  ArrowLeftDoubleIcon,
-  ArrowRight01Icon,
-  ArrowRightDoubleIcon,
-} from "@hugeicons/core-free-icons";
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+} from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import {
@@ -41,7 +40,11 @@ export function DataTablePagination<TRow>({
         </span>
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="sm" className="h-7 gap-1 px-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 gap-1 px-2 tabular-nums"
+            >
               {pageSize} / page
             </Button>
           </PopoverTrigger>
@@ -72,7 +75,7 @@ export function DataTablePagination<TRow>({
           onClick={() => setPage(1)}
           disabled={page <= 1}
         >
-          <HugeiconsIcon icon={ArrowLeftDoubleIcon} />
+          <ChevronsLeft />
         </Button>
         <Button
           variant="outline"
@@ -81,7 +84,7 @@ export function DataTablePagination<TRow>({
           onClick={() => setPage(Math.max(1, page - 1))}
           disabled={page <= 1}
         >
-          <HugeiconsIcon icon={ArrowLeft01Icon} />
+          <ChevronLeft />
         </Button>
         <Button
           variant="outline"
@@ -90,7 +93,7 @@ export function DataTablePagination<TRow>({
           onClick={() => setPage(Math.min(pageCount, page + 1))}
           disabled={page >= pageCount}
         >
-          <HugeiconsIcon icon={ArrowRight01Icon} />
+          <ChevronRight />
         </Button>
         <Button
           variant="outline"
@@ -99,7 +102,7 @@ export function DataTablePagination<TRow>({
           onClick={() => setPage(pageCount)}
           disabled={page >= pageCount}
         >
-          <HugeiconsIcon icon={ArrowRightDoubleIcon} />
+          <ChevronsRight />
         </Button>
       </div>
     </div>

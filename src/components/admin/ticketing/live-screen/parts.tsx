@@ -31,16 +31,16 @@ export type Tone = "revenue" | "arrivals" | "warn" | "bad" | "plain";
 const TONE_TEXT: Record<Tone, string> = {
   revenue: "text-[var(--ticket-series-revenue)]",
   arrivals: "text-[var(--ticket-series-arrivals)]",
-  warn: "text-amber-400",
-  bad: "text-red-400",
+  warn: "text-warning",
+  bad: "text-danger",
   plain: "",
 };
 
 const TONE_FILL: Record<Tone, string> = {
   revenue: "var(--ticket-series-revenue)",
   arrivals: "var(--ticket-series-arrivals)",
-  warn: "var(--color-amber-400)",
-  bad: "var(--color-red-400)",
+  warn: "var(--warning)",
+  bad: "var(--danger)",
   plain: "var(--foreground)",
 };
 
@@ -305,7 +305,7 @@ export function Card({
         role={card.expanded ? "dialog" : undefined}
         aria-modal={card.expanded || undefined}
         aria-label={card.expanded ? title : undefined}
-        className="live-rise bg-background/60 relative h-full min-h-0 min-w-0 overflow-hidden rounded-xl border"
+        className="live-rise bg-card bg-sheen shadow-glass-panel relative h-full min-h-0 min-w-0 overflow-hidden rounded-lg border"
         style={{ animationDelay: `${index * 60}ms`, ...card.boxStyle }}
       >
         <div
@@ -748,9 +748,9 @@ export function Bars({
 export function Loading() {
   return (
     <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)_minmax(0,1fr)] gap-3 lg:gap-4">
-      <div className="bg-muted/30 h-20 rounded-xl" />
-      <div className="bg-muted/30 rounded-xl" />
-      <div className="bg-muted/30 rounded-xl" />
+      <div className="bg-muted/30 h-20 rounded-lg" />
+      <div className="bg-muted/30 rounded-lg" />
+      <div className="bg-muted/30 rounded-lg" />
     </div>
   );
 }

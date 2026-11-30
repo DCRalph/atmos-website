@@ -19,7 +19,7 @@ export function AdminSection({
   description?: string;
   /**
    * Where "back" goes. The arrow is drawn here, so a label is just the
-   * destination — "Events", not "← Back to Events".
+   * destination: "Events", not "← Back to Events".
    */
   backLink?: { href: string; label: string };
   actions?: React.ReactNode;

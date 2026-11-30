@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { AdminSection } from "~/components/admin/admin-section";
-import { Segmented } from "~/components/admin/segmented";
+import { Segmented } from "~/components/ui/segmented";
 import { SiteAnalytics } from "~/components/admin/site-analytics";
 import { AnalyticsOverview } from "~/components/admin/ticketing/analytics-overview";
 import { Skeleton } from "~/components/ui/skeleton";

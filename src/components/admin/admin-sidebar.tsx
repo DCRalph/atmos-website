@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ExternalLink } from "lucide-react";
@@ -17,6 +16,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "~/components/ui/sidebar";
+import { ThemedLogo } from "~/components/themed-logo";
 import { useAdminNavigation } from "./use-admin-navigation";
 
 export function DashboardSideBar() {
@@ -47,11 +47,7 @@ export function DashboardSideBar() {
           aria-label="Atmos Admin"
           className="focus-visible:ring-sidebar-ring flex min-w-0 items-center gap-3 rounded-lg px-2 outline-none group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 focus-visible:ring-2"
         >
-          <Image
-            src="/logo/atmos-white.png"
-            alt=""
-            width={5001}
-            height={1120}
+          <ThemedLogo
             priority
             className="h-6 w-auto shrink-0 group-data-[collapsible=icon]:h-auto group-data-[collapsible=icon]:w-full"
           />

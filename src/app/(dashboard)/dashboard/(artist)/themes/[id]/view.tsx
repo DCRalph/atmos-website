@@ -5,21 +5,20 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { ThemeEditor } from "~/components/artist-themes/theme-editor";
 
+/** The theme editor runs wider than the rest of the dashboard: it sits beside a live preview. */
 export function ThemeEditPageView({ id }: { id: string }) {
   return (
-    <div className="bg-background min-h-dvh px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-[1400px]">
-        <div className="mb-4 flex items-center gap-3">
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/dashboard/themes">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Themes
-            </Link>
-          </Button>
-          <h1 className="text-2xl font-bold">Edit theme</h1>
-        </div>
-        <ThemeEditor themeId={id} mode="self" />
-      </div>
-    </div>
+    <main className="mx-auto w-full max-w-[1400px] px-5 pt-4 pb-10">
+      <Button variant="ghost" size="sm" className="-ml-2.5" asChild>
+        <Link href="/dashboard/themes">
+          <ArrowLeft className="size-4" />
+          Themes
+        </Link>
+      </Button>
+      <h1 className="mt-2 mb-4 text-[28px] leading-tight font-bold tracking-tight">
+        Edit theme
+      </h1>
+      <ThemeEditor themeId={id} mode="self" />
+    </main>
   );
 }

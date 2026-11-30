@@ -3,15 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { ArrowLeft, CheckCircle2, Loader2, XCircle } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 import { api, type RouterOutputs } from "~/trpc/react";
 import { authClient } from "~/lib/auth-client";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Input } from "~/components/ui/input";
-import { Label } from "~/components/ui/label";
+import { Field } from "~/components/ui/field";
+import { Pending } from "~/components/ui/pending";
+import { StatusBadge } from "~/components/ui/status-badge";
 import {
   Card,
   CardContent,
@@ -33,54 +34,46 @@ export function AccountView() {
   const { data: security, isLoading } = api.user.security.useQuery();
 
   return (
-    <div className="bg-background min-h-dvh px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-4xl">
-        <div className="mb-6 flex items-center gap-3">
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/dashboard">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Dashboard
-            </Link>
-          </Button>
-          <h1 className="text-2xl font-bold">Account</h1>
+    <main className="mx-auto w-full max-w-3xl px-5 pt-4 pb-10">
+      <Button variant="ghost" size="sm" className="-ml-2.5" asChild>
+        <Link href="/dashboard">
+          <ArrowLeft className="size-4" />
+          Dashboard
+        </Link>
+      </Button>
+      <h1 className="mt-2 text-[28px] leading-tight font-bold tracking-tight">
+        Account
+      </h1>
+
+      {me && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <span className="font-medium">{me.name}</span>
+          <span className="text-muted-foreground">{me.email}</span>
+          {me.emailVerified ? (
+            <StatusBadge tone="success" dot>
+              Verified
+            </StatusBadge>
+          ) : (
+            <StatusBadge tone="warning" dot>
+              Unverified
+            </StatusBadge>
+          )}
         </div>
+      )}
 
-        {me && (
-          <div className="mb-6 flex flex-wrap items-center gap-2">
-            <span className="font-medium">{me.name}</span>
-            <span className="text-muted-foreground text-sm">{me.email}</span>
-            {me.emailVerified ? (
-              <Badge variant="outline" className="text-xs text-green-600">
-                <CheckCircle2 className="mr-1 h-3 w-3" aria-hidden />
-                Verified
-              </Badge>
-            ) : (
-              <Badge variant="outline" className="text-xs">
-                <XCircle className="mr-1 h-3 w-3" aria-hidden />
-                Unverified
-              </Badge>
-            )}
-          </div>
-        )}
-
-        {isLoading || !security ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2
-              className="text-muted-foreground h-8 w-8 animate-spin"
-              aria-hidden
-            />
-          </div>
-        ) : (
-          <div className="grid gap-6 lg:grid-cols-2">
-            <PasswordCard security={security} />
-            <ConnectedAccountsCard security={security} />
-            <div className="lg:col-span-2">
-              <SessionsCard security={security} />
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+      {isLoading || !security ? (
+        <div className="text-muted-foreground flex items-center justify-center gap-2 py-12">
+          <Pending />
+          Loading...
+        </div>
+      ) : (
+        <div className="mt-6 flex flex-col gap-6">
+          <PasswordCard security={security} />
+          <ConnectedAccountsCard security={security} />
+          <SessionsCard security={security} />
+        </div>
+      )}
+    </main>
   );
 }
 
@@ -144,47 +137,46 @@ function PasswordCard({ security }: { security: Security }) {
       </CardHeader>
       <CardContent className="space-y-4">
         {security.hasPassword && (
-          <div className="space-y-2">
-            <Label htmlFor="current-password">Current password</Label>
+          <Field id="current-password" label="Current password">
             <Input
               id="current-password"
+              className="h-11"
               type="password"
               autoComplete="current-password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
             />
-          </div>
+          </Field>
         )}
-        <div className="space-y-2">
-          <Label htmlFor="new-password">New password</Label>
+        <Field id="new-password" label="New password">
           <Input
             id="new-password"
+            className="h-11"
             type="password"
             autoComplete="new-password"
             placeholder="At least 8 characters"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
           />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="confirm-password">Confirm new password</Label>
+        </Field>
+        <Field
+          id="confirm-password"
+          label="Confirm new password"
+          error={mismatch ? "Passwords don't match" : undefined}
+        >
           <Input
             id="confirm-password"
+            className="h-11"
             type="password"
             autoComplete="new-password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             aria-invalid={mismatch}
           />
-          {mismatch && (
-            <p className="text-destructive text-xs">
-              Passwords don&apos;t match
-            </p>
-          )}
-        </div>
+        </Field>
 
         {security.hasPassword && (
-          <label className="flex cursor-pointer items-center gap-2 text-sm">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2">
             <Checkbox
               checked={revokeOthers}
               onCheckedChange={(value) => setRevokeOthers(Boolean(value))}
@@ -195,6 +187,7 @@ function PasswordCard({ security }: { security: Security }) {
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Button
+            className="h-11"
             disabled={!ready || pending}
             onClick={() =>
               security.hasPassword
@@ -206,13 +199,14 @@ function PasswordCard({ security }: { security: Security }) {
                 : setPassword.mutate({ newPassword })
             }
           >
-            {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            {pending ? <Pending /> : null}
             {security.hasPassword ? "Change password" : "Add password"}
           </Button>
 
           {passwordAccount && (
             <Button
               variant="ghost"
+              className="h-11"
               disabled={unlink.isPending || security.accounts.length === 1}
               title={
                 security.accounts.length === 1
@@ -322,9 +316,7 @@ function ConnectedAccountsCard({ security }: { security: Security }) {
                   disabled={linking}
                   onClick={() => link(provider)}
                 >
-                  {linking ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : null}
+                  {linking ? <Pending /> : null}
                   Connect
                 </Button>
               )
@@ -374,7 +366,7 @@ function SessionsCard({ security }: { security: Security }) {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-start justify-between gap-4">
+      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4">
         <div>
           <CardTitle>Where you&apos;re signed in</CardTitle>
           <CardDescription>

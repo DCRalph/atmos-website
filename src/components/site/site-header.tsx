@@ -12,6 +12,7 @@ import {
   FaYoutube,
 } from "react-icons/fa6";
 import { api } from "~/trpc/react";
+import { userMenuLinks } from "~/lib/user-menu";
 import { authClient } from "~/lib/auth-client";
 import { SOCIALS } from "~/lib/site-constants";
 import { cn } from "~/lib/utils";
@@ -82,25 +83,8 @@ function AccountMenu({ className }: { className: string }) {
       },
     });
 
-  const links = [
-    { label: "Dashboard", href: "/dashboard", show: true },
-    { label: "Account", href: "/dashboard/account", show: true },
-    {
-      label: "Event analytics",
-      href: "/organiser/events",
-      show: user.canViewEvents,
-    },
-    {
-      label: "Door scanner",
-      href: "/door",
-      show: user.effectivePermissions.includes("EVENT_ORGANISER"),
-    },
-    {
-      label: "Admin panel",
-      href: "/admin",
-      show: user.effectivePermissions.includes("ADMIN"),
-    },
-  ].filter((l) => l.show);
+  // The same list as the app's UserMenu; this is the site's skin of it.
+  const links = userMenuLinks(user);
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -159,16 +143,16 @@ function AccountMenu({ className }: { className: string }) {
           >
             <ul>
               {links.map((link, i) => {
-                const active =
-                  link.href === "/dashboard"
-                    ? pathname === link.href
-                    : isActive(pathname, link.href);
+                // The site menu only shows on the site, so Website is current.
+                const active = link.surface === "site";
                 return (
                   <li
                     key={link.href}
                     className={cn(
                       "fill-mode-both motion-reduce:animate-none",
-                      i === 2 && "mt-6",
+                      i > 0 &&
+                        links[i - 1]!.group !== link.group &&
+                        "mt-6",
                       open
                         ? "animate-in fade-in-0 slide-in-from-right-6"
                         : "animate-out fade-out-0 slide-out-to-right-6",
@@ -184,7 +168,9 @@ function AccountMenu({ className }: { className: string }) {
                       aria-current={active ? "page" : undefined}
                       className={cn(
                         "t-display inline-flex min-h-11 items-center justify-end py-1.5 transition-colors",
-                        i < 2 ? "text-[2rem]" : "text-[22px]",
+                        link.group === "surfaces"
+                          ? "text-[26px]"
+                          : "text-[22px]",
                         active
                           ? "text-site-accent-text"
                           : "hover:text-site-accent-text text-white",
@@ -258,7 +244,7 @@ function AccountMenu({ className }: { className: string }) {
               className="t-label text-site-danger-text mt-4 inline-flex min-h-11 items-center gap-3 text-[11px] hover:text-white"
               onClick={() => void signOut()}
             >
-              Log out <LogOut className="size-4" />
+              Sign out <LogOut className="size-4" />
             </button>
           </div>
         </Dialog.Content>

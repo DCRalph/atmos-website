@@ -58,7 +58,7 @@ export function ProvenanceField({
       className={cn(
         "flex flex-col gap-2",
         (flagged || isEdited) && "border-l-2 pl-3",
-        flagged && "border-amber-500/60",
+        flagged && "border-warning-border",
         isEdited && "border-admin-accent/60",
       )}
     >
@@ -74,7 +74,7 @@ export function ProvenanceField({
               Edited
             </span>
           ) : flagged ? (
-            <span className="inline-flex items-center rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-400">
+            <span className="border-warning-border bg-warning-soft text-warning inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium">
               Needs a look
             </span>
           ) : null}

@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ExternalLink, Loader2, Plus, Search, X } from "lucide-react";
+import { ExternalLink, Plus, Search, X } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import {
   Card,
   CardContent,
@@ -121,7 +122,7 @@ export function TagsField({ tagIds, onChange, disabled }: TagsFieldProps) {
 
           {isLoading ? (
             <p className="text-muted-foreground flex items-center gap-2 text-sm">
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Pending />
               Loading tags...
             </p>
           ) : available.length > 0 ? (

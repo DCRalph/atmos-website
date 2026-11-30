@@ -1,11 +1,6 @@
 "use client";
 
-import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  ArrowLeft01Icon,
-  Cancel01Icon,
-  FilterIcon,
-} from "@hugeicons/core-free-icons";
+import { ChevronLeft, ListFilter, X } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "~/components/ui/badge";
@@ -125,7 +120,7 @@ function FilterEditor<TRow>({
           onClick={onCancel}
           aria-label="Back"
         >
-          <HugeiconsIcon icon={ArrowLeft01Icon} />
+          <ChevronLeft />
         </Button>
         <span className="text-sm font-medium">{column.header}</span>
       </div>
@@ -164,7 +159,10 @@ function FilterEditor<TRow>({
                 />
                 {option.dotClassName && (
                   <span
-                    className={cn("size-2 rounded-full", option.dotClassName)}
+                    className={cn(
+                      "aspect-square size-2 shrink-0 rounded-full",
+                      option.dotClassName,
+                    )}
                   />
                 )}
                 <span className="text-sm">{option.label}</span>
@@ -251,9 +249,9 @@ export function DataTableFilters<TRow>({
           aria-label="Filter"
           className="relative"
         >
-          <HugeiconsIcon icon={FilterIcon} />
+          <ListFilter />
           {api.filters.length > 0 && (
-            <span className="bg-primary text-primary-foreground absolute -top-0.5 -right-0.5 flex size-3.5 items-center justify-center rounded-full text-[9px] font-semibold">
+            <span className="bg-primary text-primary-foreground absolute -top-0.5 -right-0.5 flex aspect-square size-3.5 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold tabular-nums">
               {api.filters.length}
             </span>
           )}
@@ -292,7 +290,7 @@ export function DataTableFilters<TRow>({
               >
                 <span className="flex-1">{column.header}</span>
                 {api.filters.some(({ id }) => id === column.id) && (
-                  <span className="bg-primary size-1.5 rounded-full" />
+                  <span className="bg-primary aspect-square size-1.5 shrink-0 rounded-full" />
                 )}
               </button>
             ))}
@@ -342,9 +340,9 @@ export function DataTableActiveFilters<TRow>({
               type="button"
               aria-label={`Remove ${column.header} filter`}
               onClick={() => api.removeFilter(filter.id)}
-              className="hover:bg-foreground/10 rounded-full p-0.5"
+              className="hover:bg-foreground/10 aspect-square shrink-0 rounded-full p-0.5"
             >
-              <HugeiconsIcon icon={Cancel01Icon} className="size-3" />
+              <X className="size-3" />
             </button>
           </Badge>
         );
