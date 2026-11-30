@@ -248,7 +248,7 @@ export function CampaignsPanel({
         return (
           <span
             className={cn(
-              times >= 2 && "text-emerald-600 dark:text-emerald-400",
+              times >= 2 && "text-success",
               times < 1 && "text-destructive",
             )}
           >
@@ -418,7 +418,7 @@ function CampaignForm({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 rounded-lg border p-5 md:grid-cols-3">
+    <div className="bg-card bg-sheen shadow-glass-panel grid grid-cols-1 gap-4 rounded-lg border p-5 md:grid-cols-3">
       <div className="space-y-1.5">
         <Label htmlFor="campaign-name">Name</Label>
         <Input

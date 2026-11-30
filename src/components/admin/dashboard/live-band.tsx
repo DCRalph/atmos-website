@@ -22,11 +22,11 @@ export function LiveBand({ night, now }: { night: LiveNight; now: Date }) {
   return (
     <section
       aria-label={`On now: ${night.title}`}
-      className="border-admin-accent/30 from-admin-accent/[0.06] grid grid-cols-2 gap-x-6 gap-y-3 rounded-lg border bg-linear-to-r to-transparent to-55% px-4 py-3 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto_minmax(0,1.4fr)_minmax(0,1.3fr)_auto] lg:items-center"
+      className="border-admin-accent/30 bg-card bg-sheen shadow-glass-panel grid grid-cols-2 gap-x-6 gap-y-3 rounded-lg border px-4 py-3 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto_minmax(0,1.4fr)_minmax(0,1.3fr)_auto] lg:items-center"
     >
       <div className="col-span-2 min-w-0 lg:col-span-1">
         <p className="text-admin-accent-text flex items-center gap-2 text-xs font-semibold tracking-wider uppercase">
-          <span className="bg-admin-accent size-2 rounded-full shadow-[0_0_8px_var(--admin-accent)]" />
+          <span className="bg-admin-accent aspect-square size-2 shrink-0 rounded-full shadow-[0_0_8px_var(--admin-accent)]" />
           On now
         </p>
         <p className="truncate font-semibold">{night.title}</p>
@@ -124,7 +124,10 @@ export function LiveBand({ night, now }: { night: LiveNight; now: Date }) {
   );
 }
 
-/** A labelled figure. `wide` takes the whole row on a phone. */
+/**
+ * A labelled figure with room for a bar or a link under it, which is why this
+ * isn't a StatStrip. `wide` takes the whole row on a phone.
+ */
 function Stat({
   label,
   wide,
@@ -136,7 +139,7 @@ function Stat({
 }) {
   return (
     <div className={cn("min-w-0", wide && "col-span-2 lg:col-span-1")}>
-      <p className="text-muted-foreground text-[11px] tracking-wide uppercase">
+      <p className="text-muted-foreground text-xs tracking-wide uppercase">
         {label}
       </p>
       <div className="font-semibold tabular-nums">{children}</div>

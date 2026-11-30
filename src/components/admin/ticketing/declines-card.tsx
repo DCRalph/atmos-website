@@ -12,7 +12,8 @@ import {
   paymentCardLabel,
   type Decline,
 } from "~/lib/ticketing/declines";
-import { BarList, ChartCard, StatStrip } from "./charts";
+import { BarList, ChartCard } from "./charts";
+import { StatStrip } from "~/components/admin/stat";
 import { TimelineDot } from "./order-timeline";
 
 /**
@@ -196,7 +197,7 @@ export function NoTicketsAlert({
 }) {
   if (stranded.length === 0) return null;
   return (
-    <div className="border-destructive/40 bg-destructive/5 space-y-2 rounded-lg border p-3 text-sm">
+    <div className="border-danger-border bg-danger-soft shadow-glass-panel space-y-2 rounded-lg border p-3 text-sm">
       {stranded.map((order) => (
         <div
           key={order.orderId}

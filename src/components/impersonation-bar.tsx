@@ -32,7 +32,7 @@ export function ImpersonationBar({
   }
 
   return (
-    <div className="relative z-800 bg-amber-500 text-black">
+    <div className="bg-warning-solid relative z-800 text-white">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-2">
         <p className="min-w-0 truncate text-sm font-semibold">
           Viewing as {user.name || user.email} ({user.email})

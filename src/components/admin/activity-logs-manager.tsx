@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { Pending } from "~/components/ui/pending";
 import Link from "next/link";
-import { ChevronRight, Clock, Loader2 } from "lucide-react";
+import { ChevronRight, Clock } from "lucide-react";
 
 import { api } from "~/trpc/react";
 import UserAvatar from "~/components/UserAvatar";
@@ -149,7 +150,7 @@ export function ActivityLogsManager() {
           >
             {isFetchingNextPage ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />
+                <Pending className="mr-2" />
                 Loading…
               </>
             ) : (

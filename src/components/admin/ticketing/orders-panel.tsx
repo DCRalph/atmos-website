@@ -22,6 +22,7 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
 import { Badge } from "~/components/ui/badge";
+import { StatusBadge } from "~/components/ui/status-badge";
 import { Skeleton } from "~/components/ui/skeleton";
 import { DataTable, type DataTableColumn } from "~/components/data-table";
 import {
@@ -149,18 +150,18 @@ export function OrdersPanel({
         const note = declineNote(row);
         return (
           <span className="flex items-center gap-2 whitespace-nowrap">
-            <Badge
-              variant={
+            <StatusBadge
+              tone={
                 row.status === "PAID"
-                  ? "default"
+                  ? "success"
                   : row.status === "REFUNDED" ||
                       row.status === "PARTIALLY_REFUNDED"
-                    ? "destructive"
-                    : "outline"
+                    ? "danger"
+                    : "neutral"
               }
             >
               {statusLabel(row.status)}
-            </Badge>
+            </StatusBadge>
             {note && (
               <span
                 className={
@@ -713,9 +714,9 @@ export function OrderDetail({
                   {ticket.attendeeName ?? "—"} · {ticketTypeName(ticket)}
                 </span>
                 {ticket.status !== "VALID" && (
-                  <Badge variant="destructive">
+                  <StatusBadge tone="danger">
                     {ticket.status.toLowerCase()}
-                  </Badge>
+                  </StatusBadge>
                 )}
                 {admitted && <Badge variant="secondary">admitted</Badge>}
                 {readOnly ? (
@@ -864,14 +865,12 @@ export function OrderDetail({
                 {email.toEmail} ·{" "}
                 <span
                   className={
-                    email.status === "sent"
-                      ? "text-emerald-600"
-                      : "text-red-600"
+                    email.status === "sent" ? "text-success" : "text-danger"
                   }
                 >
                   {email.status}
                 </span>
-                {email.error ? ` — ${email.error}` : ""}
+                {email.error ? `: ${email.error}` : ""}
               </li>
             ))}
           </ul>
@@ -909,7 +908,7 @@ function OpenOffer({
     onError,
   });
   return (
-    <div className="border-l-2 border-emerald-500 py-0.5 pl-3 text-sm">
+    <div className="border-success border-l-2 py-0.5 pl-3 text-sm">
       <p>
         Refund of {formatNZD(offer.amountCents)} offered{" "}
         {formatEventDateTime(offer.createdAt, timezone)}, open until{" "}

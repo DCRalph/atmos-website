@@ -143,7 +143,7 @@ function CallRow({
         ) : !result ? (
           <Clock className="text-muted-foreground size-3.5 shrink-0" />
         ) : result.status === "ok" ? (
-          <Check className="size-3.5 shrink-0 text-emerald-400" />
+          <Check className="text-success size-3.5 shrink-0" />
         ) : result.status === "declined" ? (
           <Ban className="text-muted-foreground size-3.5 shrink-0" />
         ) : (
@@ -187,7 +187,7 @@ export function Code({
   return (
     <pre
       className={cn(
-        "max-h-60 overflow-auto rounded-md border bg-white/[0.04] px-2.5 py-2 font-mono text-xs leading-normal text-neutral-300",
+        "bg-muted/50 text-muted-foreground max-h-60 overflow-auto rounded-md border px-2.5 py-2 font-mono text-xs leading-normal",
         className,
       )}
     >
@@ -223,13 +223,13 @@ const MARKDOWN: Components = {
   ),
   hr: () => <hr className="my-1" />,
   code: ({ children }) => (
-    <code className="rounded bg-white/[0.06] px-1 py-0.5 font-mono text-xs">
+    <code className="bg-muted rounded px-1 py-0.5 font-mono text-xs">
       {children}
     </code>
   ),
   // Fenced blocks drop the inline code chip.
   pre: ({ children }) => (
-    <pre className="overflow-auto rounded-md border bg-white/[0.04] p-2.5 [&>code]:bg-transparent [&>code]:p-0">
+    <pre className="bg-muted/50 overflow-auto rounded-md border p-2.5 [&>code]:bg-transparent [&>code]:p-0">
       {children}
     </pre>
   ),
@@ -241,7 +241,7 @@ const MARKDOWN: Components = {
     </div>
   ),
   thead: ({ children }) => (
-    <thead className="text-muted-foreground border-b bg-white/[0.03] text-xs">
+    <thead className="text-muted-foreground bg-muted/40 border-b text-xs">
       {children}
     </thead>
   ),
@@ -261,7 +261,7 @@ const MARKDOWN: Components = {
   // Admin links stay in the app, so the chat and the rail stay open.
   a: ({ href = "", children }) => {
     const className =
-      "underline decoration-white/35 underline-offset-3 hover:decoration-white";
+      "decoration-foreground/35 hover:decoration-foreground underline underline-offset-3";
     return href.startsWith("/") ? (
       <Link href={href} className={className}>
         {children}

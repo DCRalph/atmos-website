@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   ExternalLink,
   Link2,
-  Loader2,
   Pencil,
   Unlink,
   User as UserIcon,
@@ -13,7 +12,7 @@ import {
 } from "lucide-react";
 import { AdminSection } from "~/components/admin/admin-section";
 import { Button } from "~/components/ui/button";
-import { Badge } from "~/components/ui/badge";
+import { StatusBadge } from "~/components/ui/status-badge";
 import UserAvatar from "~/components/UserAvatar";
 import {
   AlertDialog,
@@ -83,7 +82,7 @@ export function AdminEditArtistProfileView({ id }: { id: string }) {
               {profile.user ? (
                 <>
                   <UserAvatar
-                    className="mr-2 h-5 w-5"
+                    className="mr-2 aspect-square size-5 shrink-0"
                     size={12}
                     src={profile.user.image ?? null}
                     name={profile.user.name}
@@ -121,7 +120,7 @@ export function AdminEditArtistProfileView({ id }: { id: string }) {
       ) : (
         <>
           {profile.crewMembers && profile.crewMembers.length > 0 && (
-            <div className="border-border/60 bg-muted/20 mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border px-3 py-2 text-sm">
+            <div className="bg-card bg-sheen shadow-glass-panel mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border px-3 py-2 text-sm">
               <span className="text-muted-foreground inline-flex items-center gap-1.5">
                 <Users className="h-4 w-4" />
                 Linked to crew:
@@ -129,7 +128,7 @@ export function AdminEditArtistProfileView({ id }: { id: string }) {
               {profile.crewMembers.map((m) => (
                 <span
                   key={m.id}
-                  className="border-border/70 bg-background inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5"
+                  className="bg-background bg-sheen shadow-glass-sm inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5"
                 >
                   <span className="font-medium">{m.name}</span>
                   {m.role && (
@@ -167,7 +166,7 @@ export function AdminEditArtistProfileView({ id }: { id: string }) {
                 {profile.user ? (
                   <div className="flex items-center gap-3">
                     <UserAvatar
-                      className="h-10 w-10 shrink-0"
+                      className="aspect-square size-10 shrink-0"
                       size={18}
                       src={profile.user.image ?? null}
                       name={profile.user.name}
@@ -181,9 +180,7 @@ export function AdminEditArtistProfileView({ id }: { id: string }) {
                         >
                           {profile.user.name}
                         </Link>
-                        <Badge variant="default" className="shrink-0">
-                          Active
-                        </Badge>
+                        <StatusBadge tone="success">Active</StatusBadge>
                       </div>
                       <div className="text-muted-foreground truncate text-xs">
                         {profile.user.email}
@@ -192,15 +189,13 @@ export function AdminEditArtistProfileView({ id }: { id: string }) {
                   </div>
                 ) : (
                   <div className="flex items-center gap-3">
-                    <div className="bg-muted text-muted-foreground flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
+                    <div className="bg-muted text-muted-foreground flex aspect-square size-10 shrink-0 items-center justify-center rounded-full">
                       <UserIcon className="h-5 w-5" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="font-medium">No user linked</span>
-                        <Badge variant="secondary" className="shrink-0">
-                          Unclaimed
-                        </Badge>
+                        <StatusBadge>Unclaimed</StatusBadge>
                       </div>
                       <div className="text-muted-foreground text-xs">
                         Link a user so they can edit this profile themselves.
@@ -279,14 +274,7 @@ export function AdminEditArtistProfileView({ id }: { id: string }) {
                   onClick={() => unlinkUser.mutate({ profileId: profile.id })}
                   disabled={unlinkUser.isPending}
                 >
-                  {unlinkUser.isPending ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Unlinking…
-                    </>
-                  ) : (
-                    "Unlink"
-                  )}
+                  {unlinkUser.isPending ? "Unlinking…" : "Unlink"}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>

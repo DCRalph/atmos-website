@@ -248,7 +248,7 @@ export function PlaybooksView({
 
   if (!editing) {
     return (
-      <div className="mx-auto max-w-md rounded-lg border">
+      <div className="bg-card bg-sheen shadow-glass-panel mx-auto max-w-md rounded-lg border">
         <h2 className="border-b px-3.5 py-3 text-sm font-semibold">
           Playbooks
         </h2>
@@ -328,7 +328,7 @@ function PlaybookList({
               onClick={() => onChoose(book.id)}
               className={cn(
                 "hover:bg-accent/50 w-full rounded-md border border-transparent px-2.5 py-2 text-left",
-                editing === book.id && "bg-muted border-white/10",
+                editing === book.id && "bg-muted border-border",
               )}
             >
               <span className="block text-sm font-medium">{book.name}</span>
@@ -603,7 +603,7 @@ function PlaybookEditor({
           "min-[1440px]:grid-cols-[minmax(0,1fr)_24rem] min-[1440px]:items-start",
       )}
     >
-      <section className="min-w-0 rounded-lg border">
+      <section className="bg-card bg-sheen shadow-glass-panel min-w-0 rounded-lg border">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b px-2 py-1.5">
           <div className="flex min-w-0 items-center gap-1.5">
             {picker}
@@ -741,7 +741,7 @@ function PlaybookEditor({
                   hours from doors or close
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-3 w-[3px] rounded-full bg-amber-400" />
+                  <span className="bg-warning h-3 w-[3px] rounded-full" />
                   critical
                 </span>
                 <span>
@@ -764,7 +764,7 @@ function PlaybookEditor({
         </div>
 
         {dirty || !book ? (
-          <div className="bg-background/95 sticky bottom-0 flex flex-wrap items-center justify-between gap-2 rounded-b-lg border-t px-3.5 py-2.5 backdrop-blur-sm">
+          <div className="frost-bar sticky bottom-0 flex flex-wrap items-center justify-between gap-2 rounded-b-lg border-t px-3.5 py-2.5">
             <span className="text-muted-foreground text-sm">
               {book ? "Unsaved changes" : "New playbook, not saved yet"}
             </span>
@@ -788,7 +788,7 @@ function PlaybookEditor({
 
       <aside
         className={cn(
-          "min-w-0 rounded-lg border",
+          "bg-card bg-sheen shadow-glass-panel min-w-0 rounded-lg border",
           view === "calendar" &&
             "min-[1440px]:sticky min-[1440px]:top-20 min-[1440px]:max-h-[calc(100dvh-6rem)] min-[1440px]:overflow-y-auto",
         )}
@@ -1063,7 +1063,7 @@ export function ApplyPlaybook({
       {preview.length > 0 ? (
         <div className="border-t pt-3">
           {late > 0 ? (
-            <p className="mb-2 text-sm text-amber-400">
+            <p className="text-warning mb-2 text-sm">
               {late === 1
                 ? "1 task is already past its date and will start late."
                 : `${late} tasks are already past their date and will start late.`}
@@ -1082,7 +1082,7 @@ export function ApplyPlaybook({
                   className={cn(
                     "tabular-nums",
                     dueAt.getTime() < now
-                      ? "text-amber-400"
+                      ? "text-warning"
                       : "text-muted-foreground",
                   )}
                 >

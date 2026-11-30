@@ -281,8 +281,8 @@ export function PassDesignField({
                       aria-pressed={active}
                       className={`rounded-none border-2 p-2 text-left transition-colors ${
                         active
-                          ? "border-white bg-white/10"
-                          : "border-white/15 hover:border-white/40"
+                          ? "border-foreground bg-accent"
+                          : "border-border hover:border-muted-foreground"
                       }`}
                     >
                       <LayoutSwatch
@@ -298,7 +298,7 @@ export function PassDesignField({
                   );
                 })}
               </div>
-              <p className="text-xs text-white/40">
+              <p className="text-muted-foreground text-xs">
                 {needsPoster && !merged.posterImageId
                   ? "Upload a poster below. Until then the pass is built as the band."
                   : PASS_LAYOUT_INFO[wantedLayout].description}
@@ -340,8 +340,8 @@ export function PassDesignField({
                         aria-pressed={active}
                         className={`rounded-none border-2 p-2 text-left transition-colors ${
                           active
-                            ? "border-white bg-white/10"
-                            : "border-white/15 hover:border-white/40"
+                            ? "border-foreground bg-accent"
+                            : "border-border hover:border-muted-foreground"
                         }`}
                       >
                         {style === "PHOTO" ? (
@@ -367,7 +367,7 @@ export function PassDesignField({
                     );
                   })}
                 </div>
-                <p className="text-xs text-white/40">
+                <p className="text-muted-foreground text-xs">
                   {merged.stripStyle === "PHOTO" && !merged.stripImageId
                     ? "Upload a photo below. Until then the pass uses the house band."
                     : PASS_STRIP_STYLE_LABELS[merged.stripStyle ?? "HATCH"]
@@ -409,15 +409,15 @@ export function PassDesignField({
                       onChange={(e) => set("stripDim", Number(e.target.value))}
                       aria-valuetext={`${Math.round(design.stripDim * 100)}%`}
                       style={{
-                        background: `linear-gradient(to right, #ffffff ${(design.stripDim / MAX_STRIP_DIM) * 100}%, rgb(255 255 255 / 0.18) ${(design.stripDim / MAX_STRIP_DIM) * 100}%)`,
+                        background: `linear-gradient(to right, var(--foreground) ${(design.stripDim / MAX_STRIP_DIM) * 100}%, var(--muted) ${(design.stripDim / MAX_STRIP_DIM) * 100}%)`,
                       }}
-                      className="h-1.5 w-full cursor-pointer appearance-none rounded-full [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-white [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white"
+                      className="shadow-recess [&::-moz-range-thumb]:bg-foreground [&::-webkit-slider-thumb]:bg-foreground h-1.5 w-full cursor-pointer appearance-none rounded-full [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full"
                     />
-                    <span className="w-10 shrink-0 text-right font-mono text-xs text-white/60">
+                    <span className="text-muted-foreground w-10 shrink-0 text-right font-mono text-xs">
                       {Math.round(design.stripDim * 100)}%
                     </span>
                   </div>
-                  <p className="text-xs text-white/40">
+                  <p className="text-muted-foreground text-xs">
                     Shades the photo so the name and chip on it stay readable.
                     Defaults to {Math.round(DEFAULT_STRIP_DIM * 100)}%.
                   </p>
@@ -528,7 +528,7 @@ export function PassDesignField({
             <div className="space-y-3">
               <div className="space-y-0.5">
                 <p className="text-sm font-medium">Event guide</p>
-                <p className="text-xs text-white/40">
+                <p className="text-muted-foreground text-xs">
                   On the poster layout Wallet draws these as buttons on the
                   pass, once two are set. On the band and blur layouts they go
                   on the back.
@@ -543,7 +543,7 @@ export function PassDesignField({
                     }
                     onClear={() => undefined}
                   />
-                  <p className="truncate rounded-md border border-dashed border-white/15 px-3 py-2 text-xs text-white/50">
+                  <p className="border-border text-muted-foreground truncate rounded-md border border-dashed px-3 py-2 text-xs">
                     {venueAddress ?? "Set the venue address on Details."}
                   </p>
                 </div>
@@ -563,7 +563,7 @@ export function PassDesignField({
             <div className="space-y-3">
               <div className="space-y-0.5">
                 <p className="text-sm font-medium">Venue contact</p>
-                <p className="text-xs text-white/40">
+                <p className="text-muted-foreground text-xs">
                   A Contact venue button on a poster pass; a row on the back of
                   the others.
                 </p>
@@ -617,7 +617,7 @@ export function PassDesignField({
           <>
             <div className="space-y-2">
               <p className="text-sm font-medium">Always there</p>
-              <ul className="space-y-1 text-xs text-white/50">
+              <ul className="text-muted-foreground space-y-1 text-xs">
                 <li>The event name, when the front does not carry it.</li>
                 <li>
                   Line-up and set times, from the linked gig&apos;s run sheet.
@@ -651,7 +651,7 @@ export function PassDesignField({
                   source={sourceOf("venueLat")}
                   onClear={() => clear("venueLat", "venueLng", "nearVenueM")}
                 />
-                <p className="text-xs text-white/40">
+                <p className="text-muted-foreground text-xs">
                   Paste the venue&apos;s coordinates from Maps. Within this
                   distance the pass offers itself on the lock screen, not only
                   at doors.
@@ -705,7 +705,7 @@ export function PassDesignField({
 
             <div className="space-y-0.5">
               <p className="text-sm font-medium">Live activity</p>
-              <p className="text-xs text-white/40">
+              <p className="text-muted-foreground text-xs">
                 A poster pass runs on the lock screen from doors until the
                 event&apos;s end time, with nothing to set here. Give the event
                 an end time on Details to turn it on.
@@ -745,7 +745,7 @@ export function PassDesignField({
 function SetDot() {
   return (
     <span
-      className="size-1.5 rounded-full bg-current"
+      className="aspect-square size-1.5 shrink-0 rounded-full bg-current"
       aria-label="Customised"
       role="img"
     />
@@ -772,13 +772,13 @@ function FieldLabel({
           type="button"
           onClick={onClear}
           aria-label={`Clear ${label.toLowerCase()} and inherit it`}
-          className="inline-flex items-center gap-1 text-xs text-white/70 hover:text-white"
+          className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs"
         >
           Set here
           <X className="size-3" aria-hidden />
         </button>
       ) : (
-        <span className="text-xs text-white/40">{source}</span>
+        <span className="text-muted-foreground text-xs">{source}</span>
       )}
     </div>
   );
@@ -843,7 +843,7 @@ function ColourSetting({
             setText(hex);
             commit(hex);
           }}
-          className="h-10 w-10 shrink-0 cursor-pointer border-2 border-white/15 bg-transparent p-0.5"
+          className="border-border h-10 w-10 shrink-0 cursor-pointer border-2 bg-transparent p-0.5"
         />
         <Input
           id={id}
@@ -859,11 +859,11 @@ function ColourSetting({
           spellCheck={false}
           // Dashed while inheriting, so a value set here reads differently
           // from one shown as a placeholder.
-          className={`font-mono ${valid ? "" : "border-red-500"} ${own === undefined ? "border-dashed" : ""}`}
+          className={`font-mono ${valid ? "" : "border-danger"} ${own === undefined ? "border-dashed" : ""}`}
         />
       </div>
       {!valid && (
-        <p className="text-xs text-red-400">Needs a hex colour like #470082</p>
+        <p className="text-danger text-xs">Needs a hex colour like #470082</p>
       )}
     </div>
   );
@@ -940,12 +940,12 @@ function TextSetting({
         }}
         placeholder={inherited || placeholder}
         spellCheck={false}
-        className={`${valid ? "" : "border-red-500"} ${own === undefined ? "border-dashed" : ""}`}
+        className={`${valid ? "" : "border-danger"} ${own === undefined ? "border-dashed" : ""}`}
       />
       {!valid ? (
-        <p className="text-xs text-red-400">{invalid}</p>
+        <p className="text-danger text-xs">{invalid}</p>
       ) : hint ? (
-        <p className="text-xs text-white/40">{hint}</p>
+        <p className="text-muted-foreground text-xs">{hint}</p>
       ) : null}
     </div>
   );
@@ -1012,10 +1012,10 @@ function NumberSetting({
           }
         }}
         placeholder={inherited === undefined ? placeholder : String(inherited)}
-        className={`font-mono ${valid ? "" : "border-red-500"} ${own === undefined ? "border-dashed" : ""}`}
+        className={`font-mono ${valid ? "" : "border-danger"} ${own === undefined ? "border-dashed" : ""}`}
       />
       {!valid && (
-        <p className="text-xs text-red-400">
+        <p className="text-danger text-xs">
           Between {min} and {max}
         </p>
       )}
@@ -1107,7 +1107,7 @@ function ToggleSetting({
     <div className="flex items-start justify-between gap-4">
       <div className="space-y-0.5">
         <p className="text-sm font-medium">{label}</p>
-        <p className="text-xs text-white/40">{hint}</p>
+        <p className="text-muted-foreground text-xs">{hint}</p>
       </div>
       <div className="flex shrink-0 items-center gap-3">
         {source === null ? (
@@ -1115,13 +1115,13 @@ function ToggleSetting({
             type="button"
             onClick={onClear}
             aria-label={`Clear ${label.toLowerCase()} and inherit it`}
-            className="inline-flex items-center gap-1 text-xs text-white/70 hover:text-white"
+            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs"
           >
             Set here
             <X className="size-3" aria-hidden />
           </button>
         ) : (
-          <span className="text-xs text-white/40">{source}</span>
+          <span className="text-muted-foreground text-xs">{source}</span>
         )}
         <Switch
           checked={checked}
@@ -1188,7 +1188,7 @@ function BackRowsSetting({
         }}
       />
       {shown.length === 0 && (
-        <p className="text-xs text-white/40">
+        <p className="text-muted-foreground text-xs">
           {editable
             ? "No rows. Add one for lockers, the afterparty, a dress code."
             : "None yet. Add one for lockers, the afterparty, a dress code."}
@@ -1198,7 +1198,7 @@ function BackRowsSetting({
         {shown.map((row, index) => (
           <div
             key={index}
-            className="grid gap-2 rounded-md border border-white/15 p-2 sm:grid-cols-[140px_1fr_auto]"
+            className="border-border grid gap-2 rounded-md border p-2 sm:grid-cols-[140px_1fr_auto]"
           >
             <Input
               aria-label="Row label"
@@ -1235,7 +1235,7 @@ function BackRowsSetting({
                 disabled={disabled}
                 onClick={() => commit(rows.filter((_, i) => i !== index))}
                 aria-label="Remove row"
-                className="text-white/50 hover:text-white"
+                className="text-muted-foreground hover:text-foreground"
               >
                 <X className="size-4" aria-hidden />
               </button>
@@ -1252,13 +1252,13 @@ function BackRowsSetting({
             // inherits, so adding a row is not also deleting the others.
             commit([...(editable ? rows : inherited), { label: "", value: "" }])
           }
-          className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-white/25 px-3 py-1.5 text-xs text-white hover:border-white/50"
+          className="border-border text-foreground hover:border-muted-foreground inline-flex items-center gap-1.5 rounded-md border border-dashed px-3 py-1.5 text-xs"
         >
           <Plus className="size-3.5" aria-hidden />
           Add a row
         </button>
       )}
-      <p className="text-xs text-white/40">
+      <p className="text-muted-foreground text-xs">
         Links, addresses and phone numbers in a row become tappable on their
         own.
       </p>
@@ -1275,7 +1275,7 @@ function PhotoSwatch({ imageId }: { imageId: string | null }) {
       className="block h-8 w-full object-cover"
     />
   ) : (
-    <span className="grid h-8 w-full place-items-center bg-white/5 text-white/40">
+    <span className="bg-muted text-muted-foreground grid h-8 w-full place-items-center">
       <ImageIcon className="size-4" aria-hidden />
     </span>
   );

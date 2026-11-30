@@ -104,7 +104,7 @@ export function RunUpCalendar({
 
   return (
     <>
-      <div className="hidden overflow-hidden rounded-lg border md:block">
+      <div className="bg-card bg-sheen shadow-glass-panel hidden overflow-hidden rounded-lg border md:block">
         <div
           className={cn(
             "text-muted-foreground grid border-b text-[11px] tracking-wide uppercase",
@@ -125,7 +125,7 @@ export function RunUpCalendar({
               key={week}
               className={cn("grid border-b last:border-b-0", COLUMNS)}
             >
-              <div className="px-2 py-1.5 text-xs leading-tight font-semibold text-neutral-300">
+              <div className="text-foreground px-2 py-1.5 text-xs leading-tight font-semibold">
                 {weekLabel(week)}
               </div>
               {WEEKDAYS.map((_, index) => {
@@ -166,7 +166,7 @@ export function RunUpCalendar({
                           "text-muted-foreground",
                           day < today && "opacity-50",
                           (day === today || isGig) &&
-                            "text-admin-accent font-semibold opacity-100",
+                            "text-admin-accent-text font-semibold opacity-100",
                         )}
                       >
                         {date.getUTCDate()}
@@ -175,7 +175,7 @@ export function RunUpCalendar({
                           : null}
                       </span>
                       {isGig ? (
-                        <span className="text-admin-accent truncate text-[10.5px] font-semibold">
+                        <span className="text-admin-accent-text truncate text-[10.5px] font-semibold">
                           Gig {shortTime(gig.startsAt)}
                         </span>
                       ) : day === today ? (
@@ -251,7 +251,7 @@ export function RunUpCalendar({
                   </li>
                 ))}
                 {week === 0 ? (
-                  <li className="text-admin-accent border-t py-2 text-sm font-semibold first:border-t-0">
+                  <li className="text-admin-accent-text border-t py-2 text-sm font-semibold first:border-t-0">
                     {formatEventDate(gig.startsAt)} · Gig{" "}
                     {shortTime(gig.startsAt)}
                   </li>
@@ -296,8 +296,8 @@ function TaskChip({
       aria-pressed={selected}
       title={`${task.title} · ${formatTaskWhen(task)} · ${task.role}`}
       className={cn(
-        "bg-muted relative w-full cursor-grab rounded-md border border-l-[3px] border-white/10 border-l-neutral-600 px-1.5 py-1 text-left text-[11.5px] leading-tight active:cursor-grabbing",
-        task.critical && "border-l-amber-400",
+        "bg-muted border-border border-l-muted-foreground/40 relative w-full cursor-grab rounded-md border border-l-[3px] px-1.5 py-1 text-left text-[11.5px] leading-tight active:cursor-grabbing",
+        task.critical && "border-l-warning",
         selected && "ring-admin-accent border-transparent ring-2",
         dim && "opacity-35",
       )}
@@ -309,7 +309,7 @@ function TaskChip({
         <Icon className="text-muted-foreground absolute top-1.5 right-1 size-2.5" />
       ) : null}
       {movedFrom ? (
-        <span className="block truncate text-[10.5px] text-amber-400">
+        <span className="text-warning block truncate text-[10.5px]">
           moved off {WEEKDAYS[weekdayIndex(movedFrom)]}
         </span>
       ) : null}
@@ -427,9 +427,7 @@ export function PlaybookTable({
                       <time
                         className={cn(
                           "col-span-2 truncate text-xs tabular-nums @5xl:col-span-1",
-                          movedFrom
-                            ? "text-amber-400"
-                            : "text-muted-foreground",
+                          movedFrom ? "text-warning" : "text-muted-foreground",
                         )}
                         title={
                           movedFrom
@@ -459,7 +457,7 @@ export function PlaybookTable({
                         >
                           <NotebookPen />
                           {task.notes ? (
-                            <span className="bg-admin-accent absolute top-1.5 right-1.5 size-1.5 rounded-full" />
+                            <span className="bg-admin-accent absolute top-1.5 right-1.5 aspect-square size-1.5 shrink-0 rounded-full" />
                           ) : null}
                         </Button>
                         <Button
@@ -471,7 +469,7 @@ export function PlaybookTable({
                           onClick={() => change({ critical: !task.critical })}
                           className={cn(
                             task.critical
-                              ? "bg-amber-400/10 text-amber-400 hover:text-amber-400"
+                              ? "bg-warning-soft text-warning hover:text-warning"
                               : "text-muted-foreground",
                           )}
                         >

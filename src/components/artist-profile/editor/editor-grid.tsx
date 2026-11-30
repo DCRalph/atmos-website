@@ -568,7 +568,7 @@ function ChromeButton({
         onClick();
       }}
       className={cn(
-        "inline-flex size-7 items-center justify-center rounded-full bg-black/80 text-white shadow-[0_0_0_1px_rgb(255_255_255/0.18),0_4px_12px_rgb(0_0_0/0.35)] backdrop-blur-md transition-colors",
+        "inline-flex aspect-square size-7 shrink-0 items-center justify-center rounded-full bg-black/80 text-white shadow-[0_0_0_1px_rgb(255_255_255/0.18),0_4px_12px_rgb(0_0_0/0.35)] backdrop-blur-md transition-colors",
         danger
           ? "hover:bg-[var(--site-danger)] hover:text-black"
           : "hover:bg-[var(--ed)] hover:text-black",
@@ -648,7 +648,7 @@ function AddTile({ store, empty }: { store: EditorStore; empty: boolean }) {
         empty ? "h-48 flex-col" : "h-20",
       )}
     >
-      <span className="inline-flex size-9 items-center justify-center rounded-full bg-[var(--ed)] text-black">
+      <span className="inline-flex aspect-square size-9 shrink-0 items-center justify-center rounded-full bg-[var(--ed)] text-black">
         <Plus className="size-4" />
       </span>
       <span className="t-label text-[11px]">

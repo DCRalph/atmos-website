@@ -600,7 +600,7 @@ function TierBlock({
 }) {
   const price = parsePriceToCents(tier.price);
   return (
-    <section className="rounded-lg border p-4">
+    <section className="bg-card bg-sheen shadow-glass-panel rounded-lg border p-4">
       <h3 className="mb-4 flex flex-wrap items-baseline gap-x-2 text-sm font-medium">
         {nameOf(tier)}
         <span className="text-muted-foreground text-xs font-normal">

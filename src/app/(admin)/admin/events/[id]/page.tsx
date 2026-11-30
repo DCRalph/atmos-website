@@ -7,6 +7,7 @@ import { api, type RouterOutputs } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
 import { Skeleton } from "~/components/ui/skeleton";
 import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { AdminSection } from "~/components/admin/admin-section";
 import { EventWorkspace } from "~/components/admin/ticketing/workspace/event-workspace";
 
 export default function AdminEventPage() {
@@ -30,7 +31,16 @@ export default function AdminEventPage() {
     );
   }
   if (!event.data) {
-    return <div className="px-4 py-4 sm:px-6 sm:py-5">Event not found.</div>;
+    return (
+      <AdminSection
+        title="Event not found"
+        backLink={{ href: "/admin/events", label: "Events" }}
+      >
+        <p className="text-muted-foreground text-sm">
+          It may have been deleted.
+        </p>
+      </AdminSection>
+    );
   }
 
   return (
@@ -111,7 +121,7 @@ function ApprovalQueue({ eventId, count }: { eventId: string; count: number }) {
   ];
 
   return (
-    <div className="mb-3 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3">
+    <div className="mb-3">
       <DataTable
         title={`${count} guest list request${count === 1 ? "" : "s"} waiting`}
         columns={columns}

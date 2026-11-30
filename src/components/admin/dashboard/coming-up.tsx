@@ -9,7 +9,8 @@ import { COMING_UP_DAYS } from "~/lib/dashboard";
 import { addDays, dayKey, nzDate, startOfWeek } from "~/lib/tasks/time";
 import { formatEventDate, formatEventTime } from "~/lib/ticketing/dates";
 import { formatNZDCompact, formatNZDWhole } from "~/lib/ticketing/money";
-import { Bar, formatGap, Panel, type Overview } from "./parts";
+import { Bar, formatGap, type Overview } from "./parts";
+import { Panel } from "~/components/admin/panel";
 
 type Item = Overview["comingUp"][number];
 
@@ -119,7 +120,7 @@ export function ComingUp({
                     inRange && "text-foreground/85",
                     gig && "text-foreground font-semibold",
                     day === today &&
-                      "bg-muted text-admin-accent-text font-semibold shadow-[inset_0_0_0_1px_rgb(255_255_255/0.15)]",
+                      "bg-muted bg-sheen shadow-glass-sm text-admin-accent-text font-semibold",
                     dayItems.length > 0 && "hover:bg-muted",
                   )}
                 >
@@ -127,9 +128,9 @@ export function ComingUp({
                   {dayItems.length > 0 ? (
                     <span
                       className={cn(
-                        "absolute bottom-1 size-1 rounded-full",
+                        "absolute bottom-1 aspect-square size-1 shrink-0 rounded-full",
                         problem
-                          ? "bg-amber-400"
+                          ? "bg-warning"
                           : gig
                             ? "bg-admin-accent"
                             : "bg-muted-foreground",
@@ -252,7 +253,7 @@ function ItemBody({ item, now }: { item: Item; now: Date }) {
                 key={check.label}
                 className={cn(
                   "flex items-center gap-1",
-                  check.state === "bad" ? "text-red-300" : "text-amber-200",
+                  check.state === "bad" ? "text-danger" : "text-warning",
                 )}
               >
                 {check.state === "bad" ? (
@@ -262,7 +263,7 @@ function ItemBody({ item, now }: { item: Item; now: Date }) {
                   />
                 ) : (
                   <TriangleAlert
-                    className="size-3.5 text-amber-400"
+                    className="text-warning size-3.5"
                     aria-hidden
                   />
                 )}
@@ -286,7 +287,7 @@ function ItemBody({ item, now }: { item: Item; now: Date }) {
                 key={check.label}
                 className="text-muted-foreground flex items-center gap-1"
               >
-                <Check className="size-3.5 text-emerald-400" aria-hidden />
+                <Check className="text-success size-3.5" aria-hidden />
                 {check.label}
               </li>
             ))}
@@ -295,7 +296,7 @@ function ItemBody({ item, now }: { item: Item; now: Date }) {
             <span className={cn(sub, "mt-1")}>
               {item.tasks.open} open {item.tasks.open === 1 ? "task" : "tasks"}
               {item.tasks.atRisk > 0 ? (
-                <span className="text-amber-400">
+                <span className="text-warning">
                   {" "}
                   · {item.tasks.atRisk} at risk
                 </span>
@@ -335,7 +336,7 @@ function ItemBody({ item, now }: { item: Item; now: Date }) {
             Sales open · {item.title}
           </Link>
           {item.isDraft ? (
-            <span className="block text-xs text-amber-400">
+            <span className="text-warning block text-xs">
               Event is still a draft
             </span>
           ) : null}

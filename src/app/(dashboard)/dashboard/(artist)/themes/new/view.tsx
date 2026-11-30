@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { api } from "~/trpc/react";
+import { Pending } from "~/components/ui/pending";
 
 /**
  * Creates a new empty theme for the caller, then redirects into the editor.
@@ -25,9 +25,15 @@ export function NewThemeView() {
   }, []);
 
   return (
-    <div className="text-muted-foreground flex min-h-dvh items-center justify-center gap-2 text-sm">
-      <Loader2 className="h-4 w-4 animate-spin" />
-      {createMut.error ? createMut.error.message : "Creating theme..."}
+    <div className="text-muted-foreground flex items-center justify-center gap-2 px-5 py-24">
+      {createMut.error ? (
+        <span className="text-danger">{createMut.error.message}</span>
+      ) : (
+        <>
+          <Pending />
+          Creating theme...
+        </>
+      )}
     </div>
   );
 }

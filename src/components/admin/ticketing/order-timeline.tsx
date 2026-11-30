@@ -222,7 +222,7 @@ export function TimelineDot({ tone }: { tone?: Tone }) {
   return (
     <span
       className={cn(
-        "absolute top-[7px] left-0 size-2 rounded-full",
+        "absolute top-[7px] left-0 aspect-square size-2 shrink-0 rounded-full",
         !tone && "bg-muted-foreground",
         tone === "bad" && "bg-destructive",
         tone === "next" && "border",

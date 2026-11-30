@@ -7,7 +7,6 @@ import {
   Download,
   ExternalLink,
   Link2,
-  Loader2,
   Minus,
   Pencil,
   Plus,
@@ -15,6 +14,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { Pending } from "~/components/ui/pending";
+import { Alert } from "~/components/ui/alert";
 import { api, type RouterOutputs } from "~/trpc/react";
 import { formatDate } from "~/lib/date-utils";
 import { Button } from "~/components/ui/button";
@@ -227,7 +228,7 @@ export function TicketLinksPanel({ event }: { event: AdminEvent }) {
 
   return (
     <div className="space-y-8">
-      <section className="space-y-4 rounded-lg border p-5">
+      <section className="bg-card bg-sheen shadow-glass-panel space-y-4 rounded-lg border p-5">
         <div>
           <h2 className="text-xl font-semibold">Generate ticket links</h2>
           <p className="text-muted-foreground text-sm">
@@ -353,7 +354,7 @@ export function TicketLinksPanel({ event }: { event: AdminEvent }) {
             >
               {create.isPending ? (
                 <>
-                  <Loader2 className="size-4 animate-spin" /> Generating…
+                  <Pending /> Generating…
                 </>
               ) : (
                 <>
@@ -630,7 +631,7 @@ function EditBatchDialog({
           >
             {save.isPending ? (
               <>
-                <Loader2 className="size-4 animate-spin" /> Saving…
+                <Pending /> Saving…
               </>
             ) : (
               "Save"
@@ -696,7 +697,7 @@ function DeleteBatchDialog({
         </DialogHeader>
 
         {batch && (batch.use.claimed > 0 || batch.use.arrived > 0) && (
-          <p className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-sm">
+          <Alert tone="warning" title="Some are in use">
             {batch.use.claimed > 0 &&
               `${batch.use.claimed} of these tickets ${
                 batch.use.claimed === 1 ? "has" : "have"
@@ -705,12 +706,12 @@ function DeleteBatchDialog({
             {batch.use.arrived > 0 &&
               `${batch.use.arrived} ${
                 batch.use.arrived === 1 ? "has" : "have"
-              } already been used to get in — deleting ${
+              } already been used to get in. Deleting ${
                 batch.use.arrived === 1 ? "it" : "them"
               } takes that record with ${
                 batch.use.arrived === 1 ? "it" : "them"
               }.`}
-          </p>
+          </Alert>
         )}
 
         <div className="space-y-2">

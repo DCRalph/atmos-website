@@ -3,12 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, Plus, Search, Trash2 } from "lucide-react";
+import { Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Badge } from "~/components/ui/badge";
+import { Pending } from "~/components/ui/pending";
 import { Switch } from "~/components/ui/switch";
 import { DataTable, type DataTableColumn } from "~/components/data-table";
 import { FilterSelect, ListFilters } from "~/components/admin/list-filters";
@@ -198,10 +199,7 @@ export function AdminArtistThemesList() {
             className="pl-9"
           />
           {listQ.isFetching ? (
-            <Loader2
-              className="text-muted-foreground absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 animate-spin"
-              aria-hidden
-            />
+            <Pending className="text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2" />
           ) : null}
         </div>
         <ListFilters

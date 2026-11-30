@@ -1,21 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Pending } from "~/components/ui/pending";
 import Link from "next/link";
-import { Loader2, Plus, Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { FaInstagram } from "react-icons/fa6";
 
 import { api } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { DataTable, type DataTableColumn } from "~/components/data-table";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
 import { GigStatusBadge } from "~/components/admin/gig-status-badge";
 import { useDebouncedValue } from "~/hooks/use-debounced-value";
 import { formatDateTime } from "~/lib/date-utils";
@@ -99,16 +93,16 @@ export function GigsManager({
   ];
 
   return (
-    <Card>
-      <CardHeader>
+    <div className="space-y-4">
+      <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* The tab above already names the list. */}
           <div className="flex flex-col gap-2">
-            <CardTitle>{onlyDrafts ? "Drafts" : "Gigs"}</CardTitle>
-            <CardDescription>
+            <p className="text-muted-foreground text-sm">
               {onlyDrafts
                 ? "Imported gigs that have not been published. Nobody but an admin can see these."
                 : "Every gig, newest first. Editing opens on its own page."}
-            </CardDescription>
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" asChild>
@@ -125,8 +119,8 @@ export function GigsManager({
             </Button>
           </div>
         </div>
-      </CardHeader>
-      <CardContent>
+      </div>
+      <div>
         <div className="relative mb-4 max-w-sm">
           <Search
             className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
@@ -139,10 +133,7 @@ export function GigsManager({
             className="pl-9"
           />
           {isFetching ? (
-            <Loader2
-              className="text-muted-foreground absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 animate-spin"
-              aria-hidden
-            />
+            <Pending className="text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2" />
           ) : null}
         </div>
         <DataTable
@@ -160,7 +151,7 @@ export function GigsManager({
                 : "No gigs yet"
           }
         />
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

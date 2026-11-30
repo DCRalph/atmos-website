@@ -345,7 +345,7 @@ function ModeButton({ active, onClick, icon, label }: ModeButtonProps) {
       className={cn(
         "flex flex-col items-center justify-center gap-1.5 rounded-md border p-3 text-xs font-medium transition-colors",
         active
-          ? "border-primary bg-primary/5 text-primary"
+          ? "border-ring bg-background bg-sheen shadow-glass-sm text-foreground"
           : "hover:bg-accent text-muted-foreground",
       )}
     >

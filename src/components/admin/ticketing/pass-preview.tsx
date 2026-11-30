@@ -124,14 +124,14 @@ export function PassPreview({
       <div className="flex items-center justify-between gap-2">
         <Label>Preview</Label>
         {design.layout === "POSTER" && side === "front" && (
-          <div className="flex rounded-md border border-white/15 p-0.5 text-[11px]">
+          <div className="bg-muted shadow-recess flex rounded-md border p-0.5 text-[11px]">
             {[false, true].map((old) => (
               <button
                 key={String(old)}
                 type="button"
                 onClick={() => setLegacy(old)}
                 aria-pressed={legacy === old}
-                className={`rounded px-2 py-0.5 ${legacy === old ? "bg-white/15 text-white" : "text-white/50"}`}
+                className={`rounded px-2 py-0.5 ${legacy === old ? "bg-background shadow-glass-sm text-foreground" : "text-muted-foreground"}`}
               >
                 {old ? "iOS 17" : "iOS 18"}
               </button>
@@ -140,7 +140,7 @@ export function PassPreview({
         )}
       </div>
       <div
-        className="relative overflow-hidden rounded-xl border border-white/10"
+        className="relative overflow-hidden rounded-xl border"
         style={{ backgroundColor: design.backgroundHex }}
       >
         {side === "front" ? (
@@ -157,7 +157,7 @@ export function PassPreview({
           <PassGuide design={design} venueAddress={content.venueAddress} />
         )}
       </div>
-      <p className="text-xs text-white/40">
+      <p className="text-muted-foreground text-xs">
         {side === "front"
           ? "The band is drawn by the same code that builds the real pass. Type scales with the holder's text size."
           : side === "back"

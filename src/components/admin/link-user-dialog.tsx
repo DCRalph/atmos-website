@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
+import { Alert } from "~/components/ui/alert";
 import { toast } from "sonner";
 import { api } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
@@ -129,10 +130,9 @@ export function LinkUserDialog({
             )}
           </div>
           {needsMerge && (
-            <div className="rounded-md border border-amber-500/60 bg-amber-500/10 p-3 text-sm">
-              This user already has a profile. Merging will move their blocks,
-              socials and gig attributions into <b>@{target?.handle}</b> and
-              delete the duplicate. Continue?
+            <Alert tone="warning" title="This user already has a profile">
+              Merging will move their blocks, socials and gig attributions into{" "}
+              <b>@{target?.handle}</b> and delete the duplicate. Continue?
               <div className="mt-2 flex gap-2">
                 <Button
                   size="sm"
@@ -156,7 +156,7 @@ export function LinkUserDialog({
                   Merge & link
                 </Button>
               </div>
-            </div>
+            </Alert>
           )}
           {link.error && !needsMerge && (
             <p className="text-destructive text-sm">{link.error.message}</p>
@@ -183,7 +183,7 @@ export function LinkUserDialog({
           >
             {link.isPending ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Pending className="mr-2" />
                 {isRelink ? "Relinking…" : "Linking…"}
               </>
             ) : isRelink ? (

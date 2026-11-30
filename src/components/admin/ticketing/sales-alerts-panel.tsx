@@ -4,13 +4,6 @@ import { toast } from "sonner";
 
 import { api, type RouterOutputs } from "~/trpc/react";
 import { Badge } from "~/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
 import { Switch } from "~/components/ui/switch";
 import { DataTable, type DataTableColumn } from "~/components/data-table";
 
@@ -61,7 +54,7 @@ export function SalesAlertsPanel({ eventId }: { eventId: string }) {
       align: "right",
       cell: (row) =>
         row.devices === 0 ? (
-          <span className="text-xs text-amber-500">No app</span>
+          <span className="text-warning text-xs">No app</span>
         ) : (
           <span className="text-muted-foreground text-xs tabular-nums">
             {row.devices}
@@ -85,24 +78,16 @@ export function SalesAlertsPanel({ eventId }: { eventId: string }) {
   ];
 
   return (
-    <Card className="max-w-3xl">
-      <CardHeader>
-        <CardTitle>Sales alerts</CardTitle>
-        <CardDescription>
-          Push notifications for every paid order, and when a tier sells its
-          last ticket. Sent to each person&apos;s phones with the Atmos app.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <DataTable
-          columns={columns}
-          data={people.data ?? []}
-          getRowId={(row) => row.id}
-          isLoading={people.isLoading}
-          storageKey="admin-event-sales-alerts"
-          emptyMessage="No admins or managers"
-        />
-      </CardContent>
-    </Card>
+    <DataTable
+      className="max-w-3xl"
+      title="Sales alerts"
+      description="Push notifications for every paid order, and when a tier sells its last ticket. Sent to each person's phones with the Atmos app."
+      columns={columns}
+      data={people.data ?? []}
+      getRowId={(row) => row.id}
+      isLoading={people.isLoading}
+      storageKey="admin-event-sales-alerts"
+      emptyMessage="No admins or managers"
+    />
   );
 }

@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ClipboardPaste, Download, Loader2 } from "lucide-react";
+import { ClipboardPaste, Download } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import { FaInstagram } from "react-icons/fa6";
 import { toast } from "sonner";
 
@@ -109,7 +110,7 @@ export function StepSource({
         </CardHeader>
         <CardContent className="space-y-4">
           {!availability.isLoading && !canExtract ? (
-            <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-300">
+            <p className="border-warning-border bg-warning-soft text-warning rounded-lg border p-3 text-sm">
               Import is not configured on this environment. Set
               <code className="mx-1 font-mono text-xs">OPENROUTER_API_KEY</code>
               to turn it on.
@@ -160,7 +161,7 @@ export function StepSource({
             >
               {isBusy ? (
                 <>
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
+                  <Pending />
                   Reading the post...
                 </>
               ) : (

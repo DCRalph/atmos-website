@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { Pending } from "~/components/ui/pending";
 import { api } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
 import { useConfirm } from "~/components/confirm-provider";
@@ -57,7 +57,7 @@ export function HeldTickets({ eventId }: { eventId: string }) {
   const busy = expireOne.isPending || expireAll.isPending;
 
   return (
-    <div className="rounded-lg border p-4">
+    <div className="bg-card bg-sheen shadow-glass-panel rounded-lg border p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm">
           <span className="text-muted-foreground font-medium">Held</span>{" "}
@@ -85,9 +85,7 @@ export function HeldTickets({ eventId }: { eventId: string }) {
               if (ok) expireAll.mutate({ eventId });
             }}
           >
-            {expireAll.isPending ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : null}
+            {expireAll.isPending ? <Pending /> : null}
             Expire all now
           </Button>
         ) : null}
@@ -134,7 +132,7 @@ export function HeldTickets({ eventId }: { eventId: string }) {
                   className={cn(
                     "tabular-nums",
                     order.expiresAt && order.expiresAt.getTime() <= now
-                      ? "text-amber-600 dark:text-amber-400"
+                      ? "text-warning"
                       : "text-muted-foreground",
                   )}
                 >

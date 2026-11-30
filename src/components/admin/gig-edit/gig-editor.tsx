@@ -10,9 +10,9 @@ import {
   HeartHandshake,
   Images,
   ListChecks,
-  Loader2,
   Trash2,
 } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import { api } from "~/trpc/react";
 import { gigPath, gigSlug } from "~/lib/gig-url";
 import { AdminSection } from "~/components/admin/admin-section";
@@ -27,6 +27,7 @@ import { SaveBar } from "~/components/admin/save-status";
 import { SectionNav } from "~/components/admin/section-nav/section-nav";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
+import { Field } from "~/components/ui/field";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
 import {
@@ -735,7 +736,7 @@ export function GigEditor({ gigId: initialGigId }: { gigId: string | null }) {
         backLink={{ href: "/admin/gigs", label: "Gigs" }}
       >
         <div className="text-muted-foreground flex items-center gap-2 py-12">
-          <Loader2 className="h-5 w-5 animate-spin" />
+          <Pending className="size-5" />
           <span>Loading gig...</span>
         </div>
       </AdminSection>
@@ -776,9 +777,7 @@ export function GigEditor({ gigId: initialGigId }: { gigId: string | null }) {
               onClick={() => publishGig.mutate({ gigId: gig.id })}
               disabled={publishGig.isPending || isSaving}
             >
-              {publishGig.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : null}
+              {publishGig.isPending ? <Pending /> : null}
               Publish
             </Button>
           ) : null}
@@ -788,9 +787,7 @@ export function GigEditor({ gigId: initialGigId }: { gigId: string | null }) {
               onClick={() => unpublishGig.mutate({ gigId: gig.id })}
               disabled={unpublishGig.isPending || isSaving}
             >
-              {unpublishGig.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : null}
+              {unpublishGig.isPending ? <Pending /> : null}
               Take off site
             </Button>
           ) : null}
@@ -1241,7 +1238,7 @@ export function GigEditor({ gigId: initialGigId }: { gigId: string | null }) {
             >
               {deleteGig.isPending ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Pending className="mr-2" />
                   Deleting...
                 </>
               ) : (
@@ -1252,36 +1249,5 @@ export function GigEditor({ gigId: initialGigId }: { gigId: string | null }) {
         </AlertDialogContent>
       </AlertDialog>
     </AdminSection>
-  );
-}
-
-function Field({
-  id,
-  label,
-  hint,
-  error,
-  required,
-  children,
-}: {
-  id: string;
-  label: string;
-  hint?: string;
-  error?: string;
-  required?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={id}>
-        {label}
-        {required ? <span className="text-destructive ml-0.5">*</span> : null}
-      </Label>
-      {children}
-      {error ? (
-        <p className="text-destructive text-xs">{error}</p>
-      ) : hint ? (
-        <p className="text-muted-foreground text-xs">{hint}</p>
-      ) : null}
-    </div>
   );
 }

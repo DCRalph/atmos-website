@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { Pending } from "~/components/ui/pending";
 import { api } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -101,7 +101,7 @@ function SettingsForm({ initial }: { initial: Record<string, string> }) {
   });
 
   return (
-    <div className="max-w-2xl space-y-6 rounded-lg border p-5">
+    <div className="bg-card bg-sheen shadow-glass-panel max-w-2xl space-y-6 rounded-lg border p-5">
       <div>
         <h2 className="text-xl font-semibold">Ticketing</h2>
         <p className="text-muted-foreground text-sm">
@@ -170,7 +170,7 @@ function SettingsForm({ initial }: { initial: Record<string, string> }) {
       <Button onClick={() => void save()} disabled={upsert.isPending}>
         {upsert.isPending ? (
           <>
-            <Loader2 className="size-4 animate-spin" /> Saving…
+            <Pending /> Saving…
           </>
         ) : (
           "Save ticketing settings"

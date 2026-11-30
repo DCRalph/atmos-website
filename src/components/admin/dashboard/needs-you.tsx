@@ -23,7 +23,7 @@ import {
 import { toast } from "sonner";
 import { api } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
-import { Segmented } from "~/components/admin/segmented";
+import { Segmented } from "~/components/ui/segmented";
 import { cn } from "~/lib/utils";
 import { dayKey } from "~/lib/tasks/time";
 import {
@@ -33,7 +33,8 @@ import {
 } from "~/lib/ticketing/dates";
 import { formatNZD, formatNZDWhole } from "~/lib/ticketing/money";
 import type { TeamTaskReason, YourTaskReason } from "~/lib/dashboard";
-import { formatGap, GroupHeading, Panel, type Overview } from "./parts";
+import { formatGap, GroupHeading, type Overview } from "./parts";
+import { Panel } from "~/components/admin/panel";
 
 type Group = "yours" | "team" | "wrap";
 type Tone = "red" | "amber" | "accent";
@@ -61,7 +62,7 @@ const ACTION = "h-7 px-2.5 text-xs";
 
 const TONE: Record<Tone, string> = {
   red: "text-destructive",
-  amber: "text-amber-400",
+  amber: "text-warning",
   accent: "text-admin-accent-text",
 };
 

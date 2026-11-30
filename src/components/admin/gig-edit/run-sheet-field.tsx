@@ -396,7 +396,7 @@ function ScheduleRowEditor({
   const rowActions = (
     <>
       {hasFired ? (
-        <span className="text-[10px] tracking-wide text-emerald-500 uppercase">
+        <span className="text-success text-[10px] tracking-wide uppercase">
           sent
         </span>
       ) : null}

@@ -10,10 +10,10 @@ import { Badge } from "~/components/ui/badge";
 /** Pieces shared by the API reference and the playground. */
 
 const METHOD_TONE: Record<OpenApiMethod, string> = {
-  get: "text-sky-500",
-  post: "text-emerald-500",
-  patch: "text-amber-500",
-  delete: "text-red-500",
+  get: "text-info",
+  post: "text-success",
+  patch: "text-warning",
+  delete: "text-danger",
 };
 
 export function Method({
@@ -39,7 +39,7 @@ export function ScopeBadge({ scope }: { scope: ApiScope }) {
   return (
     <Badge
       variant="outline"
-      className={`font-mono ${DANGEROUS.has(scope) ? "border-amber-500/50 text-amber-500" : ""}`}
+      className={`font-mono ${DANGEROUS.has(scope) ? "border-warning-border text-warning" : ""}`}
     >
       {scope}
     </Badge>

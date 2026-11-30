@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef } from "react";
-import { ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { ImagePlus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Label } from "~/components/ui/label";
+import { Pending } from "~/components/ui/pending";
 import { buildMediaUrl } from "~/lib/media-url";
 import { cn } from "~/lib/utils";
 import { useUpload } from "~/hooks/use-upload";
@@ -97,10 +98,10 @@ export function ImageGalleryField<K extends UploadPresetName>({
             key={item.id}
             className="bg-muted/50 relative grid aspect-square place-items-center overflow-hidden rounded-md border"
           >
-            <Loader2 className="text-muted-foreground h-5 w-5 animate-spin" />
-            <div className="bg-muted absolute inset-x-0 bottom-0 h-1">
+            <Pending className="text-muted-foreground size-5" />
+            <div className="bg-muted shadow-recess absolute inset-x-0 bottom-0 h-1">
               <div
-                className="bg-primary h-full transition-all duration-200"
+                className="bg-admin-accent h-full transition-all duration-200"
                 style={{ width: `${item.progress}%` }}
               />
             </div>

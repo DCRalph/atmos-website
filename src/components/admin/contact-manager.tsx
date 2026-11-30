@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Search } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
+import { Search } from "lucide-react";
 import { toast } from "sonner";
 
 import { api } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { DataTable, type DataTableColumn } from "~/components/data-table";
-import { Card, CardContent } from "~/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -143,35 +143,30 @@ export function ContactManager() {
   ];
 
   return (
-    <Card>
-      <CardContent className="pt-6">
-        <div className="relative mb-4 max-w-sm">
-          <Search
-            className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
-            aria-hidden
-          />
-          <Input
-            placeholder="Search by name, email, subject, or message…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-9"
-          />
-          {isFetching ? (
-            <Loader2
-              className="text-muted-foreground absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 animate-spin"
-              aria-hidden
-            />
-          ) : null}
-        </div>
-        <DataTable
-          columns={columns}
-          data={rows}
-          getRowId={(row) => row.id}
-          isLoading={isLoading}
-          storageKey="admin-contact-submissions"
-          emptyMessage={search ? "No submissions found" : "No submissions yet"}
+    <div className="space-y-4">
+      <div className="relative mb-4 max-w-sm">
+        <Search
+          className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
+          aria-hidden
         />
-      </CardContent>
-    </Card>
+        <Input
+          placeholder="Search by name, email, subject, or message…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pl-9"
+        />
+        {isFetching ? (
+          <Pending className="text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2" />
+        ) : null}
+      </div>
+      <DataTable
+        columns={columns}
+        data={rows}
+        getRowId={(row) => row.id}
+        isLoading={isLoading}
+        storageKey="admin-contact-submissions"
+        emptyMessage={search ? "No submissions found" : "No submissions yet"}
+      />
+    </div>
   );
 }

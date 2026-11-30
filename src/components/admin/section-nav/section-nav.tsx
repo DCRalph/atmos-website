@@ -61,7 +61,7 @@ function SectionStrip({
     <MotionConfig reducedMotion="user">
       <nav
         aria-label={`${title} sections`}
-        className="bg-background/90 sticky top-14 z-30 -mx-4 mb-4 border-b backdrop-blur-sm sm:-mx-6 lg:hidden"
+        className="frost-bar sticky top-14 z-30 -mx-4 mb-4 border-b sm:-mx-6 lg:hidden"
       >
         <div
           ref={scroller}
@@ -87,7 +87,7 @@ function SectionStrip({
                       className={cn(
                         "relative isolate inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium whitespace-nowrap transition-colors",
                         active
-                          ? "border-foreground text-background"
+                          ? "text-admin-accent-text border-transparent [&>svg]:drop-shadow-[0_0_6px_currentColor]"
                           : "border-border text-muted-foreground hover:text-foreground",
                       )}
                     >
@@ -95,14 +95,14 @@ function SectionStrip({
                         <motion.span
                           layoutId="section-strip-active"
                           transition={SECTION_NAV_SPRING}
-                          className="bg-foreground absolute inset-0 -z-10 rounded-full"
+                          className="bg-card bg-sheen shadow-glass border-border absolute inset-0 -z-10 rounded-full border"
                         />
                       ) : null}
                       <item.icon className="size-3.5" aria-hidden />
                       {item.label}
                       {item.dirty ? (
                         <span
-                          className="size-1.5 rounded-full bg-amber-500"
+                          className="bg-warning aspect-square size-1.5 shrink-0 rounded-full"
                           aria-label="Unsaved changes"
                         />
                       ) : null}
@@ -111,7 +111,7 @@ function SectionStrip({
                           className={cn(
                             "text-xs tabular-nums",
                             active
-                              ? "text-background/70"
+                              ? "text-admin-accent-text/70"
                               : "text-muted-foreground",
                           )}
                         >

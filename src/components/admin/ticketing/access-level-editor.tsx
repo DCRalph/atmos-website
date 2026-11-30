@@ -262,7 +262,11 @@ function AccessLevelForm({
                   className="flex h-9 items-center gap-1"
                   aria-label="Badge preview"
                 >
-                  {["#15803d", "#b45309", "#b91c1c"].map((ground) => (
+                  {[
+                    "var(--success-solid)",
+                    "var(--warning-solid)",
+                    "var(--danger-solid)",
+                  ].map((ground) => (
                     <span
                       key={ground}
                       className="grid h-full w-20 place-items-center"

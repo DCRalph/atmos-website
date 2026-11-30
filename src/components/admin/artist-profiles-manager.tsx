@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Pending } from "~/components/ui/pending";
+import { StatusBadge } from "~/components/ui/status-badge";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -8,7 +10,6 @@ import {
   Search,
   ExternalLink,
   LayoutGrid,
-  Loader2,
   Trash2,
   ShieldCheck,
 } from "lucide-react";
@@ -22,7 +23,6 @@ import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Badge } from "~/components/ui/badge";
 import { DataTable, type DataTableColumn } from "~/components/data-table";
-import { Card, CardContent } from "~/components/ui/card";
 import { useDebouncedValue } from "~/hooks/use-debounced-value";
 import {
   Dialog,
@@ -55,12 +55,12 @@ const CLAIM_STATUSES = [
 
 function ClaimBadge({ status }: { status: string }) {
   if (status === "ACTIVE") {
-    return <Badge variant="default">Active</Badge>;
+    return <StatusBadge tone="success">Active</StatusBadge>;
   }
   if (status === "UNCLAIMED") {
-    return <Badge variant="secondary">Unclaimed</Badge>;
+    return <StatusBadge>Unclaimed</StatusBadge>;
   }
-  return <Badge variant="outline">Pending claim</Badge>;
+  return <StatusBadge tone="warning">Pending claim</StatusBadge>;
 }
 
 /** A filled dot when the profile has a link for the platform, hollow when not. */
@@ -71,7 +71,7 @@ function SocialDot({ url, label }: { url: string | null; label: string }) {
       target="_blank"
       rel="noreferrer"
       onClick={(event) => event.stopPropagation()}
-      className="text-green-600 hover:opacity-70"
+      className="text-success hover:opacity-70"
       title={url}
       aria-label={`${label}: ${url}`}
     >
@@ -133,7 +133,9 @@ export function ArtistProfilesManager() {
       hideable: false,
       cell: (profile) => (
         <ProfileAvatar
-          src={profile.avatarFileId ? buildMediaUrl(profile.avatarFileId) : null}
+          src={
+            profile.avatarFileId ? buildMediaUrl(profile.avatarFileId) : null
+          }
           name={profile.displayName}
         />
       ),
@@ -221,11 +223,9 @@ export function ArtistProfilesManager() {
       accessor: (row) => row.isPublished,
       cell: (row) =>
         row.isPublished ? (
-          <Badge variant="outline" className="text-green-600">
-            Yes
-          </Badge>
+          <StatusBadge tone="success">Yes</StatusBadge>
         ) : (
-          <Badge variant="outline">Draft</Badge>
+          <StatusBadge>Draft</StatusBadge>
         ),
     },
     {
@@ -292,70 +292,67 @@ export function ArtistProfilesManager() {
 
   return (
     <div className="space-y-4">
-      <Card>
-        <CardContent className="space-y-4 pt-6">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative min-w-60 flex-1">
-              <Search
-                className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
-                aria-hidden
-              />
-              <Input
-                placeholder="Search handle or display name…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-9"
-              />
-              {list.isFetching ? (
-                <Loader2
-                  className="text-muted-foreground absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 animate-spin"
-                  aria-hidden
-                />
-              ) : null}
-            </div>
-            <ListFilters
-              activeCount={filter ? 1 : 0}
-              onClear={() => setFilter(null)}
-            >
-              <FilterSelect
-                label="Status"
-                value={filter}
-                onChange={setFilter}
-                options={CLAIM_STATUSES}
-                anyLabel="All statuses"
-              />
-            </ListFilters>
-            <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
-              <Button variant="outline" asChild>
-                <Link href="/admin/artist-profiles/claims">
-                  <ShieldCheck className="h-4 w-4" aria-hidden />
-                  Claim requests
-                  {pendingClaimCount > 0 && (
-                    <Badge variant="destructive" className="ml-1">
-                      {pendingClaimCount}
-                    </Badge>
-                  )}
-                </Link>
-              </Button>
-              <Button onClick={() => setCreateOpen(true)}>
-                <Plus className="h-4 w-4" aria-hidden />
-                Create profile
-              </Button>
-            </div>
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative min-w-60 flex-1">
+            <Search
+              className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
+              aria-hidden
+            />
+            <Input
+              placeholder="Search handle or display name…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9"
+            />
+            {list.isFetching ? (
+              <Pending className="text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2" />
+            ) : null}
           </div>
+          <ListFilters
+            activeCount={filter ? 1 : 0}
+            onClear={() => setFilter(null)}
+          >
+            <FilterSelect
+              label="Status"
+              value={filter}
+              onChange={setFilter}
+              options={CLAIM_STATUSES}
+              anyLabel="All statuses"
+            />
+          </ListFilters>
+          <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+            <Button variant="outline" asChild>
+              <Link href="/admin/artist-profiles/claims">
+                <ShieldCheck className="h-4 w-4" aria-hidden />
+                Claim requests
+                {pendingClaimCount > 0 && (
+                  <Badge variant="destructive" className="ml-1">
+                    {pendingClaimCount}
+                  </Badge>
+                )}
+              </Link>
+            </Button>
+            <Button onClick={() => setCreateOpen(true)}>
+              <Plus className="h-4 w-4" aria-hidden />
+              Create profile
+            </Button>
+          </div>
+        </div>
 
-          <DataTable
-            columns={columns}
-            data={profiles}
-            getRowId={(row) => row.id}
-            isLoading={list.isLoading}
-            onRowClick={(row) => setOpenId(row.id)}
-            rowClassName={(row) => (row.id === openId ? "bg-muted/50" : undefined)}
-            storageKey="admin-artist-profiles"
-            emptyMessage="No profiles yet."
-          />
-        </CardContent>
-      </Card>
+        <DataTable
+          columns={columns}
+          data={profiles}
+          getRowId={(row) => row.id}
+          isLoading={list.isLoading}
+          onRowClick={(row) => setOpenId(row.id)}
+          rowClassName={(row) =>
+            row.id === openId ? "bg-muted/50" : undefined
+          }
+          storageKey="admin-artist-profiles"
+          emptyMessage="No profiles yet."
+        />
+      </div>
 
       <ArtistCoreSheet
         profileId={openId}
@@ -578,8 +575,7 @@ function CreateProfileDialog({
           >
             {create.isPending ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />{" "}
-                Creating…
+                <Pending className="mr-2" /> Creating…
               </>
             ) : (
               "Create & edit"

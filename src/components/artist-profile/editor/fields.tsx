@@ -131,7 +131,7 @@ export function IconAction({
       aria-label={label}
       title={label}
       className={cn(
-        "inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-white/15 text-white/75 transition-colors hover:border-white/40 hover:text-white disabled:pointer-events-none disabled:opacity-30",
+        "inline-flex aspect-square size-9 shrink-0 items-center justify-center rounded-full border border-white/15 text-white/75 transition-colors hover:border-white/40 hover:text-white disabled:pointer-events-none disabled:opacity-30",
         className,
       )}
       {...props}

@@ -1,6 +1,8 @@
 "use client";
 
-import { Loader2, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
+import { StatStrip } from "~/components/admin/stat";
 import { toast } from "sonner";
 import { api } from "~/trpc/react";
 import { Badge } from "~/components/ui/badge";
@@ -160,7 +162,7 @@ export function UploadPresetsPanel() {
               <CardDescription>
                 Every place the app accepts a file, with the limits enforced
                 there. Defined in{" "}
-                <code className="text-xs">src/lib/uploads/presets.ts</code> —
+                <code className="text-xs">src/lib/uploads/presets.ts</code>;
                 edit that file to change a limit or add a new target.
               </CardDescription>
             </div>
@@ -171,7 +173,7 @@ export function UploadPresetsPanel() {
               disabled={sweep.isPending}
             >
               {sweep.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                <Pending />
               ) : (
                 <Trash2 className="h-4 w-4" aria-hidden />
               )}
@@ -180,19 +182,21 @@ export function UploadPresetsPanel() {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Stat label="Targets" value={String(presets?.length ?? 0)} />
-            <Stat label="Stored" value={formatBytes(totalStored)} />
-            <Stat
-              label="Saved by processing"
-              value={formatBytes(saved)}
-              hint={
-                totalOriginal > 0
-                  ? `${Math.round((saved / totalOriginal) * 100)}% smaller than the originals`
-                  : undefined
-              }
-            />
-          </div>
+          <StatStrip
+            className="sm:grid-cols-3 lg:grid-cols-3"
+            items={[
+              { label: "Targets", value: presets?.length ?? 0 },
+              { label: "Stored", value: formatBytes(totalStored) },
+              {
+                label: "Saved by processing",
+                value: formatBytes(saved),
+                sub:
+                  totalOriginal > 0
+                    ? `${Math.round((saved / totalOriginal) * 100)}% smaller than the originals`
+                    : undefined,
+              },
+            ]}
+          />
         </CardContent>
       </Card>
 
@@ -205,26 +209,6 @@ export function UploadPresetsPanel() {
         storageKey="admin-upload-presets"
         emptyMessage="No upload targets found."
       />
-    </div>
-  );
-}
-
-function Stat({
-  label,
-  value,
-  hint,
-}: {
-  label: string;
-  value: string;
-  hint?: string;
-}) {
-  return (
-    <div className="rounded-md border p-3">
-      <div className="text-muted-foreground text-xs">{label}</div>
-      <div className="text-lg font-semibold">{value}</div>
-      {hint ? (
-        <div className="text-muted-foreground text-[11px]">{hint}</div>
-      ) : null}
     </div>
   );
 }

@@ -1,23 +1,21 @@
 import { cn } from "~/lib/utils";
+import { StatusBadge, type StatusTone } from "~/components/ui/status-badge";
 import { formatDate, isGigPast } from "~/lib/date-utils";
 import { GIG_FLAGS, type GigFlags } from "~/lib/gig-flags";
 import { AFFILIATED_LEAD_MS } from "~/lib/gig-visibility";
 import type { GigStatus } from "~Prisma/browser";
 
-const pill =
-  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap";
-
-const FLAG_TONES: Record<keyof GigFlags, string> = {
-  isTba: "border-indigo-400/40 bg-indigo-400/10 text-indigo-300",
-  isAffiliated: "border-sky-400/40 bg-sky-400/10 text-sky-300",
+const FLAG_TONES: Record<keyof GigFlags, StatusTone> = {
+  isTba: "info",
+  isAffiliated: "info",
 };
 
 /**
  * Where a gig stands, in one word, followed by a chip for each flag that is on
  * when `flags` is passed.
  *
- * "Past" is not a status in the database — it is derived from the dates, and
- * always has been — but from the admin's side it is the same question as draft
+ * "Past" is not a status in the database (it is derived from the dates, and
+ * always has been), but from the admin's side it is the same question as draft
  * or live, so it is answered in the same place rather than in a second column
  * nobody reads next to this one. The same goes for an affiliated gig that is
  * published but still further out than its lead time: it is not live yet, so
@@ -51,45 +49,33 @@ export function GigStatusBadge({
       ? new Date(startsAt.getTime() - AFFILIATED_LEAD_MS)
       : null;
 
-  const { label, tone } =
+  const { label, tone }: { label: string; tone: StatusTone } =
     status === "DRAFT"
-      ? {
-          label: "Draft",
-          tone: "border-amber-500/40 bg-amber-500/10 text-amber-400",
-        }
+      ? { label: "Draft", tone: "warning" }
       : isPast
-        ? {
-            label: "Past",
-            tone: "border-border bg-muted/40 text-muted-foreground",
-          }
+        ? { label: "Past", tone: "neutral" }
         : goesUpAt && goesUpAt > new Date()
           ? {
               label: `Hidden until ${formatDate(goesUpAt, "extra-short")}`,
-              tone: "border-border text-muted-foreground",
+              tone: "neutral",
             }
-          : {
-              label: "Live",
-              tone: "border-emerald-500/40 bg-emerald-500/10 text-emerald-400",
-            };
+          : { label: "Live", tone: "success" };
 
   return (
     <span
       className={cn("inline-flex flex-wrap items-center gap-1.5", className)}
     >
-      <span className={cn(pill, tone)}>
-        <span className="size-1.5 rounded-full bg-current" aria-hidden />
+      <StatusBadge tone={tone} dot>
         {label}
-      </span>
+      </StatusBadge>
       {flags
         ? GIG_FLAGS.filter((flag) => flags[flag.key]).map((flag) => (
-            <span
-              key={flag.key}
-              title={flag.summary}
-              className={cn(pill, FLAG_TONES[flag.key])}
-            >
-              {flag.key === "isTba" && announceAt
-                ? `${flag.short} until ${formatDate(announceAt, "extra-short")}`
-                : flag.short}
+            <span key={flag.key} title={flag.summary} className="contents">
+              <StatusBadge tone={FLAG_TONES[flag.key]}>
+                {flag.key === "isTba" && announceAt
+                  ? `${flag.short} until ${formatDate(announceAt, "extra-short")}`
+                  : flag.short}
+              </StatusBadge>
             </span>
           ))
         : null}

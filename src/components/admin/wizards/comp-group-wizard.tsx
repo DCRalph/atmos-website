@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { CircleCheck, CircleX, Loader2, Minus, Plus, X } from "lucide-react";
+import { CircleCheck, CircleX, Minus, Plus, X } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import { toast } from "sonner";
 
 import { api } from "~/trpc/react";
@@ -557,21 +558,16 @@ function Steps({ event }: { event: AdminEvent }) {
 function OutcomeIcon({ outcome }: { outcome: Outcome | undefined }) {
   if (!outcome) {
     return (
-      <span className="border-input size-4 shrink-0 rounded-full border" />
+      <span className="border-input aspect-square size-4 shrink-0 rounded-full border" />
     );
   }
   if (outcome.state === "waiting") {
-    return (
-      <Loader2
-        className="text-muted-foreground size-4 shrink-0 animate-spin"
-        aria-label="Issuing"
-      />
-    );
+    return <Pending className="text-muted-foreground" />;
   }
   if (outcome.state === "done") {
     return (
       <CircleCheck
-        className="size-4 shrink-0 text-emerald-400"
+        className="text-success size-4 shrink-0"
         aria-label="Issued"
       />
     );
@@ -580,7 +576,7 @@ function OutcomeIcon({ outcome }: { outcome: Outcome | undefined }) {
     <CircleX
       className={
         outcome.state === "over"
-          ? "size-4 shrink-0 text-amber-400"
+          ? "text-warning size-4 shrink-0"
           : "text-destructive size-4 shrink-0"
       }
       aria-label={outcome.state === "over" ? "Over the allowance" : "Failed"}

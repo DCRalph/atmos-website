@@ -3,7 +3,8 @@
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Loader2, Trash2 } from "lucide-react";
+import { ArrowLeft, Trash2 } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import { toast } from "sonner";
 
 import { api } from "~/trpc/react";
@@ -249,11 +250,11 @@ export function ImportWizard() {
         />
       ) : isLoadingImport ? (
         <div className="text-muted-foreground flex items-center gap-2 py-16 text-sm">
-          <Loader2 className="size-4 animate-spin" aria-hidden />
+          <Pending />
           Loading the draft...
         </div>
       ) : !record.data?.gig || !draft || !imported || !gig ? (
-        <div className="border-border rounded-lg border p-6">
+        <div className="bg-card bg-sheen shadow-glass-panel rounded-lg border p-6">
           <p className="text-sm">
             The draft this import made is gone. The record of what was read is
             still there, but there is nothing left to edit.

@@ -87,7 +87,7 @@ export function AdminSearch() {
         </kbd>
       )}
       {normalised ? (
-        <div className="bg-popover absolute top-full right-0 left-0 z-20 mt-1 rounded-md border p-1 shadow-lg sm:w-80">
+        <div className="frost absolute top-full right-0 left-0 z-20 mt-1 rounded-xl border p-1 sm:w-80">
           {matches.length === 0 ? (
             <p className="text-muted-foreground px-2 py-1.5 text-sm">
               No matching section

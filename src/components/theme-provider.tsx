@@ -1,11 +1,27 @@
 "use client";
 
-import * as React from "react";
+import { usePathname } from "next/navigation";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 
-export function ThemeProvider({
-  children,
-  ...props
-}: React.ComponentProps<typeof NextThemesProvider>) {
-  return <NextThemesProvider {...props}>{children}</NextThemesProvider>;
+import { isThemedPath } from "~/lib/theme-surfaces";
+
+/**
+ * The one theme provider. Dark by default; Light and System are chosen in the
+ * user menu. Routes that aren't themed (see `isThemedPath`) are forced dark,
+ * so the `dark` class on <html> always matches what the page draws.
+ */
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+
+  return (
+    <NextThemesProvider
+      attribute="class"
+      defaultTheme="dark"
+      enableSystem
+      disableTransitionOnChange
+      forcedTheme={isThemedPath(pathname) ? undefined : "dark"}
+    >
+      {children}
+    </NextThemesProvider>
+  );
 }

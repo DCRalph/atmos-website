@@ -1,13 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import {
-  AlertTriangle,
-  Check,
-  ExternalLink,
-  Loader2,
-  Rocket,
-} from "lucide-react";
+import { AlertTriangle, Check, ExternalLink, Rocket } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 
 import { Button } from "~/components/ui/button";
 import {
@@ -76,8 +71,8 @@ export function StepPublish({
                 className={cn(
                   "grid size-[17px] shrink-0 place-items-center rounded border text-[10px] font-bold",
                   entry.ok
-                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
-                    : "border-amber-500/40 bg-amber-500/10 text-amber-400",
+                    ? "border-success-border bg-success-soft text-success"
+                    : "border-warning-border bg-warning-soft text-warning",
                 )}
               >
                 {entry.ok ? (
@@ -115,7 +110,7 @@ export function StepPublish({
         <CardContent className="flex flex-col gap-2">
           <Button onClick={onPublish} disabled={isPublishing}>
             {isPublishing ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden />
+              <Pending />
             ) : (
               <Rocket className="size-4" aria-hidden />
             )}

@@ -17,7 +17,8 @@ import { toast } from "sonner";
 import { api, type RouterOutputs } from "~/trpc/react";
 import { AdminSection } from "~/components/admin/admin-section";
 import { SectionNav } from "~/components/admin/section-nav/section-nav";
-import { BucketBarChart, StatTile } from "~/components/admin/ticketing/charts";
+import { BucketBarChart } from "~/components/admin/ticketing/charts";
+import { StatTile } from "~/components/admin/stat";
 import { CopyButton } from "~/components/admin/short-links/copy-button";
 import {
   QrDownloadButtons,
@@ -47,6 +48,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { Skeleton } from "~/components/ui/skeleton";
+import { StatusBadge } from "~/components/ui/status-badge";
 import { DataTable, type DataTableColumn } from "~/components/data-table";
 import { useConfirm } from "~/components/confirm-provider";
 import { useTabParam } from "~/hooks/use-tab-param";
@@ -73,7 +75,16 @@ export default function ShortLinkPage() {
     );
   }
   if (!link.data) {
-    return <div className="px-4 py-4 sm:px-6 sm:py-5">Link not found.</div>;
+    return (
+      <AdminSection
+        title="Link not found"
+        backLink={{ href: "/admin/links", label: "Links" }}
+      >
+        <p className="text-muted-foreground text-sm">
+          It may have been deleted.
+        </p>
+      </AdminSection>
+    );
   }
 
   const data = link.data;
@@ -87,7 +98,7 @@ export default function ShortLinkPage() {
       backLink={{ href: "/admin/links", label: "Links" }}
       actions={
         <div className="flex flex-wrap items-center gap-2">
-          {!data.active && <Badge variant="secondary">Switched off</Badge>}
+          {!data.active && <StatusBadge>Switched off</StatusBadge>}
           <CopyButton value={url} />
           <Button variant="outline" asChild>
             <a href={url} target="_blank" rel="noreferrer">
@@ -100,9 +111,7 @@ export default function ShortLinkPage() {
       <SectionNav
         title={`/${data.slug}`}
         status={
-          !data.active ? (
-            <Badge variant="secondary">Switched off</Badge>
-          ) : undefined
+          !data.active ? <StatusBadge>Switched off</StatusBadge> : undefined
         }
         backLink={{ href: "/admin/links", label: "Links" }}
         groups={[
@@ -144,7 +153,7 @@ function Overview({ link }: { link: ShortLink }) {
 
   return (
     <div className="space-y-3">
-      <section className="rounded-lg border p-3">
+      <section className="bg-card bg-sheen shadow-glass-panel rounded-lg border p-3">
         <p className="text-muted-foreground text-sm">Goes to</p>
         <p className="mt-1 font-mono text-sm break-all">{link.destination}</p>
       </section>
@@ -218,8 +227,8 @@ function Breakdown({ title, slices }: { title: string; slices: Slice[] }) {
   const total = slices.reduce((sum, slice) => sum + slice.n, 0);
 
   return (
-    <div className="space-y-3 rounded-lg border p-3">
-      <p className="text-muted-foreground text-sm font-medium">{title}</p>
+    <div className="bg-card bg-sheen shadow-glass-panel space-y-3 rounded-lg border p-3">
+      <p className="text-sm font-semibold">{title}</p>
 
       {slices.length === 0 && (
         <p className="text-muted-foreground text-sm">No clicks yet.</p>
@@ -235,7 +244,7 @@ function Breakdown({ title, slices }: { title: string; slices: Slice[] }) {
                 {slice.n} · {percent}%
               </span>
             </div>
-            <div className="bg-muted mt-1.5 h-2 w-full overflow-hidden rounded-full">
+            <div className="bg-muted shadow-recess mt-1.5 h-2 w-full overflow-hidden rounded-full">
               <div
                 className="h-full rounded-full"
                 style={{
@@ -303,7 +312,7 @@ function SubLinks({ link }: { link: ShortLink }) {
         </div>
       )}
 
-      <section className="flex flex-wrap items-center gap-5 rounded-lg border p-5">
+      <section className="bg-card bg-sheen shadow-glass-panel flex flex-wrap items-center gap-5 rounded-lg border p-5">
         {/* eslint-disable-next-line @next/next/no-img-element -- an admin-only SVG from our own route */}
         <img
           src={qrHref(link.id, host, "svg")}
@@ -311,7 +320,7 @@ function SubLinks({ link }: { link: ShortLink }) {
           className="size-32 rounded-md bg-white"
         />
         <div className="min-w-0 flex-1 space-y-2">
-          <h2 className="text-lg font-semibold">Plain link</h2>
+          <h2 className="text-sm font-semibold">Plain link</h2>
           <p className="text-muted-foreground font-mono text-sm break-all">
             {shortLinkUrl(host, link.slug)}
           </p>
@@ -326,8 +335,8 @@ function SubLinks({ link }: { link: ShortLink }) {
         </div>
       </section>
 
-      <section className="space-y-4 rounded-lg border p-5">
-        <h2 className="text-lg font-semibold">Sub links</h2>
+      <section className="bg-card bg-sheen shadow-glass-panel space-y-4 rounded-lg border p-5">
+        <h2 className="text-sm font-semibold">Sub links</h2>
 
         <form
           className="flex flex-wrap gap-2"
@@ -493,8 +502,8 @@ function LinkSettings({ link }: { link: ShortLink }) {
     <div className="space-y-6">
       <LinkForm link={link} />
 
-      <section className="border-destructive/40 rounded-lg border p-5">
-        <h2 className="font-semibold">Delete this link</h2>
+      <section className="bg-card bg-sheen shadow-glass-panel border-destructive/40 rounded-lg border p-5">
+        <h2 className="text-sm font-semibold">Delete this link</h2>
         <p className="text-muted-foreground mt-1 text-sm">
           Deletes every click with it, and anything printed starts to 404. To
           stop the redirect but keep the numbers, switch it off instead.

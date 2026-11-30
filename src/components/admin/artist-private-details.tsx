@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import { toast } from "sonner";
 
 import { Button } from "~/components/ui/button";
@@ -131,9 +131,7 @@ function PrivateDetailsForm({
           </Button>
         ) : null}
         <Button type="submit" disabled={!dirty || update.isPending}>
-          {update.isPending ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : null}
+          {update.isPending ? <Pending /> : null}
           Save
         </Button>
       </div>

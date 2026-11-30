@@ -7,7 +7,7 @@ import { api, type RouterOutputs } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Textarea } from "~/components/ui/textarea";
-import { Field } from "./workspace/fields";
+import { Field } from "~/components/ui/field";
 import {
   doorTotalsSchema,
   sumDoorTotals,
@@ -75,7 +75,7 @@ export function DoorTotalsPanel({
 
   return (
     <form
-      className="rounded-lg border p-4"
+      className="bg-card bg-sheen shadow-glass-panel rounded-lg border p-4"
       aria-labelledby="door-totals-title"
       noValidate
       onSubmit={(event) => {

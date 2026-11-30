@@ -73,7 +73,7 @@ export function GigRecipientsField({
             key={id}
             className={cn(
               "inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs",
-              silent && "border-amber-500/50 text-amber-500",
+              silent && "border-warning-border text-warning",
             )}
           >
             {person?.name ?? "Unknown"}
@@ -127,7 +127,7 @@ export function GigRecipientsField({
                 className={cn(
                   "flex shrink-0 items-center gap-1 text-[10px]",
                   person.devices === 0
-                    ? "text-amber-500"
+                    ? "text-warning"
                     : "text-muted-foreground",
                 )}
               >

@@ -19,7 +19,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { Badge } from "~/components/ui/badge";
+import { StatusBadge } from "~/components/ui/status-badge";
 import { activityTypeLabel, activityTypeTone } from "~/lib/activity-types";
 
 /**
@@ -31,7 +31,7 @@ import { activityTypeLabel, activityTypeTone } from "~/lib/activity-types";
  * raw `TICKET_SCAN_OVERRIDE`-style badge with a generic icon.
  */
 
-/** The subject of the activity — the part of the name before the verb. */
+/** The subject of the activity: the part of the name before the verb. */
 const ICONS: [RegExp, LucideIcon][] = [
   [/^USER_PERMISSION_/, ShieldCheck],
   [/^USER_/, User],
@@ -53,18 +53,18 @@ export function activityIcon(type: string): LucideIcon {
   return ICONS.find(([pattern]) => pattern.test(type))?.[1] ?? Activity;
 }
 
-const TONE_VARIANT = {
-  created: "default",
-  updated: "secondary",
-  removed: "destructive",
-  neutral: "outline",
+const TONE = {
+  created: "success",
+  updated: "info",
+  removed: "danger",
+  neutral: "neutral",
 } as const;
 
 export function ActivityTypeBadge({ type }: { type: string }) {
   return (
-    <Badge variant={TONE_VARIANT[activityTypeTone(type)]} className="text-xs">
+    <StatusBadge tone={TONE[activityTypeTone(type)]}>
       {activityTypeLabel(type)}
-    </Badge>
+    </StatusBadge>
   );
 }
 

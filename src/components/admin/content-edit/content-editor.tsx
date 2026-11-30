@@ -7,16 +7,17 @@ import { toast } from "sonner";
 import {
   CheckCircle2,
   ExternalLink,
-  Loader2,
   Trash2,
   TriangleAlert,
 } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import { api, type RouterOutputs } from "~/trpc/react";
 import { ImageUploadField } from "~/components/uploads/image-upload-field";
 import { AdminSection } from "~/components/admin/admin-section";
 import { SaveBar, type SaveStatus } from "~/components/admin/save-status";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
+import { Field } from "~/components/ui/field";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
 import {
@@ -409,7 +410,7 @@ export function ContentEditor({
         backLink={{ href: "/admin/content", label: "Content" }}
       >
         <div className="text-muted-foreground flex items-center gap-2 py-12">
-          <Loader2 className="h-5 w-5 animate-spin" />
+          <Pending className="size-5" />
           <span>Loading content item...</span>
         </div>
       </AdminSection>
@@ -629,7 +630,7 @@ export function ContentEditor({
               </Field>
             </CardContent>
           </Card>
-          <details className="bg-card text-card-foreground rounded-xl border shadow-sm">
+          <details className="bg-card bg-sheen shadow-glass-panel text-card-foreground rounded-lg border">
             <summary className="cursor-pointer px-6 py-5 font-semibold">
               Artwork & embed settings
             </summary>
@@ -698,7 +699,7 @@ export function ContentEditor({
                   />
                   {platformUnknown ? (
                     <p className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs">
-                      <TriangleAlert className="size-3.5 text-amber-500" />
+                      <TriangleAlert className="text-warning size-3.5" />
                       No platform icon is available.
                       {platformCasingFix ? (
                         <button
@@ -769,7 +770,7 @@ export function ContentEditor({
             >
               {deleteItem.isPending ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Pending className="mr-2" />
                   Deleting...
                 </>
               ) : (
@@ -780,37 +781,6 @@ export function ContentEditor({
         </AlertDialogContent>
       </AlertDialog>
     </AdminSection>
-  );
-}
-
-function Field({
-  id,
-  label,
-  hint,
-  error,
-  required,
-  children,
-}: {
-  id: string;
-  label: string;
-  hint?: string;
-  error?: string;
-  required?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={id}>
-        {label}
-        {required ? <span className="text-destructive ml-0.5">*</span> : null}
-      </Label>
-      {children}
-      {error ? (
-        <p className="text-destructive text-xs">{error}</p>
-      ) : hint ? (
-        <p className="text-muted-foreground text-xs">{hint}</p>
-      ) : null}
-    </div>
   );
 }
 

@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   Check,
   Copy,
-  Loader2,
   Mail,
   Minus,
   Plus,
@@ -15,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { Pending } from "~/components/ui/pending";
 import { api, type RouterOutputs } from "~/trpc/react";
 import { formatDate } from "~/lib/date-utils";
 import { Button } from "~/components/ui/button";
@@ -251,7 +251,7 @@ export function CompsPanel({ event }: { event: AdminEvent }) {
     <div className="space-y-8">
       <CompMeter accounting={accounting.data} />
 
-      <section className="space-y-4 rounded-lg border p-5">
+      <section className="bg-card bg-sheen shadow-glass-panel space-y-4 rounded-lg border p-5">
         <div>
           <h2 className="text-xl font-semibold">Give someone a ticket</h2>
           <p className="text-muted-foreground text-sm">
@@ -364,7 +364,7 @@ export function CompsPanel({ event }: { event: AdminEvent }) {
         >
           {issue.isPending ? (
             <>
-              <Loader2 className="size-4 animate-spin" /> Issuing…
+              <Pending /> Issuing…
             </>
           ) : (
             <>
@@ -445,7 +445,7 @@ export function CompsPanel({ event }: { event: AdminEvent }) {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="size-5 text-amber-500" aria-hidden />
+              <AlertTriangle className="text-warning size-5" aria-hidden />
               Over the line
             </DialogTitle>
             <DialogDescription>{overage}</DialogDescription>
@@ -457,7 +457,7 @@ export function CompsPanel({ event }: { event: AdminEvent }) {
             <Button disabled={issue.isPending} onClick={() => submit(true)}>
               {issue.isPending ? (
                 <>
-                  <Loader2 className="size-4 animate-spin" /> Issuing…
+                  <Pending /> Issuing…
                 </>
               ) : (
                 "Issue anyway"
@@ -512,7 +512,7 @@ function CompMeter({
   const levels = all.filter((level) => byLevel[level.code]);
 
   return (
-    <section className="grid gap-4 rounded-lg border p-5 sm:grid-cols-3">
+    <section className="bg-card bg-sheen shadow-glass-panel grid gap-4 rounded-lg border p-5 sm:grid-cols-3">
       <div>
         <p className="text-muted-foreground text-sm">Comped</p>
         <p className="text-2xl font-semibold tabular-nums">
@@ -526,7 +526,7 @@ function CompMeter({
         </p>
         {allowance !== null && (
           <p
-            className={`text-xs ${overAllowanceBy > 0 ? "text-amber-600 dark:text-amber-500" : "text-muted-foreground"}`}
+            className={`text-xs ${overAllowanceBy > 0 ? "text-warning" : "text-muted-foreground"}`}
           >
             {overAllowanceBy > 0
               ? `${overAllowanceBy} over the allowance`

@@ -1,19 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { Activity, ChevronRight, Clock, Loader2 } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
+import { Activity, ChevronRight, Clock } from "lucide-react";
 
 import { api } from "~/trpc/react";
 import UserAvatar from "~/components/UserAvatar";
 import { Button } from "~/components/ui/button";
 import { DataTable, type DataTableColumn } from "~/components/data-table";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
 import { formatDateTime } from "~/lib/date-utils";
 import { ActivityDetails, ActivityTypeCell } from "./activity-badge";
 
@@ -100,19 +94,17 @@ export function UserActivityLogs({ userId }: { userId: string }) {
   ];
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-col gap-2">
-          <CardTitle className="flex items-center gap-2">
-            <Activity className="h-5 w-5" aria-hidden />
-            Activity
-          </CardTitle>
-          <CardDescription>
-            Activities performed by or affecting this user
-          </CardDescription>
-        </div>
-      </CardHeader>
-      <CardContent>
+    <section className="space-y-4">
+      <div>
+        <h2 className="flex items-center gap-2 text-lg font-semibold">
+          <Activity className="size-4" aria-hidden />
+          Activity
+        </h2>
+        <p className="text-muted-foreground text-sm">
+          Activities performed by or affecting this user
+        </p>
+      </div>
+      <div>
         <DataTable
           columns={columns}
           data={logs}
@@ -132,7 +124,7 @@ export function UserActivityLogs({ userId }: { userId: string }) {
             >
               {isFetchingNextPage ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />
+                  <Pending className="mr-2" />
                   Loading…
                 </>
               ) : (
@@ -144,7 +136,7 @@ export function UserActivityLogs({ userId }: { userId: string }) {
             </Button>
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }

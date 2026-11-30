@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Pending } from "~/components/ui/pending";
 import { api } from "~/trpc/react";
 import { DataTable, type DataTableColumn } from "~/components/data-table";
 import { Button } from "~/components/ui/button";
@@ -15,7 +16,7 @@ import {
   DialogTrigger,
 } from "~/components/ui/dialog";
 import { Label } from "~/components/ui/label";
-import { Loader2, Plus, Trash2, Edit2 } from "lucide-react";
+import { Plus, Trash2, Edit2 } from "lucide-react";
 import { toast } from "sonner";
 import { useConfirm } from "~/components/confirm-provider";
 
@@ -184,9 +185,7 @@ export function SettingsManager() {
                   Cancel
                 </Button>
                 <Button type="submit" disabled={upsertMutation.isPending}>
-                  {upsertMutation.isPending && (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  )}
+                  {upsertMutation.isPending && <Pending className="mr-2" />}
                   {editingKey ? "Save" : "Create"}
                 </Button>
               </DialogFooter>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import { toast } from "sonner";
 import { api } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
@@ -184,7 +184,7 @@ function CreditForm({
           type="submit"
           disabled={setCredit.isPending || creditErrors(value).any}
         >
-          {setCredit.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+          {setCredit.isPending && <Pending />}
           {value.name.trim() ? `Credit ${count}` : `Remove from ${count}`}
         </Button>
       </DialogFooter>

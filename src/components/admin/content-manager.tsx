@@ -1,26 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { Pending } from "~/components/ui/pending";
 import Link from "next/link";
-import {
-  ExternalLink,
-  Loader2,
-  Plus,
-  Search,
-  TriangleAlert,
-} from "lucide-react";
+import { ExternalLink, Plus, Search, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { DataTable, type DataTableColumn } from "~/components/data-table";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
 import {
   Tooltip,
   TooltipContent,
@@ -95,7 +83,7 @@ export function ContentManager() {
               // rather than leaving it to be spotted on the live site.
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <TriangleAlert className="h-3.5 w-3.5 text-amber-500" />
+                  <TriangleAlert className="text-warning size-3.5" />
                 </TooltipTrigger>
                 <TooltipContent sideOffset={6}>
                   No icon or colour matches &quot;{row.platform}&quot;
@@ -153,14 +141,14 @@ export function ContentManager() {
   ];
 
   return (
-    <Card>
-      <CardHeader>
+    <div className="space-y-4">
+      <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-col gap-2">
-            <CardTitle>Content items</CardTitle>
-            <CardDescription>
+            <h2 className="text-lg font-semibold">Content items</h2>
+            <p className="text-muted-foreground text-sm">
               Mixes, videos and playlists. Editing opens on its own page.
-            </CardDescription>
+            </p>
           </div>
           <Button asChild>
             <Link href="/admin/content/new">
@@ -169,8 +157,8 @@ export function ContentManager() {
             </Link>
           </Button>
         </div>
-      </CardHeader>
-      <CardContent>
+      </div>
+      <div>
         <div className="relative mb-4 max-w-sm">
           <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
           <Input
@@ -180,7 +168,7 @@ export function ContentManager() {
             className="pl-9"
           />
           {isFetching ? (
-            <Loader2 className="text-muted-foreground absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 animate-spin" />
+            <Pending className="text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2" />
           ) : null}
         </div>
         <DataTable
@@ -195,7 +183,7 @@ export function ContentManager() {
             search ? "No content items found" : "No content items yet"
           }
         />
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

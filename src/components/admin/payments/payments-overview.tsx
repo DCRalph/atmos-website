@@ -10,8 +10,8 @@ import { api, type RouterOutputs } from "~/trpc/react";
 import { AdminSection } from "~/components/admin/admin-section";
 import { DonationDialog } from "~/components/admin/payments/donation-dialog";
 import { OrderDialog } from "~/components/admin/ticketing/orders-panel";
-import { Segmented } from "~/components/admin/segmented";
-import { StatTile } from "~/components/admin/ticketing/charts";
+import { Segmented } from "~/components/ui/segmented";
+import { StatTile } from "~/components/admin/stat";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Skeleton } from "~/components/ui/skeleton";
@@ -174,7 +174,7 @@ function Breakdown({ data }: { data: Overview }) {
                     {formatNZD(row.netCents)}
                   </TableCell>
                   <TableCell>
-                    <div className="bg-muted h-1.5 w-full overflow-hidden rounded-full">
+                    <div className="bg-muted shadow-recess h-1.5 w-full overflow-hidden rounded-full">
                       <div
                         className="h-full rounded-full"
                         style={{
@@ -290,7 +290,7 @@ function LatestPayments({ range }: { range: PaymentRange }) {
                   <span className="inline-flex items-center gap-2">
                     <span
                       aria-hidden
-                      className="size-1.5 rounded-full"
+                      className="aspect-square size-1.5 shrink-0 rounded-full"
                       style={{
                         background: seriesColour(row.source === "donation"),
                       }}

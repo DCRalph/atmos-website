@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeft, Copy, Loader2, Printer, Send } from "lucide-react";
+import { ArrowLeft, Copy, Printer, Send } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import { toast } from "sonner";
 import type { ContractStatus } from "~Prisma/browser";
 
@@ -168,9 +169,7 @@ export function ContractBar({
                   if (contract) save.mutate({ ...contract, status });
                 }}
               >
-                {save.isPending ? (
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
-                ) : null}
+                {save.isPending ? <Pending /> : null}
                 Save
               </Button>
               {saved.status === "SIGNED" ? null : (
@@ -184,7 +183,7 @@ export function ContractBar({
                   }}
                 >
                   {send.isPending ? (
-                    <Loader2 className="size-4 animate-spin" aria-hidden />
+                    <Pending />
                   ) : (
                     <Send className="size-4" aria-hidden />
                   )}

@@ -1,15 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Pending } from "~/components/ui/pending";
+import { StatusBadge } from "~/components/ui/status-badge";
 import Link from "next/link";
-import { Check, ExternalLink, Loader2, Search, X } from "lucide-react";
+import { Check, ExternalLink, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "~/trpc/react";
 import UserAvatar from "~/components/UserAvatar";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { DataTable, type DataTableColumn } from "~/components/data-table";
-import { Card, CardContent } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { FilterSelect, ListFilters } from "./list-filters";
 import { formatDateTime } from "~/lib/date-utils";
@@ -48,21 +49,17 @@ type ClaimRequest = {
   } | null;
 };
 
-function StatusBadge({ status }: { status: string }) {
+function ClaimStatusBadge({ status }: { status: string }) {
   if (status === "PENDING") {
-    return <Badge variant="outline">Pending</Badge>;
+    return <StatusBadge tone="warning">Pending</StatusBadge>;
   }
   if (status === "APPROVED") {
-    return (
-      <Badge variant="default" className="bg-green-600 hover:bg-green-600/90">
-        Approved
-      </Badge>
-    );
+    return <StatusBadge tone="success">Approved</StatusBadge>;
   }
   if (status === "REJECTED") {
-    return <Badge variant="destructive">Rejected</Badge>;
+    return <StatusBadge tone="danger">Rejected</StatusBadge>;
   }
-  return <Badge variant="secondary">{status}</Badge>;
+  return <StatusBadge>{status}</StatusBadge>;
 }
 
 function whenever(d: Date | string | null | undefined) {
@@ -198,7 +195,7 @@ export function ClaimRequestsManager() {
       header: "Status",
       sortable: true,
       accessor: (request) => request.status,
-      cell: (request) => <StatusBadge status={request.status} />,
+      cell: (request) => <ClaimStatusBadge status={request.status} />,
     },
     {
       id: "requested",
@@ -242,7 +239,7 @@ export function ClaimRequestsManager() {
               <Button
                 size="icon"
                 variant="ghost"
-                className="text-green-600 hover:text-green-700"
+                className="text-success hover:text-success"
                 onClick={() => setApproveTarget(request)}
                 aria-label={`Approve the claim on @${request.profile?.handle ?? "this profile"}`}
                 title="Approve"
@@ -268,59 +265,57 @@ export function ClaimRequestsManager() {
 
   return (
     <div className="space-y-4">
-      <Card>
-        <CardContent className="space-y-4 pt-6">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative min-w-60 flex-1">
-              <Search
-                className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
-                aria-hidden
-              />
-              <Input
-                placeholder="Search handle, user or message…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-9"
-              />
-            </div>
-            <ListFilters
-              activeCount={status ? 1 : 0}
-              onClear={() => setStatus(null)}
-            >
-              <FilterSelect
-                label="Status"
-                value={status}
-                onChange={setStatus}
-                options={CLAIM_STATUSES}
-                anyLabel="All"
-              />
-              {pendingCount > 0 && status !== "PENDING" && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setStatus("PENDING")}
-                >
-                  <Badge variant="outline">{pendingCount} pending</Badge>
-                </Button>
-              )}
-            </ListFilters>
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative min-w-60 flex-1">
+            <Search
+              className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
+              aria-hidden
+            />
+            <Input
+              placeholder="Search handle, user or message…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9"
+            />
           </div>
+          <ListFilters
+            activeCount={status ? 1 : 0}
+            onClear={() => setStatus(null)}
+          >
+            <FilterSelect
+              label="Status"
+              value={status}
+              onChange={setStatus}
+              options={CLAIM_STATUSES}
+              anyLabel="All"
+            />
+            {pendingCount > 0 && status !== "PENDING" && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setStatus("PENDING")}
+              >
+                <Badge variant="outline">{pendingCount} pending</Badge>
+              </Button>
+            )}
+          </ListFilters>
+        </div>
 
-          <DataTable
-            columns={columns}
-            data={requests}
-            getRowId={(row) => row.id}
-            isLoading={list.isLoading}
-            isFetching={list.isFetching}
-            storageKey="admin-claim-requests"
-            emptyMessage={
-              status === "PENDING"
-                ? "No pending claim requests. Nice and clean."
-                : "No claim requests match."
-            }
-          />
-        </CardContent>
-      </Card>
+        <DataTable
+          columns={columns}
+          data={requests}
+          getRowId={(row) => row.id}
+          isLoading={list.isLoading}
+          isFetching={list.isFetching}
+          storageKey="admin-claim-requests"
+          emptyMessage={
+            status === "PENDING"
+              ? "No pending claim requests. Nice and clean."
+              : "No claim requests match."
+          }
+        />
+      </div>
 
       <AlertDialog
         open={Boolean(approveTarget)}
@@ -346,7 +341,7 @@ export function ClaimRequestsManager() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-green-600 hover:bg-green-600/90"
+              className="bg-success-solid bg-sheen-fill hover:bg-success-solid/90 text-white"
               disabled={approve.isPending}
               onClick={() =>
                 approveTarget && approve.mutate({ requestId: approveTarget.id })
@@ -354,7 +349,7 @@ export function ClaimRequestsManager() {
             >
               {approve.isPending ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Pending className="mr-2" />
                   Approving…
                 </>
               ) : (
@@ -396,7 +391,7 @@ export function ClaimRequestsManager() {
             >
               {reject.isPending ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Pending className="mr-2" />
                   Rejecting…
                 </>
               ) : (

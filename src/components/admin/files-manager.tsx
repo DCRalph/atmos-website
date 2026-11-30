@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useCallback, useRef, useEffect } from "react";
+import { Pending } from "~/components/ui/pending";
+import { StatTile } from "~/components/admin/stat";
 import Image from "next/image";
 import { toast } from "sonner";
 import { api } from "~/trpc/react";
@@ -19,13 +21,6 @@ import {
 } from "~/components/data-table";
 import { useDebouncedValue } from "~/hooks/use-debounced-value";
 import { FilterSelect, ListFilters } from "./list-filters";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -54,7 +49,6 @@ import {
 import { Badge } from "~/components/ui/badge";
 import { PaginationControls } from "~/components/ui/pagination-controls";
 import {
-  Loader2,
   Search,
   Trash2,
   RefreshCw,
@@ -65,9 +59,6 @@ import {
   File,
   Eye,
   RotateCcw,
-  HardDrive,
-  FileCheck,
-  FolderOpen,
   Upload,
   Info,
   Copy,
@@ -722,53 +713,28 @@ export function FilesManager() {
 
   return (
     <div className="space-y-6">
-      {/* Stats Cards */}
       <div className="grid gap-4 md:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total files</CardTitle>
-            <FileCheck className="text-muted-foreground h-4 w-4" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats?.totalFiles ?? 0}</div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total size</CardTitle>
-            <HardDrive className="text-muted-foreground h-4 w-4" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {formatFileSize(stats?.totalSize ?? 0)}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Categories</CardTitle>
-            <FolderOpen className="text-muted-foreground h-4 w-4" />
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-1">
+        <StatTile label="Total files" value={stats?.totalFiles ?? 0} />
+        <StatTile
+          label="Total size"
+          value={formatFileSize(stats?.totalSize ?? 0)}
+        />
+        <StatTile
+          label="Categories"
+          value={
+            <span className="flex flex-wrap gap-1">
               {stats?.byFor.slice(0, 3).map((cat) => (
                 <Badge key={cat.for} variant="secondary" className="text-xs">
                   {cat.for}: {cat.count}
                 </Badge>
               ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">By status</CardTitle>
-            <FileText className="text-muted-foreground h-4 w-4" />
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-1">
+            </span>
+          }
+        />
+        <StatTile
+          label="By status"
+          value={
+            <span className="flex flex-wrap gap-1">
               {stats?.byStatus.map((s) => (
                 <Badge
                   key={s.status}
@@ -778,20 +744,20 @@ export function FilesManager() {
                   {FILE_STATUS_LABELS[s.status]?.label ?? s.status}: {s.count}
                 </Badge>
               ))}
-            </div>
-          </CardContent>
-        </Card>
+            </span>
+          }
+        />
       </div>
 
       {/* Filters */}
-      <Card>
-        <CardHeader>
+      <div className="space-y-4">
+        <div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <CardTitle>All files</CardTitle>
-              <CardDescription>
+              <h2 className="text-lg font-semibold">All files</h2>
+              <p className="text-muted-foreground text-sm">
                 Manage all uploaded files across the site
-              </CardDescription>
+              </p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button
@@ -816,15 +782,13 @@ export function FilesManager() {
                 onClick={() => void refetch()}
                 disabled={isFetching}
               >
-                <RefreshCw
-                  className={`mr-2 h-4 w-4 ${isFetching ? "animate-spin" : ""}`}
-                />
+                <RefreshCw className="mr-2 h-4 w-4" />
                 Refresh
               </Button>
             </div>
           </div>
-        </CardHeader>
-        <CardContent>
+        </div>
+        <div>
           <div className="mb-4 flex flex-wrap gap-4">
             <div className="relative min-w-[200px] flex-1">
               <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
@@ -916,8 +880,8 @@ export function FilesManager() {
               className="mt-4"
             />
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Preview Dialog */}
       <Dialog open={!!previewFile} onOpenChange={() => setPreviewFile(null)}>
@@ -953,7 +917,7 @@ export function FilesManager() {
                     href={previewFile.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-blue-600 hover:underline"
+                    className="text-info hover:underline"
                   >
                     Open file
                   </a>
@@ -989,7 +953,7 @@ export function FilesManager() {
             >
               {isDeleting ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Pending className="mr-2" />
                   Deleting...
                 </>
               ) : (
@@ -1158,7 +1122,7 @@ export function FilesManager() {
               >
                 {isUploading ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Pending className="mr-2" />
                     Uploading...
                   </>
                 ) : (
@@ -1470,7 +1434,7 @@ export function FilesManager() {
                       value={
                         <a
                           href={`/admin/${infoFile.linkedEntity.type}s/${infoFile.linkedEntity.id}`}
-                          className="text-blue-600 hover:underline"
+                          className="text-info hover:underline"
                         >
                           {infoFile.linkedEntity.title}
                         </a>
@@ -1494,7 +1458,7 @@ export function FilesManager() {
                     <Button onClick={handleSaveFile} disabled={isSavingFile}>
                       {isSavingFile ? (
                         <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          <Pending className="mr-2" />
                           Saving...
                         </>
                       ) : (
@@ -1561,11 +1525,7 @@ export function FilesManager() {
                   disabled={!newTagName.trim() || isCreatingTag}
                   size="sm"
                 >
-                  {isCreatingTag ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Plus className="h-4 w-4" />
-                  )}
+                  {isCreatingTag ? <Pending /> : <Plus className="h-4 w-4" />}
                 </Button>
               </div>
               <Input
@@ -1651,7 +1611,7 @@ export function FilesManager() {
             >
               {deleteTag.isPending ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Pending className="mr-2" />
                   Deleting...
                 </>
               ) : (
@@ -1752,7 +1712,7 @@ export function FilesManager() {
             >
               {isBulkTagging ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Pending className="mr-2" />
                   {bulkTagMode === "add" ? "Adding…" : "Removing…"}
                 </>
               ) : (
@@ -1818,7 +1778,7 @@ function LinkRow({
           aria-label={`Copy ${label}`}
         >
           {copied ? (
-            <Check className="h-3 w-3 text-green-500" />
+            <Check className="text-success h-3 w-3" />
           ) : (
             <Copy className="h-3 w-3" />
           )}
@@ -1890,7 +1850,7 @@ function InfoRow({
             onClick={onCopy}
           >
             {copied ? (
-              <Check className="h-3 w-3 text-green-500" />
+              <Check className="text-success h-3 w-3" />
             ) : (
               <Copy className="h-3 w-3" />
             )}

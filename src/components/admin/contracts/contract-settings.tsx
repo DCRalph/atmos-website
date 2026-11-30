@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import { toast } from "sonner";
 
 import { Button } from "~/components/ui/button";
@@ -124,7 +124,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
       <Button onClick={() => void save()} disabled={upsert.isPending}>
         {upsert.isPending ? (
           <>
-            <Loader2 className="size-4 animate-spin" /> Saving…
+            <Pending /> Saving…
           </>
         ) : (
           "Save contract settings"

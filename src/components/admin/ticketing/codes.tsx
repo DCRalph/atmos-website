@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 
-import { Badge } from "~/components/ui/badge";
+import { Pending } from "~/components/ui/pending";
+import { StatusBadge } from "~/components/ui/status-badge";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import { DataTable, type DataTableColumn } from "~/components/data-table";
@@ -120,7 +121,7 @@ export function CodeForm<T extends CodeType>({
     code !== "" && valueValid && (!unlock || chosenTierIds.length > 0);
 
   return (
-    <div className="grid gap-4 rounded-lg border p-5 md:grid-cols-2">
+    <div className="bg-card bg-sheen shadow-glass-panel grid gap-4 rounded-lg border p-5 md:grid-cols-2">
       <div className="space-y-1.5">
         <Label htmlFor="code">Code</Label>
         <Input
@@ -281,7 +282,7 @@ export function CodeForm<T extends CodeType>({
         >
           {pending ? (
             <>
-              <Loader2 className="size-4 animate-spin" aria-hidden /> Saving…
+              <Pending /> Saving…
             </>
           ) : initial ? (
             "Save changes"
@@ -367,7 +368,7 @@ export function CodesTable<TRow extends CodeRow>({
           </span>
           {row.maxRedemptions !== null &&
             row.redemptionCount >= row.maxRedemptions && (
-              <Badge variant="destructive">used up</Badge>
+              <StatusBadge tone="danger">used up</StatusBadge>
             )}
         </div>
       ),

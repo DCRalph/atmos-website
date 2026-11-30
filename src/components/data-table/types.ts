@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { IconSvgElement } from "@hugeicons/react";
+import type { LucideIcon } from "lucide-react";
 
 import type { FilterOperator } from "~/server/api/list/list-input";
 
@@ -24,7 +24,7 @@ export interface DataTableFilterOption {
 export interface DataTableColumn<TRow> {
   id: string;
   header: string;
-  icon?: IconSvgElement;
+  icon?: LucideIcon;
   type?: DataTableColumnType;
   accessor?: (row: TRow) => unknown;
   cell?: (row: TRow) => ReactNode;
@@ -41,7 +41,7 @@ export interface DataTableColumn<TRow> {
 
 export interface BulkAction<TRow> {
   label: string;
-  icon?: IconSvgElement;
+  icon?: LucideIcon;
   onClick: (rows: TRow[]) => void;
   variant?: "default" | "outline" | "ghost" | "destructive";
 }

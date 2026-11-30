@@ -7,6 +7,7 @@ import { api } from "~/trpc/react";
 import { AdminSection } from "~/components/admin/admin-section";
 import UserAvatar from "~/components/UserAvatar";
 import { Skeleton } from "~/components/ui/skeleton";
+import { Alert } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Transcript } from "~/components/admin/will-gpt/will-gpt-transcript";
 import { formatDateTime } from "~/lib/date-utils";
@@ -27,23 +28,38 @@ export default function WillGptConversationPage() {
   }
   if (conversation.isError) {
     return (
-      <div className="space-y-2 px-4 py-4 text-sm sm:px-6 sm:py-5">
-        <p role="alert" className="text-destructive">
-          Could not load this conversation.
-        </p>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => void conversation.refetch()}
-        >
-          Retry
-        </Button>
-      </div>
+      <AdminSection
+        title="Conversation"
+        backLink={{ href: "/admin/will-gpt", label: "Will GPT" }}
+        maxWidth="max-w-4xl"
+      >
+        <Alert
+          tone="danger"
+          title="Could not load this conversation."
+          action={
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void conversation.refetch()}
+            >
+              Retry
+            </Button>
+          }
+        />
+      </AdminSection>
     );
   }
   if (!conversation.data) {
     return (
-      <div className="px-4 py-4 sm:px-6 sm:py-5">Conversation not found.</div>
+      <AdminSection
+        title="Conversation not found"
+        backLink={{ href: "/admin/will-gpt", label: "Will GPT" }}
+        maxWidth="max-w-4xl"
+      >
+        <p className="text-muted-foreground text-sm">
+          It may have been deleted.
+        </p>
+      </AdminSection>
     );
   }
 
@@ -61,7 +77,7 @@ export default function WillGptConversationPage() {
       <div className="text-muted-foreground -mt-2 mb-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
         <span className="text-foreground flex items-center gap-2">
           <UserAvatar
-            className="size-6"
+            className="aspect-square size-6 shrink-0"
             size={12}
             src={data.user?.image}
             name={data.user?.name}
@@ -71,11 +87,11 @@ export default function WillGptConversationPage() {
         <span>{formatDateTime(data.createdAt)}</span>
         <span>{model}</span>
         <span className="flex items-center gap-1.5">
-          <Check className="size-3.5 text-emerald-400" />
+          <Check className="text-success size-3.5" />
           {data.changeCount === 1 ? "1 change" : `${data.changeCount} changes`}
         </span>
         {data.awaiting.length > 0 ? (
-          <span className="text-destructive flex items-center gap-1.5">
+          <span className="text-warning flex items-center gap-1.5">
             <TriangleAlert className="size-3.5" />
             Waiting for approval
           </span>

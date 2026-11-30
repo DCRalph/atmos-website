@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, ExternalLink, Loader2 } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -254,7 +255,7 @@ export function StepReview({
         <Button onClick={onContinue} disabled={isSaving}>
           {isSaving ? (
             <>
-              <Loader2 className="size-4 animate-spin" aria-hidden />
+              <Pending />
               Saving...
             </>
           ) : (

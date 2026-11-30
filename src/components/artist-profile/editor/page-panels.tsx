@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, Check, Loader2, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Plus, Trash2 } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import { toast } from "sonner";
 import { api } from "~/trpc/react";
 import { cn } from "~/lib/utils";
@@ -84,7 +85,7 @@ export function ThemePanel({ store }: { store: EditorStore }) {
       title="Start from"
       aside={
         setTheme.isPending ? (
-          <Loader2 className="size-4 animate-spin text-white/60" />
+          <Pending className="text-white/60" />
         ) : null
       }
     >
@@ -122,7 +123,7 @@ export function ThemePanel({ store }: { store: EditorStore }) {
                   >
                     <ThemeSchematic layout={t.layout} theme={t} />
                     {active ? (
-                      <span className="absolute top-1.5 right-1.5 inline-flex size-5 items-center justify-center rounded-full bg-[var(--ed)] text-black">
+                      <span className="absolute top-1.5 right-1.5 inline-flex aspect-square size-5 shrink-0 items-center justify-center rounded-full bg-[var(--ed)] text-black">
                         <Check className="size-3" />
                       </span>
                     ) : null}
@@ -380,7 +381,7 @@ export function ProfilePanel({ store }: { store: EditorStore }) {
                 }}
               >
                 {rename.isPending ? (
-                  <Loader2 className="size-3.5 animate-spin" />
+                  <Pending className="size-3.5" />
                 ) : null}
                 Change
               </PanelButton>

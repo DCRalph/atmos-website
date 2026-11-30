@@ -20,7 +20,7 @@ import {
 } from "~/components/ui/dropdown-menu";
 import { Skeleton } from "~/components/ui/skeleton";
 import { DataTable, type DataTableColumn } from "~/components/data-table";
-import { Segmented } from "~/components/admin/segmented";
+import { Segmented } from "~/components/ui/segmented";
 import { bucketLeadTime } from "~/lib/ticketing/lead-time";
 import { firstReleaseShare, pricePoints } from "~/lib/ticketing/price-points";
 import { CAMPAIGN_TYPE_LABELS } from "~/lib/ticketing/campaigns";
@@ -36,10 +36,10 @@ import {
   BarList,
   BucketBarChart,
   ChartCard,
-  StatStrip,
   ViewsToday,
   WeekHeatmap,
 } from "./charts";
+import { StatStrip } from "~/components/admin/stat";
 import { CheckoutJourney } from "./checkout-journey";
 import { DeclinesCard, NoTicketsAlert, type OrderHref } from "./declines-card";
 
@@ -582,7 +582,7 @@ function FunnelTable({
                   ) : (
                     <span
                       className={cn(
-                        times >= 2 && "text-emerald-600 dark:text-emerald-400",
+                        times >= 2 && "text-success",
                         times < 1 && "text-destructive",
                       )}
                     >
@@ -910,9 +910,7 @@ function EventsTable({ rows }: { rows: EventRow[] }) {
         row.costsCents > 0 ? (
           <span
             className={cn(
-              row.profitCents < 0
-                ? "text-destructive"
-                : "text-emerald-600 dark:text-emerald-400",
+              row.profitCents < 0 ? "text-destructive" : "text-success",
             )}
           >
             {money(row.profitCents)}

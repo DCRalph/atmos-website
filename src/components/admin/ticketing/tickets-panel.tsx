@@ -17,6 +17,7 @@ import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Badge } from "~/components/ui/badge";
+import { StatusBadge } from "~/components/ui/status-badge";
 import { Textarea } from "~/components/ui/textarea";
 import {
   DataTable,
@@ -220,12 +221,12 @@ export function TicketsPanel({
       accessor: (row) => statusLabel(row.status),
       cell: (row) => (
         <div className="flex flex-wrap gap-1">
-          <Badge variant={row.status === "VALID" ? "outline" : "destructive"}>
+          <StatusBadge tone={row.status === "VALID" ? "success" : "danger"}>
             {statusLabel(row.status)}
-          </Badge>
+          </StatusBadge>
           {row.admittedAt && <Badge variant="secondary">inside</Badge>}
           {row.departedAt && <Badge variant="secondary">left</Badge>}
-          {row.deniedAt && <Badge variant="destructive">refused</Badge>}
+          {row.deniedAt && <StatusBadge tone="danger">refused</StatusBadge>}
           {row.appleWalletAddedAt && <Badge variant="secondary">wallet</Badge>}
         </div>
       ),
@@ -609,13 +610,13 @@ function TicketDetail({
       </dl>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={isValid ? "outline" : "destructive"}>
+        <StatusBadge tone={isValid ? "success" : "danger"}>
           {statusLabel(ticket.status)}
-        </Badge>
+        </StatusBadge>
         {ticket.isComp && <Badge variant="secondary">comp</Badge>}
         {ticket.admittedAt && <Badge variant="secondary">inside</Badge>}
         {ticket.departedAt && <Badge variant="secondary">left</Badge>}
-        {ticket.deniedAt && <Badge variant="destructive">refused</Badge>}
+        {ticket.deniedAt && <StatusBadge tone="danger">refused</StatusBadge>}
       </div>
 
       {ticket.status !== "VALID" && (ticket.voidedAt ?? ticket.voidReason) && (

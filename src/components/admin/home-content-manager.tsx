@@ -319,7 +319,7 @@ export function HomeContentManager() {
                     <div
                       aria-hidden
                       style={gridArea(target.slot, target.span)}
-                      className="z-10 rounded-md border-2 border-white bg-white/15"
+                      className="border-foreground bg-foreground/10 z-10 rounded-md border-2"
                     />
                   ) : null}
                 </div>
@@ -372,11 +372,11 @@ export function HomeContentManager() {
         <DragOverlay dropAnimation={null}>
           {activeItem && activeId !== null ? (
             String(activeId).startsWith("tile:") ? (
-              <div className="size-full scale-95 cursor-grabbing overflow-hidden rounded-md opacity-75 shadow-xl">
+              <div className="shadow-glass size-full scale-95 cursor-grabbing overflow-hidden rounded-md opacity-75">
                 <TileArt item={activeItem} />
               </div>
             ) : (
-              <LibraryRow item={activeItem} className="shadow-xl" />
+              <LibraryRow item={activeItem} className="frost" />
             )
           ) : null}
         </DragOverlay>
@@ -448,7 +448,7 @@ function GridTile({
           onPointerDown={(event) => event.stopPropagation()}
           onKeyDown={(event) => event.stopPropagation()}
           onClick={onRemove}
-          className="absolute top-1.5 right-1.5 flex size-7 items-center justify-center rounded-full bg-black/70 text-white opacity-100 transition-opacity hover:bg-black sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
+          className="absolute top-1.5 right-1.5 flex aspect-square size-7 shrink-0 items-center justify-center rounded-full bg-black/70 text-white opacity-100 transition-opacity hover:bg-black sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
         >
           <X className="size-4" />
         </button>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Pending } from "~/components/ui/pending";
 import {
   DndContext,
   KeyboardSensor,
@@ -18,7 +19,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Loader2, RotateCcw, Save, Search } from "lucide-react";
+import { GripVertical, RotateCcw, Save, Search } from "lucide-react";
 import { api, type RouterOutputs } from "~/trpc/react";
 import {
   Card,
@@ -298,7 +299,7 @@ export function HomeGigsManager() {
             </Button>
             <Button onClick={handleSave} disabled={!hasChanges || disabled}>
               {isSaving ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Pending className="mr-2" />
               ) : (
                 <Save className="mr-2 h-4 w-4" />
               )}

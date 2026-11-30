@@ -13,7 +13,7 @@ export function TaskImpact({ id, dueAt }: { id: string; dueAt: Date }) {
   if (query.error)
     return <p className="text-destructive text-sm">{query.error.message}</p>;
   return (
-    <div className="rounded border p-3 text-sm" aria-live="polite">
+    <div className="rounded-lg border p-3 text-sm" aria-live="polite">
       {query.isPending ? (
         "Checking downstream tasks…"
       ) : query.data?.length ? (

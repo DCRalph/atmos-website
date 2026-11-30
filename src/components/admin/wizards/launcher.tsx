@@ -30,7 +30,7 @@ export function WizardLauncher() {
                   <Link
                     key={key}
                     href={wizardHref(key)}
-                    className="bg-card border-border hover:bg-secondary/60 flex items-start gap-3 rounded-lg border p-4 transition-colors"
+                    className="bg-card shadow-glass-panel hover:bg-secondary/60 flex items-start gap-3 rounded-lg border p-4 transition-colors"
                   >
                     <Icon
                       className="text-muted-foreground mt-0.5 size-5 shrink-0"

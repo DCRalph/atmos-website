@@ -224,8 +224,8 @@ export function LiveShell({
               <span
                 key={updatedAt?.getTime() ?? 0}
                 className={cn(
-                  "live-blink inline-block size-2 rounded-full lg:size-[0.6vw]",
-                  stale ? "bg-amber-400" : "bg-[var(--ticket-series-arrivals)]",
+                  "live-blink inline-block aspect-square size-2 shrink-0 rounded-full lg:size-[0.6vw]",
+                  stale ? "bg-warning" : "bg-[var(--ticket-series-arrivals)]",
                 )}
               />
               {ageMs === null || !updatedAt

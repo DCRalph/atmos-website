@@ -115,7 +115,7 @@ export function SourcePanel({
                   key={index}
                   className={cn(
                     "rounded-sm bg-transparent underline decoration-2 underline-offset-4",
-                    MARKED_FIELDS[segment.field].text,
+                    MARKED_FIELDS[segment.field].mark,
                   )}
                 >
                   {segment.text}
@@ -160,7 +160,7 @@ export function FieldMarker({
     <span
       aria-label={`${MARKED_FIELDS[field].label} came from here`}
       className={cn(
-        "ml-1 inline-grid size-3.5 translate-y-px place-items-center rounded-[3px] align-middle font-sans text-[9px] font-bold",
+        "bg-background text-foreground ml-1 inline-grid size-3.5 translate-y-px place-items-center rounded-[3px] align-middle font-sans text-[9px] font-bold ring-2",
         MARKED_FIELDS[field].chip,
         className,
       )}

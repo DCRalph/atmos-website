@@ -17,7 +17,8 @@ import { cn } from "~/lib/utils";
 import { newCost, type AdminEvent, type CostDraft } from "./draft";
 import type { EventDraftState } from "./use-event-draft";
 import { sellOutPlan } from "./sell-out";
-import { Field, Toggle } from "./fields";
+import { Field } from "~/components/ui/field";
+import { Toggle } from "./fields";
 
 /**
  * What the night costs to put on, and the fees buyers pay on top. Venue hire
@@ -264,7 +265,7 @@ export function CostsSection({
                       "tabular-nums",
                       sellOutRevenue - totalCents < 0
                         ? "text-destructive"
-                        : "text-emerald-600 dark:text-emerald-400",
+                        : "text-success",
                     )}
                   >
                     {formatNZD(sellOutRevenue - totalCents)}

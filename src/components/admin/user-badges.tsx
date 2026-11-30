@@ -1,9 +1,10 @@
 "use client";
 
 import { Badge } from "~/components/ui/badge";
+import { StatusBadge, type StatusTone } from "~/components/ui/status-badge";
 
 /**
- * How a user is described in the admin — the same badge and the same wording on
+ * How a user is described in the admin: the same badge and the same wording on
  * the users list and on a single user's page, which previously kept two copies
  * of this that had already drifted.
  */
@@ -41,33 +42,33 @@ export const PERMISSIONS: {
   name: PermissionName;
   label: string;
   description: string;
-  variant: "default" | "secondary" | "destructive";
+  tone: StatusTone;
 }[] = [
   {
     name: "SUPERADMIN",
     label: "Superadmin",
     description:
       "Admin, plus managing other admins: their permissions, passwords, sign-in methods, and sessions.",
-    variant: "destructive",
+    tone: "danger",
   },
   {
     name: "ADMIN",
     label: "Admin",
     description: "Full application administration rights.",
-    variant: "destructive",
+    tone: "danger",
   },
   {
     name: "EVENT_ORGANISER",
     label: "Event organiser",
     description:
       "Can view every event and analytics, manage every door, scan tickets, override duplicates, and undo admissions.",
-    variant: "default",
+    tone: "info",
   },
   {
     name: "ARTIST",
     label: "Artist",
     description: "Can own, edit, and publish their artist profile and themes.",
-    variant: "secondary",
+    tone: "neutral",
   },
 ];
 
@@ -85,12 +86,9 @@ export function PermissionBadge({ permission }: { permission: string }) {
   const config = PERMISSIONS.find((entry) => entry.name === permission);
 
   return (
-    <Badge
-      variant={config?.variant ?? "default"}
-      className="text-xs font-medium"
-    >
+    <StatusBadge tone={config?.tone ?? "neutral"}>
       {config?.label ?? permission}
-    </Badge>
+    </StatusBadge>
   );
 }
 

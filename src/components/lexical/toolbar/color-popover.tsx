@@ -79,13 +79,14 @@ export function TextColorPopover({
           onMouseDown={(e) => e.preventDefault()}
           className={cn(
             "relative h-8 w-8",
-            activeColor && "bg-accent text-accent-foreground",
+            activeColor &&
+              "bg-background bg-sheen shadow-glass-sm text-foreground",
           )}
         >
           <Palette className="h-4 w-4" />
           <span
             aria-hidden
-            className="border-background absolute right-0.5 bottom-0.5 h-2 w-2 rounded-full border"
+            className="border-background absolute right-0.5 bottom-0.5 aspect-square size-2 shrink-0 rounded-full border"
             style={
               activeColor
                 ? { backgroundColor: activeColor }
@@ -132,7 +133,7 @@ export function TextColorPopover({
                     setOpen(false);
                   }}
                   className={cn(
-                    "ring-border hover:ring-foreground/40 relative h-5 w-5 rounded-full ring-1 transition-all",
+                    "ring-border hover:ring-foreground/40 relative aspect-square size-5 shrink-0 rounded-full ring-1 transition-all",
                     isActive && "ring-foreground ring-2",
                   )}
                   style={{ backgroundColor: preset.value }}

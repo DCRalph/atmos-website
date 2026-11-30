@@ -14,13 +14,8 @@ import {
   type ChannelGroup,
 } from "~/lib/ticketing/event-summary";
 import { cn } from "~/lib/utils";
-import {
-  BarList,
-  BucketBarChart,
-  ChartCard,
-  StatStrip,
-  TimeSeriesChart,
-} from "./charts";
+import { BarList, BucketBarChart, ChartCard, TimeSeriesChart } from "./charts";
+import { StatStrip } from "~/components/admin/stat";
 
 type Summary = RouterOutputs["ticketAnalytics"]["summary"];
 type Overview = RouterOutputs["ticketAnalytics"]["overview"];
@@ -646,7 +641,7 @@ function Row({
       <dd
         className={cn(
           "tabular-nums",
-          tone === "gain" && "text-emerald-600 dark:text-emerald-400",
+          tone === "gain" && "text-success",
           tone === "loss" && "text-destructive",
         )}
       >

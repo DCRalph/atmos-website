@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Pending } from "~/components/ui/pending";
 import {
   DndContext,
   KeyboardSensor,
@@ -18,7 +19,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Loader2, Plus, UserPlus } from "lucide-react";
+import { GripVertical, Plus, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { api, type RouterOutputs } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
@@ -82,9 +83,7 @@ export function CrewManager() {
 
   const fetched = data ?? [];
   const byId = new Map(fetched.map((row) => [row.id, row]));
-  const rows = order
-    ? order.flatMap((id) => byId.get(id) ?? [])
-    : fetched;
+  const rows = order ? order.flatMap((id) => byId.get(id) ?? []) : fetched;
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -138,7 +137,7 @@ export function CrewManager() {
               {isLoading ? (
                 <TableRow>
                   <TableCell colSpan={7} className="text-muted-foreground">
-                    <Loader2 className="mr-2 inline h-4 w-4 animate-spin" />
+                    <Pending className="mr-2 inline" />
                     Loading…
                   </TableCell>
                 </TableRow>
@@ -190,7 +189,9 @@ export function CrewManager() {
       <CrewMemberDialog
         // A fresh form per open, so add and edit never share leftover state.
         key={
-          dialog?.kind === "edit" ? dialog.member.id : (dialog?.kind ?? "closed")
+          dialog?.kind === "edit"
+            ? dialog.member.id
+            : (dialog?.kind ?? "closed")
         }
         open={Boolean(dialog)}
         member={dialog?.kind === "edit" ? dialog.member : null}
@@ -264,7 +265,9 @@ function SortableCrewRow({
       <TableCell className="font-medium">{display.name}</TableCell>
       <TableCell>
         {display.role ? (
-          <span className={cn(display.roleFromTagline && "text-muted-foreground")}>
+          <span
+            className={cn(display.roleFromTagline && "text-muted-foreground")}
+          >
             {display.role}
             {display.roleFromTagline ? (
               <span className="ml-1.5 text-[10px] tracking-wide uppercase">

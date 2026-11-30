@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
 import { toast } from "sonner";
 
 import { api, type RouterOutputs } from "~/trpc/react";
@@ -94,7 +94,7 @@ export function LinkForm({
           <Select value={domain} onValueChange={setDomain}>
             <SelectTrigger
               aria-label="Domain"
-              className="bg-muted dark:bg-muted hover:text-foreground dark:hover:bg-muted/70 text-muted-foreground max-w-[55%] min-w-0 rounded-r-none border-r-0 font-mono"
+              className="bg-muted hover:text-foreground hover:bg-muted/70 text-muted-foreground max-w-[55%] min-w-0 rounded-r-none border-r-0 font-mono"
             >
               <SelectValue>
                 {domain === ALL_DOMAINS ? "any domain" : domain}/
@@ -187,7 +187,7 @@ export function LinkForm({
         <Button type="submit" disabled={saving || !valid}>
           {saving ? (
             <>
-              <Loader2 className="size-4 animate-spin" aria-hidden /> Saving…
+              <Pending /> Saving…
             </>
           ) : link ? (
             "Save"

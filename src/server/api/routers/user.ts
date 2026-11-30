@@ -59,11 +59,22 @@ export const userRouter = createTRPCRouter({
       userHasPermission(user, permission),
     );
 
+    // Door access: admins and organisers everywhere, anybody else when
+    // rostered on at least one event (the doorStaffProcedure audience).
+    const canScan =
+      effectivePermissions.includes("ADMIN") ||
+      effectivePermissions.includes("EVENT_ORGANISER") ||
+      (await ctx.db.ticketEventStaff.findFirst({
+        where: { userId: user.id },
+        select: { id: true },
+      })) !== null;
+
     return {
       ...user,
       effectivePermissions,
       /** Organisers, and anyone granted a single event's sales. */
       canViewEvents: await canViewEvents(user),
+      canScan,
     };
   }),
 

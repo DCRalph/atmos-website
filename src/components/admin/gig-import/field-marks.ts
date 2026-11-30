@@ -5,7 +5,9 @@ import type {
 import type { CaptionMark } from "~/lib/gig-import/highlight";
 
 /**
- * Which fields get a colour in the caption, and which colour.
+ * Which fields get a colour in the caption, and which colour. Chart tokens,
+ * so the marks hold up in Light and Dark; the caption text itself stays
+ * foreground.
  *
  * Only the fields worth tracing back to a line are here. Marking all ten would
  * turn the caption into a rainbow and stop any single highlight meaning
@@ -16,37 +18,37 @@ import type { CaptionMark } from "~/lib/gig-import/highlight";
 export const MARKED_FIELDS = {
   title: {
     label: "Title",
-    /** Applied to the caption run and to the marker beside the field. */
-    text: "text-violet-300",
-    chip: "bg-violet-300 text-black",
+    /** `mark` underlines the caption run; `chip` rings the marker beside the field. */
+    mark: "decoration-chart-1",
+    chip: "ring-chart-1",
   },
   venue: {
     label: "Venue",
-    text: "text-sky-300",
-    chip: "bg-sky-300 text-black",
+    mark: "decoration-chart-2",
+    chip: "ring-chart-2",
   },
   startsAt: {
     label: "Starts",
-    text: "text-emerald-300",
-    chip: "bg-emerald-300 text-black",
+    mark: "decoration-chart-3",
+    chip: "ring-chart-3",
   },
   endsAt: {
     label: "Ends",
-    text: "text-amber-300",
-    chip: "bg-amber-300 text-black",
+    mark: "decoration-chart-4",
+    chip: "ring-chart-4",
   },
   ticketUrl: {
     label: "Ticket link",
-    text: "text-rose-300",
-    chip: "bg-rose-300 text-black",
+    mark: "decoration-chart-5",
+    chip: "ring-chart-5",
   },
   lineUp: {
     label: "Line-up",
-    text: "text-teal-300",
-    chip: "bg-teal-300 text-black",
+    mark: "decoration-foreground",
+    chip: "ring-foreground",
   },
 } as const satisfies Partial<
-  Record<ExtractionField, { label: string; text: string; chip: string }>
+  Record<ExtractionField, { label: string; mark: string; chip: string }>
 >;
 
 export type MarkedField = keyof typeof MARKED_FIELDS;

@@ -8,7 +8,7 @@ import { AdminSection } from "~/components/admin/admin-section";
 import { EventOverview } from "~/components/admin/ticketing/event-overview";
 import { OrdersPanel } from "~/components/admin/ticketing/orders-panel";
 import { TicketsPanel } from "~/components/admin/ticketing/tickets-panel";
-import { Badge } from "~/components/ui/badge";
+import { EventStatusBadge } from "~/components/admin/ticketing/ticket-events-table";
 import { Button } from "~/components/ui/button";
 import { Skeleton } from "~/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
@@ -55,7 +55,7 @@ export function ReadOnlyEvent({
       backLink={backLink}
       actions={
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline">{data.status.toLowerCase()}</Badge>
+          <EventStatusBadge status={data.status} />
           <Button variant="outline" asChild>
             <Link href={`/events/${data.slug}`} target="_blank">
               <ExternalLink className="size-4" /> Public page

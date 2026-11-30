@@ -132,7 +132,7 @@ export function TaskBulkBar({
     <div
       role="toolbar"
       aria-label="Change the picked tasks"
-      className="bg-background/95 sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 backdrop-blur-sm"
+      className="frost-bar sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2"
     >
       <span className="flex items-center gap-1">
         <span className="text-sm font-medium">{count} selected</span>

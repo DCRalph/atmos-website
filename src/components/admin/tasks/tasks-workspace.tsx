@@ -354,7 +354,7 @@ export function TasksWorkspace() {
         {alerts.data?.length ? (
           <section
             aria-label="Task alerts"
-            className="border-destructive/30 rounded-lg border"
+            className="bg-card bg-sheen shadow-glass-panel border-danger-border rounded-lg border"
           >
             {alerts.data.map((t) => (
               <div
@@ -572,7 +572,7 @@ export function TasksWorkspace() {
           <div
             role="toolbar"
             aria-label="Unsaved calendar changes"
-            className="bg-background/95 sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 backdrop-blur-sm"
+            className="frost-bar sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2"
           >
             <span className="text-sm font-medium">
               {moves.size
@@ -829,7 +829,7 @@ export function TasksWorkspace() {
             {proposals.map((task) => (
               <div
                 key={task.id}
-                className="flex items-start gap-3 rounded-lg border p-4"
+                className="bg-card bg-sheen shadow-glass-panel flex items-start gap-3 rounded-lg border p-4"
               >
                 <input
                   type="checkbox"

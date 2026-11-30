@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Calendar, CheckCircle2, Loader2, Search, XCircle } from "lucide-react";
+import { Pending } from "~/components/ui/pending";
+import { StatusBadge } from "~/components/ui/status-badge";
+import { Calendar, CheckCircle2, Search, XCircle } from "lucide-react";
 
 import { api } from "~/trpc/react";
 import UserAvatar from "~/components/UserAvatar";
-import { Badge } from "~/components/ui/badge";
 import { Input } from "~/components/ui/input";
-import { Card, CardContent } from "~/components/ui/card";
 import { DataTable, type DataTableColumn } from "~/components/data-table";
 import { useDebouncedValue } from "~/hooks/use-debounced-value";
 import { formatDate, formatDateTime } from "~/lib/date-utils";
@@ -77,15 +77,15 @@ export function UsersManager() {
       accessor: (user) => user.emailVerified,
       cell: (user) =>
         user.emailVerified ? (
-          <Badge variant="outline" className="text-xs text-green-600">
-            <CheckCircle2 className="mr-1 h-3 w-3" aria-hidden />
+          <StatusBadge tone="success">
+            <CheckCircle2 aria-hidden />
             Verified
-          </Badge>
+          </StatusBadge>
         ) : (
-          <Badge variant="outline" className="text-xs">
-            <XCircle className="mr-1 h-3 w-3" aria-hidden />
+          <StatusBadge>
+            <XCircle aria-hidden />
             Unverified
-          </Badge>
+          </StatusBadge>
         ),
     },
     {
@@ -103,37 +103,32 @@ export function UsersManager() {
   ];
 
   return (
-    <Card>
-      <CardContent className="pt-6">
-        <div className="relative mb-4 max-w-sm">
-          <Search
-            className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
-            aria-hidden
-          />
-          <Input
-            placeholder="Search users by name or email…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-9"
-          />
-          {isFetching ? (
-            <Loader2
-              className="text-muted-foreground absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 animate-spin"
-              aria-hidden
-            />
-          ) : null}
-        </div>
-
-        <DataTable
-          columns={columns}
-          data={rows}
-          getRowId={(row) => row.id}
-          getRowHref={(row) => `/admin/users/${row.id}`}
-          isLoading={isLoading}
-          storageKey="admin-users"
-          emptyMessage={search ? "No users found" : "No users yet"}
+    <div className="space-y-4">
+      <div className="relative mb-4 max-w-sm">
+        <Search
+          className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
+          aria-hidden
         />
-      </CardContent>
-    </Card>
+        <Input
+          placeholder="Search users by name or email…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pl-9"
+        />
+        {isFetching ? (
+          <Pending className="text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2" />
+        ) : null}
+      </div>
+
+      <DataTable
+        columns={columns}
+        data={rows}
+        getRowId={(row) => row.id}
+        getRowHref={(row) => `/admin/users/${row.id}`}
+        isLoading={isLoading}
+        storageKey="admin-users"
+        emptyMessage={search ? "No users found" : "No users yet"}
+      />
+    </div>
   );
 }

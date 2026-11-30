@@ -9,7 +9,7 @@ import { api, type RouterOutputs } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
 import { Skeleton } from "~/components/ui/skeleton";
 import { RangeSwitch } from "~/components/admin/range-switch";
-import { Segmented } from "~/components/admin/segmented";
+import { Segmented } from "~/components/ui/segmented";
 import {
   bucketSeries,
   bucketUnit,
@@ -32,13 +32,12 @@ import {
   BucketBarChart,
   ChartCard,
   CrossTab,
-  StatStrip,
-  StatTile,
   TierBars,
   TimeSeriesChart,
   ViewsToday,
   WeekHeatmap,
 } from "./charts";
+import { StatStrip, StatTile } from "~/components/admin/stat";
 import { CheckoutJourney } from "./checkout-journey";
 import { DeclinesCard, NoTicketsAlert, type OrderHref } from "./declines-card";
 
@@ -472,7 +471,7 @@ function Sources({
                   {formatNZD(row.revenueCents)}
                 </span>
               </div>
-              <div className="bg-muted mt-1 h-1.5 w-full overflow-hidden rounded-full">
+              <div className="bg-muted shadow-recess mt-1 h-1.5 w-full overflow-hidden rounded-full">
                 <div
                   className="flex h-full overflow-hidden rounded-full"
                   style={{ width: `${(row.checkouts / max) * 100}%` }}
@@ -736,7 +735,7 @@ function Profit({
   const tone = (cents: number) => (cents < 0 ? "loss" : "gain");
 
   return (
-    <div className="rounded-lg border p-3">
+    <div className="bg-card bg-sheen shadow-glass-panel rounded-lg border p-3">
       {costs.totalCents > 0 ? (
         <>
           <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -772,7 +771,7 @@ function Profit({
                 Break even · {target}
               </span>
             ) : null}
-            <div className="bg-muted relative h-2 rounded-full">
+            <div className="bg-muted shadow-recess relative h-2 rounded-full">
               <div
                 className="absolute inset-y-0 left-0 rounded-full"
                 style={{

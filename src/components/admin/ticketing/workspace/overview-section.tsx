@@ -7,13 +7,13 @@ import {
   Copy,
   Globe,
   Link2,
-  Loader2,
   Lock,
   Minus,
   RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { Pending } from "~/components/ui/pending";
 import { api } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
 import { useConfirm } from "~/components/confirm-provider";
@@ -48,7 +48,7 @@ export function OverviewSection({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-col gap-3 rounded-lg border p-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="bg-card bg-sheen shadow-glass-panel flex flex-col gap-3 rounded-lg border p-3 lg:flex-row lg:items-center lg:justify-between">
         <ul className="flex flex-wrap gap-x-4 gap-y-2">
           {checklist.map((item) => (
             <li key={item.label}>
@@ -64,11 +64,9 @@ export function OverviewSection({
               >
                 <span
                   className={cn(
-                    "flex size-5 shrink-0 items-center justify-center rounded-full",
-                    item.state === "ok" &&
-                      "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-                    item.state === "needed" &&
-                      "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+                    "flex aspect-square size-5 shrink-0 items-center justify-center rounded-full",
+                    item.state === "ok" && "bg-success-soft text-success",
+                    item.state === "needed" && "bg-warning-soft text-warning",
                     item.state === "advice" && "bg-muted text-muted-foreground",
                   )}
                 >
@@ -105,9 +103,7 @@ export function OverviewSection({
                 publish.mutate({ id: event.id, status: "PUBLISHED" })
               }
             >
-              {publish.isPending ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : null}
+              {publish.isPending ? <Pending /> : null}
               Publish
             </Button>
           ) : null}

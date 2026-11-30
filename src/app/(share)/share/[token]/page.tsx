@@ -12,8 +12,8 @@ export default async function SharedEventPage({
 
   return (
     <div className="bg-background text-foreground min-h-dvh">
-      <header className="bg-background/90 sticky top-0 z-50 border-b backdrop-blur">
-        <div className="mx-auto flex h-12 max-w-7xl items-center px-6">
+      <header className="frost-bar sticky top-0 z-50 border-b">
+        <div className="mx-auto flex h-12 max-w-7xl items-center px-4 sm:px-6">
           <span className="text-lg font-semibold">Atmos Events</span>
         </div>
       </header>
