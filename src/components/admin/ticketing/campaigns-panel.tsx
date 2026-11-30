@@ -10,6 +10,7 @@ import { api, type RouterOutputs } from "~/trpc/react";
 import { useConfirm } from "~/components/confirm-provider";
 import { DataTable, type DataTableColumn } from "~/components/data-table";
 import { Button } from "~/components/ui/button";
+import { Checkbox } from "~/components/ui/checkbox";
 import { DateTimePicker } from "~/components/ui/datetime-picker";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
@@ -26,6 +27,7 @@ import {
   CAMPAIGN_TYPE_LABELS,
   CAMPAIGN_TYPES,
   campaignSourceOf,
+  campaignShortSlug,
   campaignTypeOf,
   campaignUrl,
   normaliseTag,
@@ -33,6 +35,7 @@ import {
   type CampaignType,
 } from "~/lib/ticketing/campaigns";
 import { formatEventDate } from "~/lib/ticketing/dates";
+import { SITE_LINK_DOMAIN } from "~/lib/short-links/domains";
 import { formatNZD, parsePriceToCents } from "~/lib/ticketing/money";
 import { cn } from "~/lib/utils";
 
@@ -69,7 +72,7 @@ function describe(campaign: Campaign) {
 export function CampaignsPanel({
   event,
 }: {
-  event?: { id: string; slug: string };
+  event?: { id: string; slug: string; name: string };
 }) {
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Campaign | null>(null);
@@ -92,6 +95,12 @@ export function CampaignsPanel({
       setCreating(false);
     },
     onError: (error) => toast.error(error.message),
+  });
+  // Made after its campaign, which stands without it if this fails.
+  const makeShort = api.campaigns.createShortLink.useMutation({
+    onSuccess: refresh,
+    onError: (error) =>
+      toast.error(`Campaign made, but not its short link: ${error.message}`),
   });
   const update = api.campaigns.update.useMutation({
     onSuccess: () => {
@@ -272,10 +281,18 @@ export function CampaignsPanel({
       {creating && (
         <CampaignForm
           eventSlug={event?.slug}
+          eventName={event?.name}
           pending={create.isPending}
           onCancel={() => setCreating(false)}
-          onSubmit={(values) =>
-            create.mutate({ ...values, eventId: event?.id ?? null })
+          onSubmit={(values, withShortLink) =>
+            create.mutate(
+              { ...values, eventId: event?.id ?? null },
+              {
+                onSuccess: (campaign) => {
+                  if (withShortLink) makeShort.mutate({ id: campaign.id });
+                },
+              },
+            )
           }
         />
       )}
@@ -335,6 +352,7 @@ type CampaignValues = {
  */
 function CampaignForm({
   eventSlug,
+  eventName,
   initial,
   pending,
   onSubmit,
@@ -343,10 +361,13 @@ function CampaignForm({
 }: {
   /** Set on an event's campaign: a blank destination is its page. */
   eventSlug?: string;
+  /** Starts the suggested short link, on a new campaign. */
+  eventName?: string;
   /** The campaign being edited. Remount (via `key`) to load a different one. */
   initial?: Campaign;
   pending: boolean;
-  onSubmit: (values: CampaignValues) => void;
+  /** `withShortLink` is only ever true for a new campaign. */
+  onSubmit: (values: CampaignValues, withShortLink: boolean) => void;
   onCancel: () => void;
   onDelete?: () => void;
 }) {
@@ -371,6 +392,7 @@ function CampaignForm({
     initial?.startsAt ?? null,
   );
   const [endsAt, setEndsAt] = useState<Date | null>(initial?.endsAt ?? null);
+  const [withShortLink, setWithShortLink] = useState(true);
 
   const spendCents = spend.trim() ? parsePriceToCents(spend) : 0;
   const tags = {
@@ -517,21 +539,40 @@ function CampaignForm({
         </p>
       </div>
 
+      {!initial ? (
+        <label className="flex cursor-pointer items-center gap-2 text-sm md:col-span-3">
+          <Checkbox
+            checked={withShortLink}
+            onCheckedChange={(on) => setWithShortLink(on === true)}
+          />
+          Make a short link too
+          {tags.name ? (
+            <span className="text-muted-foreground font-mono text-xs">
+              {SITE_LINK_DOMAIN}/
+              {campaignShortSlug(eventName ?? null, tags.name)}
+            </span>
+          ) : null}
+        </label>
+      ) : null}
+
       <div className="flex flex-wrap gap-2 md:col-span-3">
         <Button
           disabled={pending || !ready || !source || !medium}
           onClick={() => {
             if (!source || !medium) return;
-            onSubmit({
-              name,
-              source,
-              medium,
-              content,
-              destination: destination.trim(),
-              spendCents: spendCents ?? 0,
-              startsAt,
-              endsAt,
-            });
+            onSubmit(
+              {
+                name,
+                source,
+                medium,
+                content,
+                destination: destination.trim(),
+                spendCents: spendCents ?? 0,
+                startsAt,
+                endsAt,
+              },
+              !initial && withShortLink,
+            );
           }}
         >
           {initial ? "Save" : "Create"}
@@ -565,6 +606,10 @@ function LinkCell({
   onMade: () => void;
 }) {
   const [slug, setSlug] = useState<string | null>(null);
+  const suggested = campaignShortSlug(
+    campaign.event?.name ?? null,
+    campaign.name,
+  );
   const make = api.campaigns.createShortLink.useMutation({
     onSuccess: () => {
       toast.success("Short link made");
@@ -580,7 +625,11 @@ function LinkCell({
         className="flex items-center gap-1.5"
         onSubmit={(e) => {
           e.preventDefault();
-          make.mutate({ id: campaign.id, slug });
+          // Left as suggested, the server adds digits if it's taken.
+          make.mutate({
+            id: campaign.id,
+            slug: slug === suggested ? undefined : slug,
+          });
         }}
       >
         <span className="text-muted-foreground text-xs">/</span>
@@ -616,11 +665,7 @@ function LinkCell({
           </Link>
         </Button>
       ) : (
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => setSlug(campaign.name)}
-        >
+        <Button size="sm" variant="ghost" onClick={() => setSlug(suggested)}>
           <Link2 className="size-3.5" aria-hidden /> Short link
         </Button>
       )}

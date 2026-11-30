@@ -16,6 +16,7 @@ import { logActivity } from "~/server/utils/activity-log";
 import {
   CAMPAIGN_SOURCES,
   CAMPAIGN_TYPES,
+  campaignShortSlug,
   campaignUrl,
   normaliseTag,
 } from "~/lib/ticketing/campaigns";
@@ -107,6 +108,32 @@ async function readCampaignInput(
     startsAt: input.startsAt,
     endsAt: input.endsAt,
   };
+}
+
+/**
+ * `slug` if no link answers on it, else `slug-1234` with digits that are
+ * free. A few tries is plenty: 9,000 endings rarely collide twice.
+ */
+async function freeSlug(domain: string, slug: string): Promise<string> {
+  const isFree = (candidate: string) =>
+    assertSlugFree(domain, candidate).then(
+      () => true,
+      (error: unknown) => {
+        if (error instanceof TRPCError && error.code === "CONFLICT") {
+          return false;
+        }
+        throw error;
+      },
+    );
+  if (await isFree(slug)) return slug;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const candidate = `${slug}-${1000 + Math.floor(Math.random() * 9000)}`;
+    if (await isFree(candidate)) return candidate;
+  }
+  throw new TRPCError({
+    code: "CONFLICT",
+    message: `/${slug} and the links after it are taken. Type one instead.`,
+  });
 }
 
 export const campaignsRouter = createTRPCRouter({
@@ -206,12 +233,15 @@ export const campaignsRouter = createTRPCRouter({
   /**
    * A short link to the campaign's tagged URL, for posters and anywhere a
    * long link won't do. Its page has the QR codes and the click counts.
+   * Without a `slug` it's `/<event name>-<campaign name>`, with 4 random
+   * digits on the end if that's taken. A typed slug that's taken is refused.
    */
   createShortLink: adminProcedure
-    .input(z.object({ id: z.string(), slug: z.string().max(200) }))
+    .input(z.object({ id: z.string(), slug: z.string().max(200).optional() }))
     .mutation(async ({ ctx, input }) => {
       const campaign = await ctx.db.campaign.findUnique({
         where: { id: input.id },
+        include: { event: { select: { name: true } } },
       });
       if (!campaign) {
         throw new TRPCError({ code: "NOT_FOUND", message: "Not found" });
@@ -223,9 +253,13 @@ export const campaignsRouter = createTRPCRouter({
         });
       }
 
+      const typed = input.slug !== undefined;
+      const base =
+        input.slug ??
+        campaignShortSlug(campaign.event?.name ?? null, campaign.name);
       const values = await readLinkInput({
         domain: SITE_LINK_DOMAIN,
-        slug: input.slug,
+        slug: base,
         destination: campaignUrl(
           env.NEXT_PUBLIC_APP_URL,
           campaign.destination,
@@ -234,7 +268,11 @@ export const campaignsRouter = createTRPCRouter({
         label: `Campaign: ${campaign.source} / ${campaign.name}`.slice(0, 120),
         active: true,
       });
-      await assertSlugFree(values.domain, values.slug);
+      if (typed) {
+        await assertSlugFree(values.domain, values.slug);
+      } else {
+        values.slug = await freeSlug(values.domain, values.slug);
+      }
 
       const link = await ctx.db.shortLink.create({
         data: {
