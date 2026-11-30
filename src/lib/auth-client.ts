@@ -15,6 +15,8 @@ export const authClient = createAuthClient({
     {
       id: "impersonation",
       $InferServerPlugin: {} as ReturnType<typeof impersonation>,
+      // Without a body the client sends GET, and the endpoint is POST only.
+      pathMethods: { "/impersonation/stop": "POST" },
     } satisfies BetterAuthClientPlugin,
   ],
 });
