@@ -6,6 +6,11 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # CI has no secrets and builds nothing: skip env validation, and give
+    # prisma generate (run on install and in check) a placeholder database.
+    env:
+      SKIP_ENV_VALIDATION: "1"
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -13,8 +18,4 @@ jobs:
           bun-version: 1.3.14
       - run: bun install --frozen-lockfile
       # Lint (including the style guide's colour guard) and typecheck.
-      # Env validation is skipped: CI has no secrets and builds nothing.
       - run: bun run check
-        env:
-          SKIP_ENV_VALIDATION: "1"
-          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
