@@ -2,8 +2,7 @@ import { fixupPluginRules } from "@eslint/compat";
 import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
 import tseslint from "typescript-eslint";
 
-import { colourRules } from "./eslint.colour-rules.js";
-import legacyColourFiles from "./scripts/legacy-colour-files.json" with { type: "json" };
+import { colourRules, legacyColourIgnores } from "./eslint.colour-rules.js";
 
 const nextCoreWebVitalsCompat = nextCoreWebVitals.map((config) => {
   const languageOptions =
@@ -68,7 +67,7 @@ export default tseslint.config(
     // the guide are exempt until they are swept; remove them from the list
     // as they are, and never add to it.
     files: ["src/**/*.ts", "src/**/*.tsx"],
-    ignores: legacyColourFiles,
+    ignores: legacyColourIgnores,
     rules: {
       "no-restricted-syntax": ["error", ...colourRules],
     },

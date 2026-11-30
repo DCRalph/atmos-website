@@ -4,6 +4,14 @@
 // classes. Files that predate the guide are listed in
 // scripts/legacy-colour-files.json; that list only ever shrinks.
 
+import legacyColourFiles from "./scripts/legacy-colour-files.json" with { type: "json" };
+
+/** The legacy list as `ignores` globs: route folders like `(auth)` and
+ *  `[token]` are glob syntax, so they are escaped to match literally. */
+export const legacyColourIgnores = legacyColourFiles.map((file) =>
+  file.replace(/[()[\]{}*?!]/g, "\\$&"),
+);
+
 const PALETTE =
   "red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone";
 const RAW = `/\\b(text|bg|border|ring|fill|stroke|from|via|to|outline|divide|decoration|shadow)-(${PALETTE})-\\d{2,3}\\b/`;

@@ -26,6 +26,7 @@
     "format:write": "prettier --write \"**/*.{ts,tsx,js,jsx,mdx}\" --cache",
     "postinstall": "prisma generate",
     "lint": "eslint .",
+    "lint:colours": "eslint -c eslint.colours.config.js --no-inline-config src",
     "lint:fix": "eslint . --fix",
     "preview": "prisma generate && next build && next start",
     "start": "next start",
