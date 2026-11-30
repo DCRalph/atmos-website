@@ -305,6 +305,7 @@ span.logo{display:block;flex-shrink:0;background-position:center;background-size
 .pane .btn.outline,.pane .btn.secondary,.pane .chip,.pane .avatar,.pane .kbd,.pane .seg span.on,.pane .tabs span.on,.pane .empty .ei,.pane .date,.pane .lead-ic{background-image:var(--sheen);box-shadow:var(--g-sm)}
 .pane .chip.success,.pane .chip.warning,.pane .chip.danger,.pane .chip.info{background-image:var(--sheen-tone)}
 .pane .tabs span.on{outline:0}
+.pane .sbar .si{transition:background-color .2s,border-color .2s,box-shadow .2s,color .2s}
 .pane .sbar .si.on{background-color:var(--bg);background-image:var(--sheen);border:1px solid var(--border);box-shadow:var(--g);color:var(--atext);font-weight:600}
 .t-dark .sbar .si.on{background-color:var(--muted)}
 .pane .sbar .si.on svg{color:var(--atext);filter:drop-shadow(0 0 6px currentColor)}
@@ -354,7 +355,7 @@ span.logo{display:block;flex-shrink:0;background-position:center;background-size
 <li><div><b>Say it once.</b> The page name lives in the <code>AdminSection</code> h1. The header crumb trail stops at the parent. No subtitle that repeats the title.</div></li>
 <li><div><b>Numbers are <code>tabular-nums</code>.</b> Money, counts, dates in tables. Right-align numeric columns.</div></li>
 <li><div><b>Status never relies on colour alone.</b> A chip has a word; an alert has an icon and a title.</div></li>
-<li><div><b>No looping animation.</b> No pulse, shimmer, spinner or blur that repaints every frame. Motion happens once, on change, and respects <code>prefers-reduced-motion</code>.<span class="why">They peg the GPU on 120Hz displays. Skeletons are static.</span></div></li>
+<li><div><b>No looping animation.</b> No pulse, shimmer, spinner or blur that repaints every frame. Motion happens once, on change, and respects <code>prefers-reduced-motion</code>: the sidebar's active item easing in over 200ms is the model.<span class="why">They peg the GPU on 120Hz displays. Skeletons are static.</span></div></li>
 <li><div><b>Match the surface.</b> Admin, analytics and the door are dense and functional. The site and dashboard are friendlier and phone-first. Section 02 has the numbers.</div></li>
 <li><div><b>Copy is short.</b> Labels are nouns. Buttons are verbs. No em dashes. Back links name the destination, not "Back to".</div></li>
 </ol>
@@ -473,7 +474,7 @@ span.logo{display:block;flex-shrink:0;background-position:center;background-size
 <li>Dark is not a weaker copy. It uses a brighter inner highlight (13 to 18% white) and a 1px rim, because shadows barely show on #0a0a0a.</li>
 <li>Glow is for "you are here" and "live" only: the active nav icon, the progress fill, a live dot. Never on text.</li>
 <li>Frost needs something behind it. Over a plain page it reads as a white or near-black card, which is correct. Never over photos in product UI.</li>
-<li>Static only. No animated sheen, shimmer or moving blur.</li>
+<li>No animated sheen, shimmer or moving blur. State changes ease instead: the active nav item fades in over 200ms (colour, border, shadow, icon glow) and the old one fades out; hover eases the same way. Once per change, off under <code>prefers-reduced-motion</code>. Built into <code>SidebarMenuButton</code>.</li>
 <li>Bake the tier into the primitive: <code>Button</code>, <code>Input</code>, <code>Panel</code>, <code>DataTable</code>, <code>StatTile</code>, <code>StatusBadge</code>, <code>DropdownMenuContent</code>, <code>DialogContent</code>, <code>AppToaster</code>. Pages get glass for free.</li>
 </ul></div>
 <div class="prose"><h3 class="sub" style="margin-top:0">By surface</h3><ul class="list">

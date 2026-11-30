@@ -22,4 +22,4 @@ Core rules:
 - Lime marks state (active, live, progress, revenue), not chrome. Primary buttons stay neutral.
 - Light and dark get equal care. Work tools and the dashboard support both, dark by default; site, tickets, auth, door and live screen are dark only.
 - One user menu everywhere, same items and order (guide section 07).
-- No looping animation (pulse, shimmer, spinners that never stop). Status never relies on colour alone. Copy is short. No em dashes.
+- No looping animation (pulse, shimmer, spinners that never stop). State changes ease once instead, like the sidebar's active item fading in over 200ms, and respect reduced motion. Status never relies on colour alone. Copy is short. No em dashes.
