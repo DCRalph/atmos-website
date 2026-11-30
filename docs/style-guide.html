@@ -306,7 +306,9 @@ span.logo{display:block;flex-shrink:0;background-position:center;background-size
 .pane .chip.success,.pane .chip.warning,.pane .chip.danger,.pane .chip.info{background-image:var(--sheen-tone)}
 .pane .tabs span.on{outline:0}
 .pane .sbar .si{transition:background-color .2s,border-color .2s,box-shadow .2s,color .2s}
-.pane .sbar .si.on{background-color:var(--bg);background-image:var(--sheen);border:1px solid var(--border);box-shadow:var(--g);color:var(--atext);font-weight:600}
+.t-light .sbar .si.on:hover{background-color:oklch(0.92 0 0)}
+.t-dark .sbar .si.on:hover{background-color:oklch(0.37 0 0)}
+.pane .sbar .si.on{background-color:var(--bg);background-image:var(--sheen-fill);border:1px solid var(--border);box-shadow:var(--g);color:var(--atext);font-weight:600}
 .t-dark .sbar .si.on{background-color:var(--muted)}
 .pane .sbar .si.on svg{color:var(--atext);filter:drop-shadow(0 0 6px currentColor)}
 .pane .switch i{background:linear-gradient(180deg,#fff,#e9e9ea)!important;box-shadow:0 1px 2px rgba(0,0,0,.35),inset 0 -1px 0 rgba(0,0,0,.06)}
@@ -474,7 +476,7 @@ span.logo{display:block;flex-shrink:0;background-position:center;background-size
 <li>Dark is not a weaker copy. It uses a brighter inner highlight (13 to 18% white) and a 1px rim, because shadows barely show on #0a0a0a.</li>
 <li>Glow is for "you are here" and "live" only: the active nav icon, the progress fill, a live dot. Never on text.</li>
 <li>Frost needs something behind it. Over a plain page it reads as a white or near-black card, which is correct. Never over photos in product UI.</li>
-<li>No animated sheen, shimmer or moving blur. State changes ease instead: the active nav item fades in over 200ms (colour, border, shadow, icon glow) and the old one fades out; hover eases the same way. Once per change, off under <code>prefers-reduced-motion</code>. Built into <code>SidebarMenuButton</code>.</li>
+<li>No animated sheen, shimmer or moving blur. State changes ease instead: the active nav item fades in over 200ms (colour, border, shadow, icon glow) and the old one fades out. Hover eases the same way: plain items take the accent fill, the active chip shifts one shade, darker in light and lighter in dark (<code>--sidebar-accent-hover</code>). Its gloss is the translucent <code>bg-sheen-fill</code>, so the fill eases both ways. Once per change, off under <code>prefers-reduced-motion</code>. Built into <code>SidebarMenuButton</code>.</li>
 <li>Bake the tier into the primitive: <code>Button</code>, <code>Input</code>, <code>Panel</code>, <code>DataTable</code>, <code>StatTile</code>, <code>StatusBadge</code>, <code>DropdownMenuContent</code>, <code>DialogContent</code>, <code>AppToaster</code>. Pages get glass for free.</li>
 </ul></div>
 <div class="prose"><h3 class="sub" style="margin-top:0">By surface</h3><ul class="list">
