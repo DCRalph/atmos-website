@@ -473,19 +473,19 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
   );
 }
 
-// The active item is a raised glass chip with a glowing accent icon and label.
-// It eases in over 200ms (colour, border, shadow, icon glow) as you change
-// page, and the old one eases out. Hover eases too: plain items take the
-// accent fill, the active chip shifts one shade (darker in light, lighter in dark). Once per change,
-// never looping, and off for reduced motion.
-// Every item carries a transparent border so the active one doesn't shift, and
-// the collapsed rail pads 7px rather than 8px so icons stay centred inside it.
+// Links rest flat. Under the pointer they lift into a raised glass chip:
+// hairline border, glass shadow and a one-shade fill. The active item is that
+// chip at rest, in the admin accent with a glowing icon, and takes the same
+// fill on hover. Every change eases over 200ms (colour, border, shadow, icon
+// glow), once, and not at all under reduced motion. Every item carries a
+// transparent border so nothing shifts, and the collapsed rail pads 7px
+// rather than 8px so icons stay centred inside it.
 const sidebarMenuButtonVariants = cva(
-  "peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-hidden ring-sidebar-ring transition-[width,height,padding,color,background-color,border-color,box-shadow] duration-200 ease-out motion-reduce:transition-none [&>svg]:transition-[filter] [&>svg]:duration-200 motion-reduce:[&>svg]:transition-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidebar=menu-action]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 border border-transparent data-[active=true]:border-sidebar-border data-[active=true]:bg-sidebar-accent data-[active=true]:bg-sheen-fill data-[active=true]:font-semibold data-[active=true]:text-admin-accent-text data-[active=true]:shadow-glass! data-[active=true]:hover:bg-sidebar-accent-hover data-[active=true]:hover:text-admin-accent-text data-[active=true]:[&>svg]:drop-shadow-[0_0_6px_currentColor] data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-[7px]! [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
+  "peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-hidden ring-sidebar-ring transition-[width,height,padding,color,background-color,border-color,box-shadow] duration-200 ease-out motion-reduce:transition-none [&>svg]:transition-[filter] [&>svg]:duration-200 motion-reduce:[&>svg]:transition-none hover:border-sidebar-border hover:bg-accent-hover hover:text-sidebar-accent-foreground hover:shadow-glass focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidebar=menu-action]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 border border-transparent data-[active=true]:border-sidebar-border data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-admin-accent-text data-[active=true]:shadow-glass! data-[active=true]:hover:bg-accent-hover data-[active=true]:hover:text-admin-accent-text data-[active=true]:[&>span]:font-semibold data-[active=true]:[&>svg]:drop-shadow-[0_0_8px_currentColor] data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-[7px]! [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+        default: "",
         outline:
           "bg-background bg-sheen shadow-glass-sm hover:bg-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
       },

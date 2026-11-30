@@ -17,7 +17,7 @@ Core rules:
 - Colour comes from tokens only (`bg-background`, `text-muted-foreground`, `text-success`, `bg-admin-accent`). No raw palette classes (`text-zinc-500`), no hex in classes, no `dark:` colour fixes. Missing a colour? Add a token to `globals.css` with light and dark values that pass 4.5:1.
 - Literal white and black only on always-dark surfaces: the public site (`.site`), door scanner and live screen.
 - Use shared components before writing markup (`AdminSection`, `DataTable`, `StatTile`, `DetailRow`, `Segmented`). The guide's registry lists what exists and what is planned.
-- Glass is four tiers and nothing else: raised (`shadow-glass`, `shadow-glass-sm`, `bg-sheen`), panel (`shadow-glass-panel`), recessed (`shadow-recess`), frosted (`frost`, floating layers only). No ad hoc `shadow-*`. Never frost over photos in product UI.
+- Glass is four tiers and nothing else: raised (`shadow-glass`, `shadow-glass-sm`, `bg-sheen`), panel (`shadow-glass-panel`), recessed (`shadow-recess`), frosted (`frost`, floating layers only). Flat buttons (ghost `Button`, sidebar links) rest flat and lift into a raised chip on hover (`border-border`, `shadow-glass`, `bg-accent-hover`). No ad hoc `shadow-*`. Never frost over photos in product UI.
 - Archivo for product UI. Orbitron and Anybody only inside `.site`.
 - Lime marks state (active, live, progress, revenue), not chrome. Primary buttons stay neutral.
 - Light and dark get equal care. Work tools and the dashboard support both, dark by default; site, tickets, auth, door and live screen are dark only.
