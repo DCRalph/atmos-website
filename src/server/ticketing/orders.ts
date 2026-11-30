@@ -56,7 +56,7 @@ import {
 } from "~/server/ticketing/settings";
 import { stopUnpaidPayment } from "~/server/ticketing/payments";
 import { scheduleSalesAlerts } from "~/server/ticketing/sales-alerts";
-import { soldOutBy } from "~/lib/ticketing/tiers";
+import { onlineSalesCloseAt, soldOutBy } from "~/lib/ticketing/tiers";
 import { ticketCount } from "~/lib/ticketing/capacity";
 import { NEWSLETTER, subscribe } from "~/server/mailouts/subscribers";
 
@@ -105,6 +105,8 @@ function assertEventSellable(
     status: TicketEventStatus;
     salesOpenAt: Date | null;
     salesCloseAt: Date | null;
+    doorsAt: Date | null;
+    startsAt: Date;
   },
   /**
    * A staff member selling to somebody in front of them. Online sales being
@@ -141,7 +143,7 @@ function assertEventSellable(
   if (event.salesOpenAt && now < event.salesOpenAt) {
     throw new CheckoutError("Tickets are not on sale yet.");
   }
-  if (event.salesCloseAt && now > event.salesCloseAt) {
+  if (now > onlineSalesCloseAt(event)) {
     throw new CheckoutError("Ticket sales have closed.");
   }
 }
@@ -202,6 +204,8 @@ export async function createPendingOrder({
         status: true,
         salesOpenAt: true,
         salesCloseAt: true,
+        doorsAt: true,
+        startsAt: true,
         gstRateBp: true,
         bookingFeeFixedCents: true,
         bookingFeePercentBp: true,

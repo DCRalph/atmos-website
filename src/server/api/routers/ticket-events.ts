@@ -41,7 +41,7 @@ import {
   tierPlanSchema,
 } from "~/server/ticketing/event-plan";
 import { venueFeePerTicketCents } from "~/lib/ticketing/money";
-import { previousTier } from "~/lib/ticketing/tiers";
+import { onlineSalesCloseAt, previousTier } from "~/lib/ticketing/tiers";
 import { isBot } from "~/server/ticketing/client";
 import {
   allocationBudget,
@@ -545,7 +545,7 @@ export const ticketEventsRouter = createTRPCRouter({
       const [event, tiers, comps] = await Promise.all([
         ctx.db.ticketEvent.findUniqueOrThrow({
           where: { id: input.id },
-          select: { salesCloseAt: true },
+          select: { salesCloseAt: true, doorsAt: true, startsAt: true },
         }),
         ctx.db.ticketTier.findMany({
           where: { eventId: input.id },
@@ -562,14 +562,16 @@ export const ticketEventsRouter = createTRPCRouter({
         compCountForEvent(ctx.db, input.id),
       ]);
       return {
-        tiers: moveUnsoldToDoor(tiers, event.salesCloseAt, new Date()).map(
-          ({ id, soldCount, heldCount, moved }) => ({
-            id,
-            soldCount,
-            heldCount,
-            moved,
-          }),
-        ),
+        tiers: moveUnsoldToDoor(
+          tiers,
+          onlineSalesCloseAt(event),
+          new Date(),
+        ).map(({ id, soldCount, heldCount, moved }) => ({
+          id,
+          soldCount,
+          heldCount,
+          moved,
+        })),
         comps,
       };
     }),
@@ -1380,16 +1382,20 @@ function toPublicEvent(
 ) {
   const now = new Date();
   const fee = resolveBookingFee(event, settings);
+  // Checkout refuses past this, so the page stops offering tickets too.
+  const closeAt = onlineSalesCloseAt(event);
+  const salesClosed = now > closeAt;
 
   // A tier waiting for the one before it is listed locked, so buyers can see
   // the price going up, unless it's set to stay hidden until it opens.
   const tiers = event.tiers
     .map((tier) => ({
       tier,
-      reason: tierUnavailableReason(tier, now, {
-        tiers: event.tiers,
-        unlockedHiddenTiers: [...unlockedTierIds],
-      }),
+      reason:
+        tierUnavailableReason(tier, now, {
+          tiers: event.tiers,
+          unlockedHiddenTiers: [...unlockedTierIds],
+        }) ?? (salesClosed ? ("SALES_CLOSED" as const) : null),
     }))
     .filter(
       ({ tier, reason }) =>
@@ -1445,7 +1451,7 @@ function toPublicEvent(
   const onSale = tiers.some((tier) => tier.available);
   // Door-only space still to sell, so a page with nothing left online can say
   // there will be tickets on the night rather than that there are none.
-  const doorSales = event.tiers.some(
+  const doorSales = moveUnsoldToDoor(event.tiers, closeAt, now).some(
     (tier) =>
       tier.salesChannel === "DOOR" &&
       tier.isActive &&
@@ -1495,7 +1501,7 @@ function toPublicEvent(
     /** Venue hire passed on, per ticket. Zero when the event keeps it. */
     venueFeePerTicketCents: venueFeePerTicketCents(event),
     salesOpenAt: event.salesOpenAt,
-    salesCloseAt: event.salesCloseAt,
+    salesCloseAt: closeAt,
   };
 }
 

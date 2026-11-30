@@ -64,6 +64,20 @@ export function remainingInTier(tier: {
 }
 
 /**
+ * When the event's online sales close: the close time set on the event, else
+ * doors, else the start. Checkout, the public page and the move to the door
+ * all read it from here, so an event nobody set a close time on still stops
+ * selling online once the night begins.
+ */
+export function onlineSalesCloseAt(event: {
+  salesCloseAt: Date | null;
+  doorsAt: Date | null;
+  startsAt: Date;
+}): Date {
+  return event.salesCloseAt ?? event.doorsAt ?? event.startsAt;
+}
+
+/**
  * Once the event's online sales close, every ticket the online-only tiers
  * didn't sell moves to the last door-only tier, so the door can sell the room
  * out at the door price. No allocation changes: `moved` is worked out from

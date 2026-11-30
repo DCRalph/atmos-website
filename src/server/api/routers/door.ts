@@ -26,6 +26,7 @@ import {
 import { sellAtDoor } from "~/server/ticketing/box-office";
 import {
   moveUnsoldToDoor,
+  onlineSalesCloseAt,
   remainingInTier,
   tierUnavailableReason,
 } from "~/server/ticketing/inventory";
@@ -1143,7 +1144,7 @@ export const doorRouter = createTRPCRouter({
       const [event, rows] = await Promise.all([
         ctx.db.ticketEvent.findUniqueOrThrow({
           where: { id: input.eventId },
-          select: { salesCloseAt: true },
+          select: { salesCloseAt: true, doorsAt: true, startsAt: true },
         }),
         ctx.db.ticketTier.findMany({
           where: { eventId: input.eventId },
@@ -1152,7 +1153,7 @@ export const doorRouter = createTRPCRouter({
       ]);
       const now = new Date();
       // Once online sales close, the last door tier sells what online didn't.
-      const tiers = moveUnsoldToDoor(rows, event.salesCloseAt, now);
+      const tiers = moveUnsoldToDoor(rows, onlineSalesCloseAt(event), now);
 
       // Only what the door can sell this minute, by the same rule checkout
       // enforces: the door's own allocation and anything sold both ways, but

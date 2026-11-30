@@ -34,6 +34,7 @@ import { paceOnAxis } from "~/lib/ticketing/pace";
 import { campaignTypeOf } from "~/lib/ticketing/campaigns";
 import {
   moveUnsoldToDoor,
+  onlineSalesCloseAt,
   remainingInTier,
   soldFaceValueCents,
 } from "~/lib/ticketing/tiers";
@@ -145,6 +146,7 @@ export const ticketAnalyticsRouter = createTRPCRouter({
           endsAt: true,
           doorTotals: true,
           salesCloseAt: true,
+          doorsAt: true,
           gstRateBp: true,
           bookingFeeFixedCents: true,
           bookingFeePercentBp: true,
@@ -429,7 +431,7 @@ export const ticketAnalyticsRouter = createTRPCRouter({
         comps,
         tiers: moveUnsoldToDoor(
           event.tiers,
-          event.salesCloseAt,
+          onlineSalesCloseAt(event),
           new Date(),
         ).map((tier) => ({
           id: tier.id,
@@ -1558,6 +1560,8 @@ export const ticketAnalyticsRouter = createTRPCRouter({
         select: {
           timezone: true,
           salesCloseAt: true,
+          doorsAt: true,
+          startsAt: true,
           tiers: {
             select: {
               id: true,
@@ -1576,9 +1580,11 @@ export const ticketAnalyticsRouter = createTRPCRouter({
       });
       // The move to the door is worked out across all the tiers at once.
       const tier = event
-        ? moveUnsoldToDoor(event.tiers, event.salesCloseAt, new Date()).find(
-            (row) => row.id === input.tierId,
-          )
+        ? moveUnsoldToDoor(
+            event.tiers,
+            onlineSalesCloseAt(event),
+            new Date(),
+          ).find((row) => row.id === input.tierId)
         : undefined;
       if (!event || !tier) {
         throw new TRPCError({ code: "NOT_FOUND", message: "Tier not found" });

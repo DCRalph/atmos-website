@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import {
   moveUnsoldToDoor,
+  onlineSalesCloseAt,
   openTiers,
   remainingInTier,
   soldFaceValueCents,
@@ -154,6 +155,22 @@ describe("salesChannel", () => {
     const guests = tier("guests", 0, { isHidden: true });
     assert.equal(tierUnavailableReason(guests, now), "HIDDEN");
     assert.equal(tierUnavailableReason(guests, now, { channel: "DOOR" }), null);
+  });
+});
+
+describe("onlineSalesCloseAt", () => {
+  const close = new Date("2026-11-28T06:00:00Z");
+  const doors = new Date("2026-11-28T08:00:00Z");
+  const start = new Date("2026-11-28T09:00:00Z");
+
+  test("falls back from the close time to doors to the start", () => {
+    const event = { salesCloseAt: close, doorsAt: doors, startsAt: start };
+    assert.equal(onlineSalesCloseAt(event), close);
+    assert.equal(onlineSalesCloseAt({ ...event, salesCloseAt: null }), doors);
+    assert.equal(
+      onlineSalesCloseAt({ ...event, salesCloseAt: null, doorsAt: null }),
+      start,
+    );
   });
 });
 

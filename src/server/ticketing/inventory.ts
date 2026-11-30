@@ -11,6 +11,7 @@ import { db } from "~/server/db";
 import { stopUnpaidPayment } from "~/server/ticketing/payments";
 import {
   moveUnsoldToDoor,
+  onlineSalesCloseAt,
   remainingInTier,
   tierUnavailableReason,
   type SaleChannel,
@@ -45,6 +46,7 @@ type Tx = Prisma.TransactionClient;
 
 export {
   moveUnsoldToDoor,
+  onlineSalesCloseAt,
   remainingInTier,
   tierUnavailableReason,
   type TierUnavailableReason,
@@ -335,7 +337,13 @@ export async function holdInventory(
 ): Promise<void> {
   const event = await tx.ticketEvent.findUniqueOrThrow({
     where: { id: eventId },
-    select: { capacity: true, maxTicketsPerOrder: true, salesCloseAt: true },
+    select: {
+      capacity: true,
+      maxTicketsPerOrder: true,
+      salesCloseAt: true,
+      doorsAt: true,
+      startsAt: true,
+    },
   });
 
   const rows = await tx.ticketTier.findMany({
@@ -357,7 +365,7 @@ export async function holdInventory(
       maxPerOrder: true,
     },
   });
-  const tiers = moveUnsoldToDoor(rows, event.salesCloseAt, now);
+  const tiers = moveUnsoldToDoor(rows, onlineSalesCloseAt(event), now);
   const byId = new Map(tiers.map((t) => [t.id, t]));
 
   // The per-order cap is people, so a group of four uses four of it.
