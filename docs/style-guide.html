@@ -94,7 +94,10 @@ span.logo{display:block;flex-shrink:0;background-position:center;background-size
 .btn.outline{border-color:var(--input);background:var(--bg)}
 .t-dark .btn.outline{background:rgba(255,255,255,.04)}
 .btn.secondary{background:var(--muted)}
-.btn.ghost:hover,.btn.ghost.hov{background:var(--muted)}
+.btn.ghost{border:1px solid transparent;transition:background-color .2s,border-color .2s,box-shadow .2s}
+.btn.ghost:hover,.btn.ghost.hov{border-color:var(--border);box-shadow:var(--g)}
+.t-light .btn.ghost:hover,.t-light .btn.ghost.hov{background:oklch(0.92 0 0)}
+.t-dark .btn.ghost:hover,.t-dark .btn.ghost.hov{background:oklch(0.37 0 0)}
 .btn.danger{background:var(--danger-solid);color:#fff}
 .btn.accent{background:var(--afill);color:var(--aink);font-weight:600}
 .btn.small{height:32px;padding:0 12px;font-size:13px;gap:6px}
@@ -305,12 +308,18 @@ span.logo{display:block;flex-shrink:0;background-position:center;background-size
 .pane .btn.outline,.pane .btn.secondary,.pane .chip,.pane .avatar,.pane .kbd,.pane .seg span.on,.pane .tabs span.on,.pane .empty .ei,.pane .date,.pane .lead-ic{background-image:var(--sheen);box-shadow:var(--g-sm)}
 .pane .chip.success,.pane .chip.warning,.pane .chip.danger,.pane .chip.info{background-image:var(--sheen-tone)}
 .pane .tabs span.on{outline:0}
-.pane .sbar .si{transition:background-color .2s,border-color .2s,box-shadow .2s,color .2s}
+.pane .sbar .si{border:1px solid transparent;color:var(--fg);transition:background-color .2s,border-color .2s,box-shadow .2s,color .2s}
+.pane .sbar .si svg{color:var(--fg)}
+.pane .sbar .si:hover{border-color:var(--border);box-shadow:var(--g)}
+.t-light .sbar .si:hover{background-color:oklch(0.92 0 0)}
+.t-dark .sbar .si:hover{background-color:oklch(0.37 0 0)}
+.pane .sbar .si.on{background-image:none;border-color:var(--border);box-shadow:var(--g);color:var(--atext);font-weight:500}
+.t-light .sbar .si.on{background-color:var(--sidebar-accent)}
+.t-dark .sbar .si.on{background-color:var(--muted)}
 .t-light .sbar .si.on:hover{background-color:oklch(0.92 0 0)}
 .t-dark .sbar .si.on:hover{background-color:oklch(0.37 0 0)}
-.pane .sbar .si.on{background-color:var(--bg);background-image:var(--sheen-fill);border:1px solid var(--border);box-shadow:var(--g);color:var(--atext);font-weight:600}
-.t-dark .sbar .si.on{background-color:var(--muted)}
-.pane .sbar .si.on svg{color:var(--atext);filter:drop-shadow(0 0 6px currentColor)}
+.pane .sbar .si.on .tt,.pane .sbar .si.on>span{font-weight:600}
+.pane .sbar .si.on svg{color:var(--atext);filter:drop-shadow(0 0 8px currentColor)}
 .pane .switch i{background:linear-gradient(180deg,#fff,#e9e9ea)!important;box-shadow:0 1px 2px rgba(0,0,0,.35),inset 0 -1px 0 rgba(0,0,0,.06)}
 .pane .bar i{box-shadow:0 0 8px var(--afill)}
 /* recessed: inputs and tracks */
@@ -465,7 +474,7 @@ span.logo{display:block;flex-shrink:0;background-position:center;background-size
  <div class="tier"><span class="tn">Frosted</span><div class="scene" style="padding:34px 12px 34px 40px"><div class="bd"><div class="bdr"><span class="im"></span><b>Summer Sessions</b><span class="m">Sat 14 Dec</span><span class="sp"><span class="chip success"><span class="dot"></span>On sale</span><span class="bar"><i style="width:84%"></i></span></span></div><div class="bdr"><span class="im b"></span><b>Atmos Live 07</b><span class="m">Fri 20 Dec</span><span class="sp"><span class="chip accent">Live now</span><span class="bar"><i style="width:100%"></i></span></span></div><div class="bdr"><span class="im"></span><b>Warehouse NYE</b><span class="m">Tue 31 Dec</span><span class="sp"><span class="chip warning"><span class="dot"></span>Low stock</span><span class="bar"><i style="width:93%"></i></span></span></div><div class="bdr"><span class="im b"></span><b>Basement Tapes</b><span class="m">Sat 11 Jan</span><span class="sp"><span class="chip info"><span class="dot"></span>Draft</span><span class="bar"><i style="width:12%"></i></span></span></div><div class="bdr"><span class="im"></span><b>Harbour Day Party</b><span class="m">Sun 26 Jan</span><span class="sp"><span class="chip success"><span class="dot"></span>On sale</span><span class="bar"><i style="width:41%"></i></span></span></div><div class="bdr"><span class="im b"></span><b>Late Shift</b><span class="m">Fri 7 Feb</span><span class="sp"><span class="chip"><span class="dot"></span>Past</span><span class="bar"><i style="width:66%"></i></span></span></div></div><div class="toast" style="width:auto;padding:10px 12px"><span style="color:var(--success)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><div><b>Saved</b></div></div></div></div>
 </div></div></div>
 <div class="tw"><table class="t"><thead><tr><th>Tier</th><th>Look</th><th>Tailwind</th><th>Used on</th></tr></thead><tbody>
-<tr><td>Raised</td><td class="muted">Top highlight, layered drop shadow, sheen. Fills get a top-half gloss.</td><td><code>shadow-glass</code> fills, <code>shadow-glass-sm</code> rest, <code>bg-sheen</code>, <code>bg-sheen-fill</code></td><td class="muted">Buttons (not ghost or link), active nav item, selected tab and segment, chips, avatars, kbd, switch knob, checked boxes, date and icon tiles</td></tr>
+<tr><td>Raised</td><td class="muted">Top highlight, layered drop shadow, sheen. Fills get a top-half gloss.</td><td><code>shadow-glass</code> fills, <code>shadow-glass-sm</code> rest, <code>bg-sheen</code>, <code>bg-sheen-fill</code></td><td class="muted">Buttons (not link; ghost buttons and sidebar links only on hover), active nav item, selected tab and segment, chips, avatars, kbd, switch knob, checked boxes, date and icon tiles</td></tr>
 <tr><td>Panel</td><td class="muted">1px inner top highlight, soft wide shadow, faint sheen</td><td><code>shadow-glass-panel bg-sheen</code></td><td class="muted">Panel, DataTable, StatTile, Alert, dashboard lists, table header cells</td></tr>
 <tr><td>Recessed</td><td class="muted">Inner shadow, the inverse of raised</td><td><code>shadow-recess</code></td><td class="muted">Inputs, selects, textareas, switch track, unchecked boxes, progress track, segmented and tab tracks</td></tr>
 <tr><td>Frosted</td><td class="muted">82% fill (80% dark), 24px blur, top gloss, hairline edge, deep soft lift</td><td><code>frost</code> utility</td><td class="muted">Floating layers and sticky headers only: menus, command palette, toasts, dialogs, sheets, the admin header, the organiser header</td></tr>
@@ -476,7 +485,7 @@ span.logo{display:block;flex-shrink:0;background-position:center;background-size
 <li>Dark is not a weaker copy. It uses a brighter inner highlight (13 to 18% white) and a 1px rim, because shadows barely show on #0a0a0a.</li>
 <li>Glow is for "you are here" and "live" only: the active nav icon, the progress fill, a live dot. Never on text.</li>
 <li>Frost needs something behind it. Over a plain page it reads as a white or near-black card, which is correct. Never over photos in product UI.</li>
-<li>No animated sheen, shimmer or moving blur. State changes ease instead: the active nav item fades in over 200ms (colour, border, shadow, icon glow) and the old one fades out. Hover eases the same way: plain items take the accent fill, the active chip shifts one shade, darker in light and lighter in dark (<code>--sidebar-accent-hover</code>). Its gloss is the translucent <code>bg-sheen-fill</code>, so the fill eases both ways. Once per change, off under <code>prefers-reduced-motion</code>. Built into <code>SidebarMenuButton</code>.</li>
+<li>No animated sheen, shimmer or moving blur. State changes ease instead, over 200ms, once, and not under <code>prefers-reduced-motion</code>. Every flat button behaves like the sidebar links: it rests flat and, under the pointer, lifts into a raised chip (hairline border, <code>shadow-glass</code>, the <code>--accent-hover</code> fill). Built into <code>Button variant="ghost"</code> and <code>SidebarMenuButton</code>; hand-rolled flat buttons copy it. The active sidebar link is that chip at rest, <code>text-admin-accent-text</code> with a semibold label and an 8px icon glow, and takes the same fill on hover.</li>
 <li>Bake the tier into the primitive: <code>Button</code>, <code>Input</code>, <code>Panel</code>, <code>DataTable</code>, <code>StatTile</code>, <code>StatusBadge</code>, <code>DropdownMenuContent</code>, <code>DialogContent</code>, <code>AppToaster</code>. Pages get glass for free.</li>
 </ul></div>
 <div class="prose"><h3 class="sub" style="margin-top:0">By surface</h3><ul class="list">
