@@ -28,6 +28,7 @@ const EVENT_WIZARDS: WizardKey[] = [
   "guest-list",
   "comp-group",
   "make-code",
+  "campaign",
   "door-staff",
   "go-to-door",
   "change-ticket",

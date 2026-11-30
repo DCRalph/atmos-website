@@ -5,6 +5,7 @@ import { ArtistWizard } from "./artist-wizard";
 import { ChangeTicketWizard } from "./change-ticket-wizard";
 import { CompGroupWizard } from "./comp-group-wizard";
 import { GoToDoorWizard } from "./go-to-door-wizard";
+import { CampaignWizard } from "./campaign-wizard";
 import { MakeCodeWizard } from "./make-code-wizard";
 import { ShortLinkWizard } from "./short-link-wizard";
 import { AnnounceWizard } from "./announce-wizard";
@@ -33,6 +34,7 @@ const COMPONENTS: Record<WizardKey, () => React.ReactNode> = {
   "guest-list": GuestListWizard,
   "door-staff": DoorStaffWizard,
   "make-code": MakeCodeWizard,
+  campaign: CampaignWizard,
   "comp-group": CompGroupWizard,
   "go-to-door": GoToDoorWizard,
   "change-ticket": ChangeTicketWizard,
