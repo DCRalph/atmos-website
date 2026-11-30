@@ -22,6 +22,7 @@ import {
   CAMPAIGN_SOURCES,
   CAMPAIGN_TYPE_LABELS,
   CAMPAIGN_TYPES,
+  campaignShortSlug,
   campaignUrl,
   normaliseTag,
   type CampaignSource,
@@ -84,8 +85,8 @@ function Steps({ event }: { event: AdminEvent }) {
   const [spend, setSpend] = useState("");
   const [startsAt, setStartsAt] = useState<Date | undefined>();
   const [endsAt, setEndsAt] = useState<Date | undefined>();
-  const [wantsShort, setWantsShort] = useState(false);
-  // Follows the name until edited.
+  const [wantsShort, setWantsShort] = useState(true);
+  // Follows the default until edited.
   const [slug, setSlug] = useState<string | null>(null);
   const [made, setMade] = useState<{
     url: string;
@@ -96,7 +97,8 @@ function Steps({ event }: { event: AdminEvent }) {
   const spendCents = spend.trim() ? parsePriceToCents(spend) : 0;
   const target = destination.trim() || eventPage;
   const datesInOrder = !startsAt || !endsAt || endsAt >= startsAt;
-  const shortSlug = normaliseSlug(slug ?? tagName);
+  const defaultSlug = campaignShortSlug(event.name, tagName);
+  const shortSlug = slug === null ? defaultSlug : normaliseSlug(slug);
   const shortProblem = wantsShort
     ? slugProblem(shortSlug, SITE_LINK_DOMAIN)
     : null;
@@ -164,7 +166,8 @@ function Steps({ event }: { event: AdminEvent }) {
       try {
         const created = await makeShort.mutateAsync({
           id: campaign.id,
-          slug: shortSlug,
+          // Left as suggested, the server adds digits if it's taken.
+          slug: slug === null ? undefined : shortSlug,
         });
         short = {
           id: created.id,
@@ -285,11 +288,7 @@ function Steps({ event }: { event: AdminEvent }) {
                     <Choice
                       key={option}
                       selected={medium === option}
-                      onSelect={() => {
-                        setMedium(option);
-                        // Printed links want something short to type.
-                        if (option === "poster") setWantsShort(true);
-                      }}
+                      onSelect={() => setMedium(option)}
                       title={CAMPAIGN_TYPE_LABELS[option]}
                     />
                   ))}
@@ -473,6 +472,11 @@ function Steps({ event }: { event: AdminEvent }) {
                     id="campaign-slug"
                     label="Short link"
                     error={shortProblem ?? undefined}
+                    hint={
+                      slug === null
+                        ? "If it's taken, 4 random digits are added to the end."
+                        : undefined
+                    }
                   >
                     <div className="flex items-center">
                       <span className="bg-muted text-muted-foreground flex h-9 items-center rounded-l-md border border-r-0 px-3 font-mono text-sm">
@@ -480,9 +484,11 @@ function Steps({ event }: { event: AdminEvent }) {
                       </span>
                       <Input
                         id="campaign-slug"
-                        value={slug ?? tagName}
+                        value={slug ?? defaultSlug}
                         onChange={(e) => setSlug(e.target.value)}
-                        onBlur={() => setSlug(shortSlug)}
+                        onBlur={() => {
+                          if (slug !== null) setSlug(shortSlug);
+                        }}
                         className="rounded-l-none font-mono"
                         autoComplete="off"
                       />

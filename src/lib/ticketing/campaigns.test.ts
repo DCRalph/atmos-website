@@ -8,6 +8,7 @@ import {
   CAMPAIGN_TYPES,
   campaignSourceOf,
   campaignTypeOf,
+  campaignShortSlug,
   campaignUrl,
   normaliseTag,
 } from "./campaigns";
@@ -64,5 +65,20 @@ describe("campaign types", () => {
     for (const source of CAMPAIGN_SOURCES) {
       assert.ok(CAMPAIGN_SOURCE_LABELS[source]);
     }
+  });
+});
+
+describe("campaign short links", () => {
+  test("event name then campaign name, as a path", () => {
+    assert.equal(
+      campaignShortSlug("Late Bloom: NYE!", "final-release"),
+      "late-bloom-nye-final-release",
+    );
+    assert.equal(campaignShortSlug(null, "v1.2_promo"), "v1-2-promo");
+  });
+
+  test("leaves room for the 4-digit suffix", () => {
+    const slug = campaignShortSlug("a".repeat(80), "x");
+    assert.equal(slug.length, 59);
   });
 });

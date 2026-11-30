@@ -166,3 +166,23 @@ export function campaignUrl(
   if (tags.content) url.searchParams.set("utm_content", tags.content);
   return url.toString();
 }
+
+/**
+ * The short link a campaign gets unless someone types their own:
+ * `/<event name>-<campaign name>`, or just the campaign name off an event.
+ * Cut to 59 characters so a 4-digit suffix, added when it's taken, still
+ * fits the 64 a path may have.
+ */
+export function campaignShortSlug(
+  eventName: string | null,
+  campaignName: string,
+): string {
+  return [eventName, campaignName]
+    .filter(Boolean)
+    .join("-")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+/, "")
+    .slice(0, 59)
+    .replace(/-+$/, "");
+}
