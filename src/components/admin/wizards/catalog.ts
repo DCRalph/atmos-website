@@ -5,6 +5,7 @@ import {
   DoorOpen,
   KeyRound,
   Link2,
+  Megaphone,
   MicVocal,
   UsersRound,
   CalendarPlus,
@@ -106,6 +107,12 @@ export const WIZARDS = {
     icon: UsersRound,
     needs: "event",
   },
+  campaign: {
+    title: "Start a campaign",
+    description: "A tracked link for a post, ad or poster",
+    icon: Megaphone,
+    needs: "event",
+  },
   "go-to-door": {
     title: "Close online sales",
     description: "Stop selling online and sell the rest at the door",
@@ -164,6 +171,7 @@ export const WIZARD_GROUPS: { title: string; keys: WizardKey[] }[] = [
       "guest-list",
       "comp-group",
       "make-code",
+      "campaign",
       "door-staff",
       "go-to-door",
       "change-ticket",
