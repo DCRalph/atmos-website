@@ -28,6 +28,10 @@ import {
   voidTicket,
 } from "~/server/ticketing/orders";
 import { logActivity } from "~/server/utils/activity-log";
+import {
+  DOOR_TAP_TO_PAY_CHANNEL,
+  notifyUnseenDoorDecline,
+} from "~/server/ticketing/door-declines";
 
 /**
  * Stripe webhook — the authority on whether an order was paid.
@@ -133,6 +137,10 @@ async function handlePaymentSucceeded(
       ? await getStripe().charges.retrieve(intent.latest_charge)
       : (intent.latest_charge ?? null);
 
+  // A door tap whose app closed before `completeSale` ran: the card was
+  // charged, so it is issued here, recorded as the door sale it was.
+  const door = intent.metadata.channel === DOOR_TAP_TO_PAY_CHANNEL;
+
   // Apple Pay / Google Pay / Link all populate billing details, which is how
   // the buyer's email reaches us without them ever typing it. A payment that
   // lands after its hold ran out is issued if the seats are still there, and
@@ -142,7 +150,10 @@ async function handlePaymentSucceeded(
     ...buyerFromCharge(intent, charge),
     paymentIntentId: intent.id,
     chargeId: charge?.id ?? null,
-    paymentMethod: PaymentMethodKind.STRIPE,
+    paymentMethod: door
+      ? PaymentMethodKind.TAP_TO_PAY
+      : PaymentMethodKind.STRIPE,
+    soldByUserId: door ? intent.metadata.soldByUserId : undefined,
   });
 
   // Before the early return: the browser's confirm usually issues first.
@@ -174,6 +185,9 @@ async function handlePaymentFailed(
     keepPaymentOpen: true,
   });
   await syncPaymentAttempts(orderId, intent.id);
+
+  // A door decline the staffer's app may never have shown them (5.12).
+  after(() => notifyUnseenDoorDecline(intent));
 }
 
 async function handleChargeRefunded(charge: Stripe.Charge): Promise<void> {

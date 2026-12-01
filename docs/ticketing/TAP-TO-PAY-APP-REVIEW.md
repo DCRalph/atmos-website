@@ -1,7 +1,8 @@
 # Tap to Pay on iPhone — Apple App Review readiness plan
 
-Against **App Review Requirements Checklist v1.6** (March 2026), `docs/App
-Review Requirements Checklist 1_6.xhtml`.
+Written against **App Review Requirements Checklist v1.6** (March 2026). Apple
+now ships v1.8; the filled-in v1.8 checklist and the current answers are in
+`APP-REVIEW-ANSWERS.md` and `docs/ticketing/apple/`.
 
 This is the work needed before the checklist can be filled in honestly and
 emailed to Apple. It is also, in practice, what unlocks the **distribution**

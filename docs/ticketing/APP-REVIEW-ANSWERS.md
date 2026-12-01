@@ -1,8 +1,11 @@
 # Tap to Pay on iPhone — App Review Requirements Checklist, answered
 
-Against **App Review Requirements Checklist v1.6** (March 2026). Transcribe
-these into the spreadsheet at `docs/App Review Requirements Checklist 1_6.xhtml`
-and attach it to the email to Apple.
+Against **App Review Requirements Checklist v1.8** and the "Getting Started:
+App Requirements and Review" guide v1.8, both from Apple's folder at
+`https://apple.box.com/v/ttpoirequirements`. Apple's own checklist, filled in
+from these answers, is `docs/ticketing/apple/App Review Requirements Checklist
+1_8 - Atmos.numbers`; that file is what gets uploaded. Apple's case ID is
+**21566797** and goes in every email about this request.
 
 Anything marked ⚠️ still needs a human before submission.
 
@@ -13,8 +16,8 @@ Anything marked ⚠️ still needs a human before submission.
 | Team ID | `QB4T85D6S2` |
 | App Name | Atmos |
 | PSP Name | Stripe |
-| Date | ⚠️ date of submission |
-| Version | 1.0.0 is live on the App Store without Tap to Pay. Give the version the recordings were made on (`version` in `mobile/package.json`). |
+| Date | ⚠️ date of submission (left blank in the Numbers file) |
+| Version | 1.2.0, the build the recordings are made on (`version` in `mobile/package.json`). 1.1.1 is live without Tap to Pay. |
 | Existing or New app | Existing |
 | Distribution type | **Public** (App Store) |
 | Number of Devices | 5 (the most door phones Atmos runs on one night) |
@@ -50,9 +53,7 @@ answerable, and it is true.
 > an account the server recognises as door staff or an organiser, and the
 > `(door)` routes are gated the same way so a deep link cannot reach them either.
 
-⚠️ The seller line is only true once Apple finishes moving team `QB4T85D6S2`
-from William Giles to WMGX Limited. Check the App Store listing first; until
-then, say the app is published by William Giles, WMGX's director.
+The App Store listing shows WMGX Limited as seller (checked 2026-12-01).
 
 **App Review therefore needs door-staff credentials.** A reviewer signed in as
 an ordinary customer cannot reach a single Tap to Pay screen, because for them
@@ -126,8 +127,9 @@ none exist. `review-door@atmosmedia.co.nz` is rostered on the demo night by
 | 5.7 | ✅ | If the reader is still configuring, the sheet shows the progress bar and tells the merchant it will be available in a moment. |
 | 5.8 | ✅ | A distinct "Processing" screen once the card has been read, then "Issuing tickets". |
 | 5.9 | ✅ | Three separate endings: **Approved**, **Declined** ("ask for another card or take cash"), **No card read** ("try again, hold to the top until it buzzes"). |
-| 5.10 | ✅ | Every terminal outcome writes a `DoorPaymentReceipt`, including declines and timeouts, which leave no order behind. The customer can be emailed a receipt or handed a token-scoped link through the iOS share sheet. The page shows only the payment — no order contents, no QR codes. |
+| 5.10 | ✅ | Every terminal outcome writes a `DoorPaymentReceipt`, including declines and timeouts, which leave no order behind. The customer can be emailed a receipt or handed a token-scoped link through the iOS share sheet. The page shows only the payment — no order contents, no QR codes. After a card sale the green result screen stays until Next is pressed, so the Receipt button never times out (cash and eftpos sales return to the scanner after 3 seconds). |
 | 5.11 | ✅ | New Zealand. PIN entry supported and covered in education; contactless limits are Stripe's regional defaults; fallback is cash or eftpos. |
+| 5.12 | ✅ | New in v1.8. If the app closes before showing a decline, Stripe's `payment_intent.payment_failed` webhook waits 20 seconds for the app's own declined receipt, and without one pushes the staffer who started the sale: "Card not approved … no ticket was issued". `src/server/ticketing/door-declines.ts`. A tap that succeeds with the app closed is issued by the webhook and recorded as a Tap to Pay door sale. |
 
 ## 6. Marketing
 
@@ -212,12 +214,16 @@ actually takes. Say so at the start of the recording.
 
 ### Checkout Flow
 
-1. Open a door, Sell screen, add tickets with the steppers. *(5.1)*
-2. Show all three payment options, Tap to Pay on iPhone at the top. *(5.2)*
+1. Open a door, tap **Sell**, tap a ticket tile once or twice to add tickets
+   (or use the Custom amount tile to type an amount). *(5.1)*
+2. Show all three payment options, Tap to Pay on iPhone at the top, pinned
+   above the charge button. *(5.2)*
 3. Show the button and its `wave.3.right.circle.fill` symbol. *(5.4, 5.5)*
 4. Press it — Apple's sheet should appear within a second. *(5.6)*
-5. Complete a real tap. Show Processing, then Approved. *(5.8, 5.9)*
-6. Send a receipt: email, and the share sheet. *(5.10)*
+5. Complete a real tap. Show Processing, then Approved, then the green
+   "Sold · In" screen. *(5.8, 5.9)*
+6. Tap **Receipt** on that screen and send it: email, and the share sheet.
+   *(5.10)*
 7. **PIN**: run a transaction over the NZ contactless limit, or use a physical
    test card with an amount ending `.03`, and show Apple's PIN screen. *(4.7, 5.11)*
 8. **Decline**: tap a card that will be refused. Show the Declined screen, then
@@ -259,16 +265,16 @@ team by email.
    (the link is in the checklist), so acceptance can be shown on camera.
    Rehearse once on a spare handset.
 6. **Record the three flows** above with a second iPhone.
-7. **Fill in the spreadsheet** Apple sent (`docs/App Review Requirements
-   Checklist 1_6.xhtml` is a copy) from the tables above, dated the day you
-   send it.
-8. **Reply to Apple's original Tap to Pay entitlement email**, in the same
-   thread so the case ID comes with it, asking for the entitlement to be
-   extended to distribution for `nz.co.atmosmedia.app` on team `QB4T85D6S2`.
-   Attach the spreadsheet, and link the recordings if they are too large to
-   attach. Put the single-merchant explanation in the body, with the App Store
-   link and the door-staff demo account. Questions about the case go to
-   `ttpoientitlements@apple.com` with the case ID.
+7. **Finish the checklist**: `docs/ticketing/apple/App Review Requirements
+   Checklist 1_8 - Atmos.numbers` is already filled in from the tables above.
+   Add the date, set 6.1 to 6.3, 1.9 and the three recording rows to Done once
+   they are, and confirm the card schemes (Discover is left blank on purpose:
+   check whether Stripe's New Zealand Tap to Pay accepts it).
+8. **Reply to Apple's entitlement email** (Case-ID: 21566797), in the same
+   thread, saying the app is ready for review, and **upload the three
+   recordings and the checklist to the File Uploader** linked in that email.
+   Put the single-merchant explanation in the body, with the App Store link
+   and the door-staff demo account.
 9. **Wait.** Usually one to two weeks, often with a round of feedback.
 
 ### Once distribution is granted
