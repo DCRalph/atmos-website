@@ -129,7 +129,8 @@
   --ticket-series-views: #0284c7;
 
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
+  /* An off-white page so white cards and the header lift off it. */
+  --background: oklch(0.985 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -155,7 +156,10 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
+  /* The sidebar is ink in both themes. The sidebar, section rail and Will GPT
+     panel carry `.dark`, so everything inside them reads the dark tokens; this
+     light value only paints the shell behind them. */
+  --sidebar: oklch(0 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
@@ -205,11 +209,12 @@
   --ticket-series-arrivals: #0fa47a;
   --ticket-series-views: #56c4f0;
 
-  --background: oklch(0.145 0 0);
+  /* The page lifts off the true black sidebar; cards lift off the page. */
+  --background: oklch(0.182 0 0);
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
+  --card: oklch(0.226 0 0);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
+  --popover: oklch(0.226 0 0);
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.922 0 0);
   --primary-foreground: oklch(0.205 0 0);
@@ -231,7 +236,7 @@
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
+  --sidebar: oklch(0 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.922 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);

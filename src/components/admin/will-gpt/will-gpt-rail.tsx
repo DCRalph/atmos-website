@@ -156,7 +156,8 @@ export function WillGptStage({ children }: { children: React.ReactNode }) {
           }
         }}
         className={cn(
-          "flex flex-col transition-[opacity,translate] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
+          // Sits on the ink shell beside the page, so it reads dark tokens.
+          "dark text-foreground flex flex-col transition-[opacity,translate] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
           "max-lg:bg-sidebar max-lg:fixed max-lg:inset-0 max-lg:z-50",
           "lg:absolute lg:inset-y-0 lg:right-0 lg:w-(--will-gpt-width) lg:pl-3",
           open

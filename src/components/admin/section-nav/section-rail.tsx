@@ -41,7 +41,7 @@ export function SectionRail() {
             animate={{ width: RAIL_WIDTH }}
             exit={{ width: 0 }}
             transition={SECTION_NAV_SPRING}
-            className="bg-sidebar text-sidebar-foreground border-sidebar-border hidden shrink-0 overflow-hidden border-l lg:block"
+            className="dark bg-sidebar text-sidebar-foreground border-sidebar-border hidden shrink-0 overflow-hidden border-l lg:block"
           >
             {/* Fixed width so the rows don't reflow while the column grows. */}
             <motion.div
