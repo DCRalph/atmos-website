@@ -12,7 +12,7 @@ import {
 
 import { api } from "@/lib/api";
 import { labelArg, useDeviceLabel } from "@/lib/device-label";
-import { colors, space, stroke } from "@/lib/theme";
+import { colors, fonts, radius, space, type } from "@/lib/theme";
 import { Button, Caption } from "@/components/ui";
 import { DoorHeaderSpace } from "@/components/door/door-header";
 import { IdResult, type IdOutcome } from "@/components/door/id-result";
@@ -105,7 +105,12 @@ export default function IdScreen() {
                 accessibilityState={{ selected: active }}
                 style={[styles.type, active && styles.typeActive]}
               >
-                <Text style={[styles.typeLabel, active && { color: "#000" }]}>
+                <Text
+                  style={[
+                    styles.typeLabel,
+                    active && { color: colors.accentInk },
+                  ]}
+                >
                   {option.label}
                 </Text>
               </Pressable>
@@ -238,11 +243,13 @@ function toIsoDate(value: string): string | null {
 const styles = StyleSheet.create({
   input: {
     height: 48,
-    borderWidth: stroke.hard,
-    borderColor: colors.border,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
     backgroundColor: colors.surface,
     paddingHorizontal: space.md,
     color: colors.text,
+    fontFamily: fonts.body,
     fontSize: 16,
   },
   typeGrid: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
@@ -253,14 +260,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: space.sm,
-    borderWidth: stroke.hard,
-    borderColor: colors.border,
+    borderRadius: radius.pill,
+    backgroundColor: "rgba(255,255,255,0.10)",
   },
-  typeActive: { backgroundColor: colors.text, borderColor: colors.text },
+  typeActive: { backgroundColor: colors.text },
   typeLabel: {
+    ...type.label,
+    fontSize: 10,
     color: colors.textSoft,
-    fontSize: 12,
-    fontWeight: "800",
     textAlign: "center",
   },
   privacy: {

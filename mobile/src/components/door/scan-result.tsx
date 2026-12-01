@@ -35,11 +35,14 @@ export function ScanResult({
   outcome,
   isManager,
   onDismiss,
+  onFind,
 }: {
   eventId: string;
   outcome: ScanOutcome;
   isManager: boolean;
   onDismiss: () => void;
+  /** Search for them instead, starting from the name this result knows. */
+  onFind: (query: string) => void;
 }) {
   const [current, setCurrent] = useState(outcome);
   const [denying, setDenying] = useState(false);
@@ -274,20 +277,16 @@ export function ScanResult({
 
           {/* The way out when the code is the problem rather than the person:
               a smashed screen, a forwarded email, the wrong QR entirely. Takes
-              the name it already knows straight into the list search. */}
+              the name it already knows straight into the Find sheet. */}
           <Pressable
-            onPress={() => {
-              const q =
+            onPress={() =>
+              onFind(
                 current.ticket?.attendeeName ??
-                current.ticket?.buyerName ??
-                current.ticket?.ticketNumber ??
-                "";
-              onDismiss();
-              router.replace({
-                pathname: "/(door)/[eventId]/list",
-                params: { eventId, q },
-              });
-            }}
+                  current.ticket?.buyerName ??
+                  current.ticket?.ticketNumber ??
+                  "",
+              )
+            }
             style={styles.findOnList}
           >
             <Text style={styles.findLabel}>Find them on the list</Text>

@@ -4,6 +4,7 @@ import { useStripeTerminal } from "@stripe/stripe-terminal-react-native";
 import { Modal, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import type { DoorDiscount } from "~/lib/ticketing/door-discount";
 import { api } from "@/lib/api";
 import { colors, radius, space } from "@/lib/theme";
 import { useTapToPay } from "@/lib/tap-to-pay";
@@ -64,6 +65,7 @@ const TIMEOUT_CODES = new Set([
 export function TapToPaySheet({
   eventId,
   lines,
+  discount,
   totalCents,
   deviceLabel,
   onClose,
@@ -71,6 +73,8 @@ export function TapToPaySheet({
 }: {
   eventId: string;
   lines: { tierId: string; quantity: number }[];
+  /** Money off, recomputed by the server; `totalCents` is what it comes to. */
+  discount?: DoorDiscount;
   totalCents: number;
   deviceLabel?: string;
   onClose: () => void;
@@ -113,7 +117,11 @@ export function TapToPaySheet({
 
     try {
       setStage("creating");
-      const order = await createIntent.mutateAsync({ eventId, lines });
+      const order = await createIntent.mutateAsync({
+        eventId,
+        lines,
+        discount,
+      });
       orderRef.current = order.orderId;
       intentRef.current = order.paymentIntentId;
 
@@ -204,6 +212,7 @@ export function TapToPaySheet({
   }, [
     eventId,
     lines,
+    discount,
     totalCents,
     deviceLabel,
     createIntent,

@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { useLocalSearchParams } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { api } from "@/lib/api";
-import { colors, space, stroke } from "@/lib/theme";
+import { colors, fonts, radius, space } from "@/lib/theme";
 import { formatTimeAgo } from "@/lib/dates";
 import { denyReasonLabel } from "~/lib/ticketing/deny-reasons";
 import { scanResultLabel } from "~/lib/ticketing/scan-results";
 import { scanToneColor } from "@/lib/scan-tone";
 import { Body, Caption, Loading, Notice } from "@/components/ui";
 import { DoorHeaderSpace } from "@/components/door/door-header";
+import { Chips } from "@/components/door/chips";
 import { PersonSheet } from "@/components/door/person-sheet";
 
 /**
@@ -23,16 +24,16 @@ import { PersonSheet } from "@/components/door/person-sheet";
  */
 
 const FILTERS = [
-  ["all", "All"],
-  ["refused", "Refused"],
-  ["overrides", "Overrides"],
-  ["notes", "Notes"],
+  { value: "all", label: "All" },
+  { value: "refused", label: "Refused" },
+  { value: "overrides", label: "Overrides" },
+  { value: "notes", label: "Notes" },
 ] as const;
 
 export default function ActivityScreen() {
   const { eventId } = useLocalSearchParams<{ eventId: string }>();
   const [filter, setFilter] =
-    useState<(typeof FILTERS)[number][0]>("all");
+    useState<(typeof FILTERS)[number]["value"]>("all");
   const [openTicketId, setOpenTicketId] = useState<string | null>(null);
 
   const summary = api.door.summary.useQuery(
@@ -53,19 +54,7 @@ export default function ActivityScreen() {
       <DoorHeaderSpace />
 
       <View style={styles.filters}>
-        {FILTERS.map(([value, label]) => (
-          <Pressable
-            key={value}
-            onPress={() => setFilter(value)}
-            style={[styles.chip, filter === value && styles.chipOn]}
-          >
-            <Text
-              style={[styles.chipLabel, filter === value && { color: "#000" }]}
-            >
-              {label}
-            </Text>
-          </Pressable>
-        ))}
+        <Chips options={FILTERS} value={filter} onChange={setFilter} />
       </View>
 
       <ScrollView
@@ -102,7 +91,7 @@ export default function ActivityScreen() {
                 <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                   <Body
                     numberOfLines={1}
-                    style={{ fontWeight: "700", color: tone }}
+                    style={{ fontFamily: fonts.bodyStrong, color: tone }}
                   >
                     {scanResultLabel(row.result)}
                     {name ? ` · ${name}` : ""}
@@ -140,33 +129,15 @@ export default function ActivityScreen() {
 }
 
 const styles = StyleSheet.create({
-  filters: {
-    flexDirection: "row",
-    gap: space.xs,
-    paddingHorizontal: space.lg,
-    paddingVertical: space.md,
-  },
-  chip: {
-    paddingHorizontal: space.sm,
-    paddingVertical: 4,
-    borderWidth: stroke.hard,
-    borderColor: colors.border,
-  },
-  chipOn: { backgroundColor: colors.text, borderColor: colors.text },
-  chipLabel: {
-    color: colors.textSoft,
-    fontSize: 11,
-    fontWeight: "900",
-    letterSpacing: 1,
-    textTransform: "uppercase",
-  },
+  filters: { paddingHorizontal: space.lg, paddingBottom: space.md },
   row: {
     flexDirection: "row",
     gap: space.md,
     padding: space.md,
     backgroundColor: colors.surface,
-    borderWidth: stroke.hair,
+    borderWidth: 1,
     borderColor: colors.border,
+    borderRadius: radius.md,
   },
   dot: { width: 8, height: 8, marginTop: 6 },
 });

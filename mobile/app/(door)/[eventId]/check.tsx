@@ -12,7 +12,7 @@ import {
 } from "react-native";
 
 import { api } from "@/lib/api";
-import { colors, radius, space, stroke } from "@/lib/theme";
+import { colors, fonts, radius, space } from "@/lib/theme";
 import { Body, Button, Caption, Loading } from "@/components/ui";
 import { CameraNeeded } from "@/components/door/camera-needed";
 import { DoorHeaderSpace } from "@/components/door/door-header";
@@ -155,7 +155,7 @@ export default function CheckScreen() {
           paused until it has been read and dismissed. */}
       {check.isError && lookup !== null ? (
         <View style={styles.errorOverlay}>
-          <Body style={{ color: colors.deny, fontWeight: "700" }}>
+          <Body style={{ color: colors.deny, fontFamily: fonts.bodyStrong }}>
             Couldn&apos;t check that
           </Body>
           <Caption>{check.error.message}</Caption>
@@ -177,13 +177,14 @@ const styles = StyleSheet.create({
     padding: space.md,
     borderWidth: 1,
     borderColor: colors.border,
+    borderRadius: radius.md,
     backgroundColor: colors.surface,
   },
   input: {
     height: 60,
     borderRadius: radius.md,
-    borderWidth: stroke.hard,
-    borderColor: colors.border,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
     backgroundColor: colors.surface,
     paddingHorizontal: space.lg,
     color: colors.text,
@@ -218,7 +219,8 @@ const styles = StyleSheet.create({
     bottom: space.xxl,
     padding: space.lg,
     gap: space.sm,
-    borderWidth: stroke.hard,
+    borderRadius: radius.lg,
+    borderWidth: 1,
     borderColor: colors.deny,
     backgroundColor: colors.surface,
   },
