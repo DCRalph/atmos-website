@@ -1,4 +1,5 @@
-import { Link, useRouter } from "expo-router";
+import { useCallback } from "react";
+import { Link, useFocusEffect, useRouter } from "expo-router";
 import {
   Pressable,
   ScrollView,
@@ -10,6 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "@/lib/api";
 import { useDeviceLabel } from "@/lib/device-label";
+import { saveDoorSession } from "@/lib/door-session";
 import { colors, radius, space, stroke, type } from "@/lib/theme";
 import { formatGigDate, formatGigTime } from "@/lib/dates";
 import {
@@ -39,6 +41,10 @@ export default function DoorPickerScreen() {
   const router = useRouter();
   const events = api.door.myEvents.useQuery(undefined, { retry: false });
   const { deviceLabel, setDeviceLabel } = useDeviceLabel();
+
+  // Back on the picker, by arriving or by closing an event: a relaunch should
+  // open here, not on the event that was just closed.
+  useFocusEffect(useCallback(() => saveDoorSession(null), []));
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>

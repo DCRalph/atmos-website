@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "@/lib/api";
+import { saveDoorSession } from "@/lib/door-session";
 import { colors } from "@/lib/theme";
 import {
   DoorHeader,
@@ -26,6 +27,11 @@ export default function DoorEventLayout() {
   const { eventId } = useLocalSearchParams<{ eventId: string }>();
   const insets = useSafeAreaInsets();
   const [space, setSpace] = useState(() => doorHeaderSpace(insets.top));
+
+  // If the app is closed from here, it reopens on this event's scanner.
+  useEffect(() => {
+    if (eventId) saveDoorSession(eventId);
+  }, [eventId]);
 
   // Polled, like the web scanner: on a second door the headcount moves without
   // anything happening on this phone, and a stale number is one staff act on.
