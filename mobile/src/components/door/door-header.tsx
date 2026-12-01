@@ -32,9 +32,10 @@ type Summary = RouterOutputs["door"]["summary"];
 
 /** The door's tabs, by route name under `app/(door)/[eventId]/`. */
 const MODES = [
+  // Home. Typing a number and searching the list are sheets over the camera
+  // rather than tabs, so the scanner is never more than a swipe away.
   { path: "scan", label: "Scan" },
-  { path: "manual", label: "Manual" },
-  { path: "list", label: "List" },
+  { path: "guests", label: "Guests" },
   { path: "sell", label: "Sell" },
   // The one tab that decides nothing: looks a ticket up and records no scan.
   { path: "check", label: "Check" },

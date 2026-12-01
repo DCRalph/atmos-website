@@ -12,7 +12,7 @@ import {
 } from "@/components/door/door-header";
 
 /**
- * One event's door: Scan, Manual, List and the rest.
+ * One event's door: Scan, Guests, Sell and the rest.
  *
  * They are tabs, not pages. The header floats over all of them and stays put;
  * its tabs switch with `router.replace`, so this stack only ever holds the one

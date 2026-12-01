@@ -59,6 +59,10 @@ import { scheduleSalesAlerts } from "~/server/ticketing/sales-alerts";
 import { onlineSalesCloseAt, soldOutBy } from "~/lib/ticketing/tiers";
 import { ticketCount } from "~/lib/ticketing/capacity";
 import { NEWSLETTER, subscribe } from "~/server/mailouts/subscribers";
+import {
+  doorDiscountCents,
+  type DoorDiscount,
+} from "~/lib/ticketing/door-discount";
 
 /**
  * The order lifecycle.
@@ -168,6 +172,7 @@ export async function createPendingOrder({
   userId,
   termsAccepted,
   boxOffice = false,
+  doorDiscount,
 }: {
   eventId: string;
   lines: CheckoutLine[];
@@ -187,6 +192,13 @@ export async function createPendingOrder({
   termsAccepted?: boolean;
   /** Staff selling in person — see `assertEventSellable`. */
   boxOffice?: boolean;
+  /**
+   * Money the door took off, worked out here from the same adjustment the
+   * sell screen showed. Only ever passed with `boxOffice`. `allowFree` is the
+   * manager check: anybody on the door can discount, but taking a sale all the
+   * way to nothing is a comp in all but name, so it is managers only.
+   */
+  doorDiscount?: { discount: DoorDiscount; allowFree: boolean };
 }): Promise<PricedOrder> {
   const cleanedLines = lines.filter((line) => line.quantity > 0);
   if (cleanedLines.length === 0) {
@@ -232,6 +244,28 @@ export async function createPendingOrder({
       groupSize: tierById.get(line.tierId)?.groupSize ?? 1,
     }));
 
+    let doorDiscountCentsOff = 0;
+    if (doorDiscount) {
+      const subtotal = pricedLines.reduce(
+        (sum, line) => sum + line.unitPriceCents * line.quantity,
+        0,
+      );
+      doorDiscountCentsOff = doorDiscountCents(
+        subtotal,
+        doorDiscount.discount.adjustment,
+      );
+      if (
+        subtotal > 0 &&
+        doorDiscountCentsOff >= subtotal &&
+        !doorDiscount.allowFree
+      ) {
+        throw new CheckoutError(
+          "Only a manager can make a sale free.",
+          "FORBIDDEN",
+        );
+      }
+    }
+
     let discount: AppliedDiscount | null = null;
     if (discountCodeInput) {
       discount = await applyDiscountCode(tx, {
@@ -251,7 +285,7 @@ export async function createPendingOrder({
     const fee: BookingFeeConfig = resolveBookingFee(event, settings);
     const totals = computeOrderTotals({
       lines: pricedLines,
-      discountCents: discount?.amountCents ?? 0,
+      discountCents: discount?.amountCents ?? doorDiscountCentsOff,
       fee,
       // Not at the door: the sell screen asks for the tier price, so a fee
       // added here would be recorded but never collected.
@@ -276,6 +310,10 @@ export async function createPendingOrder({
         gstCents: totals.gstCents,
         gstRateBp: event.gstRateBp,
         ...orderCodeColumns(discount?.ref ?? null),
+        discountReason:
+          doorDiscountCentsOff > 0 && doorDiscount
+            ? doorDiscount.discount.reason
+            : null,
         paymentMethod: isFree
           ? PaymentMethodKind.FREE
           : PaymentMethodKind.STRIPE,

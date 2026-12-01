@@ -2237,6 +2237,8 @@ model TicketEvent {
   linkBatches   TicketLinkBatch[]
   doorReceipts  DoorPaymentReceipt[]
   idChecks      IdCheck[]
+  doorGuests    DoorGuest[]
+  headcountTaps DoorHeadcountTap[]
   costs         TicketEventCost[]
   campaigns     Campaign[]
   views         TicketEventView[]
@@ -2246,6 +2248,51 @@ model TicketEvent {
   @@index([posterFileUploadId])
   @@index([venueId])
   @@map("ticket_event")
+}
+
+/// One name on an event's door guest list, with the plus-ones they may bring.
+/// Door-managed: any assigned staffer adds names on the night. The guest and
+/// each plus-one are checked in separately, since a party rarely arrives as one.
+model DoorGuest {
+  id      String      @id @default(cuid())
+  eventId String
+  event   TicketEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  name       String
+  /// Who they are with, e.g. the artist who put them down. Free text.
+  note       String?
+  plusOnes   Int       @default(0)
+  /// The named guest themselves.
+  arrivedAt  DateTime?
+  /// How many of `plusOnes` are in, 0..plusOnes.
+  plusOnesIn Int       @default(0)
+
+  addedByUserId String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([eventId, name])
+  @@map("door_guest")
+}
+
+/// One press of the door's in/out clicker: +1 for somebody walking in that no
+/// scan saw, -1 for somebody walking out. Kept as rows rather than a running
+/// total so two doors pressing at once can never lose a press, and so a wrong
+/// number can be traced to a phone. The room's "inside" figure is admissions
+/// plus guests plus the sum of these.
+model DoorHeadcountTap {
+  id      String      @id @default(cuid())
+  eventId String
+  event   TicketEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  /// +1 or -1.
+  delta       Int
+  userId      String?
+  deviceLabel String?
+  createdAt   DateTime @default(now())
+
+  @@index([eventId])
+  @@map("door_headcount_tap")
 }
 
 /// Final off-platform takings, replaced on correction. Never issues tickets
@@ -2369,6 +2416,9 @@ model TicketOrder {
 
   subtotalCents   Int    @default(0)
   discountCents   Int    @default(0)
+  /// Why the door took money off (or set its own price). Null online, where
+  /// the discount comes from a code instead.
+  discountReason  String?
   bookingFeeCents Int    @default(0)
   /// Venue hire passed on (see `TicketEvent.passVenueHire`), as charged here.
   venueFeeCents   Int    @default(0)

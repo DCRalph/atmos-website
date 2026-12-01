@@ -54,11 +54,93 @@ import { buildLifetimeToken, buildTicketToken } from "~/server/ticketing/qr";
 import { looksLikeLifetimeNumber } from "~/server/ticketing/numbering";
 import { banPatron, checkIdentity, liftBan } from "~/server/ticketing/id-check";
 import { DENY_REASON_VALUES } from "~/lib/ticketing/deny-reasons";
+import type { DoorDiscount } from "~/lib/ticketing/door-discount";
 import { idReadingSchema } from "~/lib/ticketing/id-reading";
 import { accessLevelCode } from "~/server/ticketing/access-level-store";
 import { ticketTypeName } from "~/lib/ticketing/access-levels";
 import { logActivity } from "~/server/utils/activity-log";
 import { db } from "~/server/db";
+
+/**
+ * Money off a door sale. The shape of `DoorAdjustment` in
+ * `~/lib/ticketing/door-discount`, which works out what it is worth; the
+ * server recomputes it from these inputs rather than accepting a total.
+ */
+const doorDiscountSchema = z.object({
+  adjustment: z.discriminatedUnion("kind", [
+    z.object({
+      kind: z.literal("percent"),
+      basisPoints: z.number().int().min(1).max(10_000),
+    }),
+    z.object({ kind: z.literal("amount"), cents: z.number().int().min(1) }),
+    z.object({ kind: z.literal("price"), cents: z.number().int().min(0) }),
+  ]),
+  reason: z.string().trim().min(1).max(80),
+}) satisfies z.ZodType<DoorDiscount>;
+
+/**
+ * Everybody the door has let in, and how many of them are still inside.
+ *
+ * `admitted` is tickets: scanned, sold at the door or comped, less anyone who
+ * has since left. Guests are counted from the guest list, the named guest and
+ * each plus-one separately. The clicker covers the rest: people the scanner
+ * never sees walking in or out. `inside` is all three, never below zero.
+ */
+async function doorCounts(eventId: string) {
+  const [admitted, guests, taps] = await Promise.all([
+    admittedCount(eventId),
+    db.doorGuest.aggregate({
+      where: { eventId },
+      _count: { _all: true, arrivedAt: true },
+      _sum: { plusOnes: true, plusOnesIn: true },
+    }),
+    db.doorHeadcountTap.groupBy({
+      by: ["delta"],
+      where: { eventId },
+      _count: { _all: true },
+    }),
+  ]);
+
+  const guestsExpected = guests._count._all + (guests._sum.plusOnes ?? 0);
+  const guestsIn = guests._count.arrivedAt + (guests._sum.plusOnesIn ?? 0);
+  const tappedIn = taps
+    .filter((row) => row.delta > 0)
+    .reduce((sum, row) => sum + row.delta * row._count._all, 0);
+  const tappedOut = taps
+    .filter((row) => row.delta < 0)
+    .reduce((sum, row) => sum - row.delta * row._count._all, 0);
+
+  return {
+    admitted,
+    guestsExpected,
+    guestsIn,
+    tappedIn,
+    tappedOut,
+    inside: Math.max(0, admitted + guestsIn + tappedIn - tappedOut),
+  };
+}
+
+/** A guest list row as the door sees it. */
+const GUEST_SELECT = {
+  id: true,
+  name: true,
+  note: true,
+  plusOnes: true,
+  arrivedAt: true,
+  plusOnesIn: true,
+} satisfies Prisma.DoorGuestSelect;
+
+/** The guest, checked against the event the caller is on the door for. */
+async function guestOnEvent(guestId: string, eventId: string) {
+  const guest = await db.doorGuest.findUnique({
+    where: { id: guestId },
+    select: { eventId: true, plusOnes: true, plusOnesIn: true },
+  });
+  if (guest?.eventId !== eventId) {
+    throw new TRPCError({ code: "NOT_FOUND", message: "Guest not found" });
+  }
+  return guest;
+}
 
 /**
  * The door.
@@ -189,18 +271,18 @@ export const doorRouter = createTRPCRouter({
         },
       });
 
-      const [sold, admitted] = await Promise.all([
+      const [sold, counts] = await Promise.all([
         ctx.db.ticket.count({
           where: { eventId: input.eventId, status: TicketStatus.VALID },
         }),
-        admittedCount(input.eventId),
+        doorCounts(input.eventId),
       ]);
 
       return {
         event,
         sold,
-        admitted,
-        notArrived: Math.max(0, sold - admitted),
+        ...counts,
+        notArrived: Math.max(0, sold - counts.admitted),
         isManager,
       };
     }),
@@ -1212,10 +1294,11 @@ export const doorRouter = createTRPCRouter({
         deviceLabel: z.string().trim().max(60).optional(),
         /** They paid at the door and are walking in; usually both at once. */
         admitNow: z.boolean().default(true),
+        discount: doorDiscountSchema.optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      await assertAssigned(
+      const { isManager } = await assertAssigned(
         ctx.user.id,
         ctx.isAdmin,
         ctx.isEventOrganiser,
@@ -1223,6 +1306,9 @@ export const doorRouter = createTRPCRouter({
       );
 
       const sale = await sellAtDoor({
+        doorDiscount: input.discount
+          ? { discount: input.discount, allowFree: isManager }
+          : undefined,
         eventId: input.eventId,
         lines: input.lines,
         paymentMethod: input.paymentMethod,
@@ -1270,10 +1356,11 @@ export const doorRouter = createTRPCRouter({
             }),
           )
           .min(1),
+        discount: doorDiscountSchema.optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      await assertAssigned(
+      const { isManager } = await assertAssigned(
         ctx.user.id,
         ctx.isAdmin,
         ctx.isEventOrganiser,
@@ -1295,6 +1382,9 @@ export const doorRouter = createTRPCRouter({
         // other door sale.
         termsAccepted: true,
         boxOffice: true,
+        doorDiscount: input.discount
+          ? { discount: input.discount, allowFree: isManager }
+          : undefined,
       });
 
       if (order.isFree) {
@@ -1303,7 +1393,7 @@ export const doorRouter = createTRPCRouter({
         await cancelPendingOrder(order.orderId).catch(() => undefined);
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: "That's a free ticket — issue it without a payment.",
+          message: "That sale is free. Issue it without a payment.",
         });
       }
 
@@ -1987,5 +2077,173 @@ export const doorRouter = createTRPCRouter({
         banned: of(IdCheckResult.BANNED),
         unreadable: of(IdCheckResult.UNREADABLE),
       };
+    }),
+
+  /**
+   * The event's guest list, whole.
+   *
+   * Not paged or searched on the server: a guest list is tens of names, and
+   * the door filters it on the phone as each letter is typed, which no round
+   * trip can keep up with on a busy line.
+   */
+  guestList: doorProcedure
+    .input(z.object({ eventId: z.string() }))
+    .query(async ({ ctx, input }) => {
+      await assertAssigned(
+        ctx.user.id,
+        ctx.isAdmin,
+        ctx.isEventOrganiser,
+        input.eventId,
+      );
+      return ctx.db.doorGuest.findMany({
+        where: { eventId: input.eventId },
+        orderBy: [{ name: "asc" }, { createdAt: "asc" }],
+        select: GUEST_SELECT,
+      });
+    }),
+
+  /** Put a name on the list. Any staffer can, on the night. */
+  addGuest: doorProcedure
+    .input(
+      z.object({
+        eventId: z.string(),
+        name: z.string().trim().min(1).max(120),
+        note: z.string().trim().max(120).optional(),
+        plusOnes: z.number().int().min(0).max(20).default(0),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      await assertAssigned(
+        ctx.user.id,
+        ctx.isAdmin,
+        ctx.isEventOrganiser,
+        input.eventId,
+      );
+      return ctx.db.doorGuest.create({
+        data: {
+          eventId: input.eventId,
+          name: input.name,
+          note: input.note?.length ? input.note : null,
+          plusOnes: input.plusOnes,
+          addedByUserId: ctx.user.id,
+        },
+        select: GUEST_SELECT,
+      });
+    }),
+
+  /** Change a name, who they are with, or how many they can bring. */
+  updateGuest: doorProcedure
+    .input(
+      z.object({
+        eventId: z.string(),
+        guestId: z.string(),
+        name: z.string().trim().min(1).max(120),
+        note: z.string().trim().max(120).optional(),
+        plusOnes: z.number().int().min(0).max(20),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      await assertAssigned(
+        ctx.user.id,
+        ctx.isAdmin,
+        ctx.isEventOrganiser,
+        input.eventId,
+      );
+      const guest = await guestOnEvent(input.guestId, input.eventId);
+      return ctx.db.doorGuest.update({
+        where: { id: input.guestId },
+        data: {
+          name: input.name,
+          note: input.note?.length ? input.note : null,
+          plusOnes: input.plusOnes,
+          // Fewer places than are already in would leave a count nobody can
+          // reach on the list, so the arrivals shrink with it.
+          plusOnesIn: Math.min(guest.plusOnesIn, input.plusOnes),
+        },
+        select: GUEST_SELECT,
+      });
+    }),
+
+  removeGuest: doorProcedure
+    .input(z.object({ eventId: z.string(), guestId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      await assertAssigned(
+        ctx.user.id,
+        ctx.isAdmin,
+        ctx.isEventOrganiser,
+        input.eventId,
+      );
+      await guestOnEvent(input.guestId, input.eventId);
+      await ctx.db.doorGuest.delete({ where: { id: input.guestId } });
+      return { ok: true as const };
+    }),
+
+  /**
+   * Tick a guest in or out, and how many of their plus-ones are in.
+   *
+   * Both are set rather than toggled, so a retried request or two phones
+   * ticking the same person land on the same answer instead of undoing each
+   * other.
+   */
+  checkInGuest: doorProcedure
+    .input(
+      z.object({
+        eventId: z.string(),
+        guestId: z.string(),
+        arrived: z.boolean().optional(),
+        plusOnesIn: z.number().int().min(0).max(20).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      await assertAssigned(
+        ctx.user.id,
+        ctx.isAdmin,
+        ctx.isEventOrganiser,
+        input.eventId,
+      );
+      const guest = await guestOnEvent(input.guestId, input.eventId);
+      return ctx.db.doorGuest.update({
+        where: { id: input.guestId },
+        data: {
+          ...(input.arrived === undefined
+            ? {}
+            : { arrivedAt: input.arrived ? new Date() : null }),
+          ...(input.plusOnesIn === undefined
+            ? {}
+            : { plusOnesIn: Math.min(input.plusOnesIn, guest.plusOnes) }),
+        },
+        select: GUEST_SELECT,
+      });
+    }),
+
+  /**
+   * The in/out clicker: one person the scanner did not see, walking in (+1)
+   * or out (-1). Returns the room's new figure so the phone can settle its
+   * optimistic count on the real one.
+   */
+  tapHeadcount: doorProcedure
+    .input(
+      z.object({
+        eventId: z.string(),
+        delta: z.union([z.literal(1), z.literal(-1)]),
+        deviceLabel: z.string().trim().max(60).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      await assertAssigned(
+        ctx.user.id,
+        ctx.isAdmin,
+        ctx.isEventOrganiser,
+        input.eventId,
+      );
+      await ctx.db.doorHeadcountTap.create({
+        data: {
+          eventId: input.eventId,
+          delta: input.delta,
+          userId: ctx.user.id,
+          deviceLabel: input.deviceLabel?.length ? input.deviceLabel : null,
+        },
+      });
+      return doorCounts(input.eventId);
     }),
 });

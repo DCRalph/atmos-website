@@ -10,6 +10,7 @@ import {
 import { sendTicketEmail } from "~/server/ticketing/email/send";
 import { ticketsUrl } from "~/server/ticketing/urls";
 import { logActivity } from "~/server/utils/activity-log";
+import type { DoorDiscount } from "~/lib/ticketing/door-discount";
 
 /**
  * Selling a ticket to somebody standing in front of you.
@@ -40,6 +41,7 @@ export async function sellAtDoor({
   notes,
   sendEmail = true,
   soldByUserId,
+  doorDiscount,
 }: {
   eventId: string;
   lines: { tierId: string; quantity: number }[];
@@ -50,6 +52,8 @@ export async function sellAtDoor({
   notes?: string | null;
   sendEmail?: boolean;
   soldByUserId: string;
+  /** Money off at the door; see `createPendingOrder`. */
+  doorDiscount?: { discount: DoorDiscount; allowFree: boolean };
 }): Promise<{
   orderId: string;
   orderNumber: string;
@@ -65,6 +69,7 @@ export async function sellAtDoor({
     termsAccepted: true,
     // Closed online sales don't stop a staff member taking cash at 11pm.
     boxOffice: true,
+    doorDiscount,
   });
 
   const issued = await issueTicketsForOrder({
@@ -105,7 +110,17 @@ export async function sellAtDoor({
     type: ActivityType.BOX_OFFICE_SALE,
     action: `Box office ${paymentMethod.toLowerCase()} sale — ${issued.ticketIds.length} ticket(s)`,
     userId: soldByUserId,
-    details: { orderId: order.orderId, eventId, paymentMethod },
+    details: {
+      orderId: order.orderId,
+      eventId,
+      paymentMethod,
+      ...(order.discountCents > 0
+        ? {
+            discountCents: order.discountCents,
+            discountReason: doorDiscount?.discount.reason,
+          }
+        : {}),
+    },
   });
 
   if (sendEmail && buyerEmail) {
