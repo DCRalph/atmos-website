@@ -2,6 +2,7 @@ import { Tabs } from "expo-router";
 
 import { colors } from "@/lib/theme";
 import { TabBar } from "@/components/tab-bar";
+import { useRestoreDoorSession } from "@/lib/door-session";
 
 /**
  * Home is the anchor, explicitly.
@@ -19,6 +20,9 @@ export const unstable_settings = { anchor: "index" };
  * outside the tabs.
  */
 export default function TabsLayout() {
+  // Every launch starts here, so this is where a door left open comes back.
+  useRestoreDoorSession();
+
   return (
     <Tabs
       tabBar={(props) => <TabBar {...props} />}

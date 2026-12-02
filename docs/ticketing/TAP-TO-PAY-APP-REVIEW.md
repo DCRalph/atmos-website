@@ -1,7 +1,8 @@
 # Tap to Pay on iPhone — Apple App Review readiness plan
 
-Against **App Review Requirements Checklist v1.6** (March 2026), `docs/App
-Review Requirements Checklist 1_6.xhtml`.
+Written against **App Review Requirements Checklist v1.6** (March 2026). Apple
+now ships v1.8; the filled-in v1.8 checklist and the current answers are in
+`APP-REVIEW-ANSWERS.md` and `docs/ticketing/apple/`.
 
 This is the work needed before the checklist can be filled in honestly and
 emailed to Apple. It is also, in practice, what unlocks the **distribution**
@@ -278,7 +279,7 @@ New route group `mobile/app/(door)/tap-to-pay/`:
 
 **`index.tsx` — the Tap to Pay hub (3.1, 3.6, 4.3)**
 
-Reachable from *More* → *Staff* → "Tap to Pay guides" for any door staff, and
+Reachable from *More* → *Staff* → "Tap to Pay on iPhone" for any door staff, and
 from the door picker. Both entry points are staff-only. This is the screen that satisfies "enable outside of the usual
 communications and checkout flow". It shows live state from Phase 1:
 
@@ -312,7 +313,7 @@ After education completes, invite a real test tap. Recommended, not required —
 worth having because it is also the cleanest thing to put in the Apple
 recording.
 
-**`mobile/app/(tabs)/more.tsx`** — the "Tap to Pay guides" row lives in the
+**`mobile/app/(tabs)/more.tsx`** — the "Tap to Pay on iPhone" row lives in the
 *Staff* section, which renders only for door staff and organisers. There is no
 customer-facing Tap to Pay row: 2.1 is answered as N/A on the grounds that there
 is no third-party merchant onboarding at all, and App Review is given door-staff
@@ -425,10 +426,8 @@ That is what makes "at least once" enforceable rather than aspirational.
 - **Email (6.1)** — the 'Launch' email, through the existing ticketing email
   infrastructure, same idempotency through `emailSentAt`.
 
-**Before submission you must replace the placeholder copy and artwork with the
-approved versions** from the Tap to Pay on iPhone Marketing Guide and Toolkit
-(Stripe partner portal, or Apple's VIP link in the checklist). Apple checks 1.9
-against these.
+The copy and artwork are Apple's, from the Marketing Guide and Toolkit (NZ,
+September 2026). `APP-REVIEW-ANSWERS.md` lists which file each came from.
 
 ---
 
@@ -474,7 +473,7 @@ project. Phases 3–7 are largely UI on top and can be parallelised once 1 lands
 1. Apple's **distribution** entitlement. Development-only as of 2026-08-13. This
    submission is the route to it. Everything here is testable today on a
    development build.
-2. Marketing Guide and Toolkit assets for Phase 6.
+2. ~~Marketing Guide and Toolkit assets for Phase 6.~~ In (2026-12-02).
 3. The current **minimum iOS version**, to keep `MIN_TAP_TO_PAY_IOS` honest.
    Apple supports each release for a year after it ships, so the floor moves
    every few weeks; Apple's Business Register is the authority.

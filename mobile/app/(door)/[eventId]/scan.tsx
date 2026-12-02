@@ -392,11 +392,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     gap: space.sm,
   },
-  // The site's panel shape: rounded, with one hard corner.
-  panel: {
-    padding: 6,
-    borderRadius: radius.lg,
-    borderBottomLeftRadius: 0,
-  },
+  panel: { padding: 6, borderRadius: radius.lg },
   actions: { flexDirection: "row", gap: space.sm },
 });

@@ -56,8 +56,12 @@ export default function RootLayout() {
                   }}
                 />
                 {/* Full screen, outside the tabs: at a door you want the whole
-                  display and no way to fat-finger into the gig list. */}
-                <Stack.Screen name="(door)" options={{ animation: "fade" }} />
+                  display and no way to fat-finger into the gig list. No swipe
+                  back either: leaving door mode is its own button. */}
+                <Stack.Screen
+                  name="(door)"
+                  options={{ animation: "fade", gestureEnabled: false }}
+                />
               </Stack>
             </LaunchReveal>
           </ThemeProvider>

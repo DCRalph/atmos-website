@@ -1,8 +1,11 @@
 # Tap to Pay on iPhone — App Review Requirements Checklist, answered
 
-Against **App Review Requirements Checklist v1.6** (March 2026). Transcribe
-these into the spreadsheet at `docs/App Review Requirements Checklist 1_6.xhtml`
-and attach it to the email to Apple.
+Against **App Review Requirements Checklist v1.8** and the "Getting Started:
+App Requirements and Review" guide v1.8, both from Apple's folder at
+`https://apple.box.com/v/ttpoirequirements`. Apple's own checklist, filled in
+from these answers, is `docs/ticketing/apple/App Review Requirements Checklist
+1_8 - Atmos.numbers`; that file is what gets uploaded. Apple's case ID is
+**21566797** and goes in every email about this request.
 
 Anything marked ⚠️ still needs a human before submission.
 
@@ -13,8 +16,8 @@ Anything marked ⚠️ still needs a human before submission.
 | Team ID | `QB4T85D6S2` |
 | App Name | Atmos |
 | PSP Name | Stripe |
-| Date | ⚠️ date of submission |
-| Version | 1.0.0 is live on the App Store without Tap to Pay. Give the version the recordings were made on (`version` in `mobile/package.json`). |
+| Date | ⚠️ date of submission (left blank in the Numbers file) |
+| Version | 1.2.0, the build the recordings are made on (`version` in `mobile/package.json`). 1.1.1 is live without Tap to Pay. |
 | Existing or New app | Existing |
 | Distribution type | **Public** (App Store) |
 | Number of Devices | 5 (the most door phones Atmos runs on one night) |
@@ -50,9 +53,7 @@ answerable, and it is true.
 > an account the server recognises as door staff or an organiser, and the
 > `(door)` routes are gated the same way so a deep link cannot reach them either.
 
-⚠️ The seller line is only true once Apple finishes moving team `QB4T85D6S2`
-from William Giles to WMGX Limited. Check the App Store listing first; until
-then, say the app is published by William Giles, WMGX's director.
+The App Store listing shows WMGX Limited as seller (checked 2026-12-01).
 
 **App Review therefore needs door-staff credentials.** A reviewer signed in as
 an ordinary customer cannot reach a single Tap to Pay screen, because for them
@@ -73,7 +74,7 @@ none exist. `review-door@atmosmedia.co.nz` is rostered on the demo night by
 | 1.6 | ✅ | Never stored. Acceptance is re-derived on every launch by attempting a connect with `tosAcceptancePermitted: false` — Apple is the source of truth and is asked again each time. No boolean is persisted anywhere, on device or server. |
 | 1.7 | ✅ | Face ID / Touch ID unlock, opt-in from More › Staff, with device-passcode fallback. `mobile/src/lib/biometrics.tsx`. |
 | 1.8 | ✅ | Custom UI follows the HIG. Apple's payment sheet is left as Apple presents it. |
-| 1.9 | ✅ | "Tap to Pay on iPhone" is written in full everywhere it appears — payment option, checkout button, settings row, education, splash, email. ⚠️ Marketing copy for the splash/push/email is placeholder pending the approved assets (see 6.x). |
+| 1.9 | ✅ | "Tap to Pay on iPhone" is written in full everywhere it appears: payment option, checkout button, settings row, education, splash, email, and never in capitals: the app's caps styles keep the case of any text naming iPhone (`keepIPhoneCase` in `mobile/src/lib/theme.ts`). The splash, push and launch email use Apple's Marketing Guide and Toolkit copy (ANZ, Sept 2026) word for word, with the full disclaimer and the Apple Pay disclaimer (see 6.x). |
 
 ## 2. Onboarding Merchants
 
@@ -88,11 +89,11 @@ none exist. `review-door@atmosmedia.co.nz` is rostered on the demo night by
 | # | Status | Answer |
 | --- | --- | --- |
 | 3.1 | ✅ | A dedicated Tap to Pay on iPhone screen, reachable from **More › Staff** and from door mode, plus the one-time launch splash. Staff only, by design. |
-| 3.2 | ✅ | Full-screen modal splash shown once per eligible user. `mobile/src/components/tap-to-pay-splash.tsx`. ⚠️ Hero artwork and copy are placeholder. |
-| 3.3 | ✅ | Push notification to all eligible staff, sent once each and recorded per user. Admin trigger at **Admin › Settings › Tap to Pay launch campaign**. ⚠️ Copy is placeholder. |
+| 3.2 | ✅ | Full-screen modal splash shown once per eligible user. `mobile/src/components/tap-to-pay-splash.tsx`. Toolkit photo and copy (see 6.2). |
+| 3.3 | ✅ | Push notification to all eligible staff, sent once each and recorded per user. Admin trigger at **Admin › Settings › Tap to Pay launch campaign**. Toolkit copy (see 6.3). |
 | 3.4 | **N/A** | No merchant onboarding to end. Its function is served instead by the launch splash and the enable flow, which fire the first time a user is granted door access. |
 | 3.5 | ✅ | **Set up Tap to Pay on iPhone** on the hub screen. This is the only path in the app that connects with `tosAcceptancePermitted: true`, and therefore the only one that can raise Apple's acceptance sheet. |
-| 3.6 | ✅ | That action lives in settings, entirely outside checkout — More › Staff › Tap to Pay guides. |
+| 3.6 | ✅ | That action lives in settings, entirely outside checkout — More › Staff › Tap to Pay on iPhone. |
 | 3.7 | ✅ | Both, in effect. Tap to Pay is the first payment option at checkout and is always present; choosing it when the handset is not set up opens the acceptance flow rather than failing. |
 | 3.8 | ✅ | **Admin only.** The server answers `canAcceptTerms` from `ctx.isAdmin` and the app cannot decide it for itself — that answer is what gates `tosAcceptancePermitted`. Event organisers and per-event door managers are deliberately excluded: accepting binds the Atmos merchant identity to that person's personal Apple Account. |
 | 3.8.1 | ✅ | Everybody else sees: "An Atmos admin needs to accept the Tap to Pay on iPhone Terms and Conditions on this handset before it can take card. Ask one to sign in here, or take cash and eftpos in the meantime." |
@@ -106,7 +107,7 @@ none exist. `review-door@atmosmedia.co.nz` is rostered on the demo night by
 | --- | --- | --- |
 | 4.1 | ✅ | `ProximityReaderDiscovery` via a purpose-built native module — `content(for: .payment(.howToTap))` then `presentContent(_:from:)`, guarded on iOS 18 and presented from the topmost view controller. Not exposed by the Stripe React Native SDK, so written directly against Apple's framework. `mobile/modules/proximity-education`. |
 | 4.2 | ✅ | Education is pushed automatically off the SDK's own terms-acceptance callback, so it follows acceptance however acceptance was reached. |
-| 4.3 | ✅ | Permanently at More › Staff › Tap to Pay guides › How to take a payment. |
+| 4.3 | ✅ | Permanently at More › Staff › Tap to Pay on iPhone › How to take a payment. |
 | 4.4 | ✅ | Covered by 4.1 per the checklist's own note. |
 | 4.5 | ✅ | Covered by 4.1, and by our own screen for iOS 17 — holding a contactless card to the top edge, and which schemes work. |
 | 4.6 | ✅ | Covered by 4.1, and by our own screen — Apple Pay, Google Pay, Samsung Pay, and that watches need to be held closer than a card. |
@@ -126,38 +127,37 @@ none exist. `review-door@atmosmedia.co.nz` is rostered on the demo night by
 | 5.7 | ✅ | If the reader is still configuring, the sheet shows the progress bar and tells the merchant it will be available in a moment. |
 | 5.8 | ✅ | A distinct "Processing" screen once the card has been read, then "Issuing tickets". |
 | 5.9 | ✅ | Three separate endings: **Approved**, **Declined** ("ask for another card or take cash"), **No card read** ("try again, hold to the top until it buzzes"). |
-| 5.10 | ✅ | Every terminal outcome writes a `DoorPaymentReceipt`, including declines and timeouts, which leave no order behind. The customer can be emailed a receipt or handed a token-scoped link through the iOS share sheet. The page shows only the payment — no order contents, no QR codes. |
+| 5.10 | ✅ | Every terminal outcome writes a `DoorPaymentReceipt`, including declines and timeouts, which leave no order behind. The customer can be emailed a receipt or handed a token-scoped link through the iOS share sheet. The page shows only the payment — no order contents, no QR codes. After a card sale the green result screen stays until Next is pressed, so the Receipt button never times out (cash and eftpos sales return to the scanner after 3 seconds). |
 | 5.11 | ✅ | New Zealand. PIN entry supported and covered in education; contactless limits are Stripe's regional defaults; fallback is cash or eftpos. |
+| 5.12 | ✅ | New in v1.8. If the app closes before showing a decline, Stripe's `payment_intent.payment_failed` webhook waits 20 seconds for the app's own declined receipt, and without one pushes the staffer who started the sale: "Card not approved … no ticket was issued". `src/server/ticketing/door-declines.ts`. A tap that succeeds with the app closed is issued by the webhook and recorded as a Tap to Pay door sale. |
 
 ## 6. Marketing
 
 | # | Status | Answer |
 | --- | --- | --- |
-| 6.1 | ⚠️ | Launch email built and sendable, idempotent per user. Admin › Settings › Tap to Pay launch campaign. **Replace the placeholder body with the Marketing Guide's 'Launch' email copy before sending.** |
-| 6.2 | ⚠️ | In-app splash built and shown once per eligible user. **Drop the 'Hero' in-app banner into `mobile/assets/tap-to-pay-hero.png` and swap the placeholder copy.** |
-| 6.3 | ⚠️ | Push built and sendable, idempotent per user. **Replace the placeholder body with the 'Value Proposition' push copy.** |
+| 6.1 | ✅ | Launch email built from the toolkit's 'Partner Launch' email: photo, headline, body, the three feature blocks, steps and legal disclaimers. The offer block is left out (Atmos has no offer). Sent once per eligible user from Admin › Settings › Tap to Pay launch campaign. `renderTapToPayLaunchEmail` in `src/emails/tickets.ts`. |
+| 6.2 | ✅ | Full-screen splash shown once per eligible user, with the photo from the toolkit's in-app splash modal and the 'Value proposition' copy plus full disclaimer. `mobile/src/components/tap-to-pay-splash.tsx`. |
+| 6.3 | ✅ | The 'Value proposition' push copy, word for word, sent once per eligible user. It opens the Tap to Pay hub, which shows the full disclaimer behind "Terms apply.". `src/server/ticketing/tap-to-pay-launch.ts`. |
 
-### The four assets, and exactly where each goes
+### Where the toolkit assets went
 
-Assets come from the Tap to Pay on iPhone Marketing Guide and Toolkit —
-Stripe's partner portal (`portal.stripe.partners`, requires Stripe Partner
-status) or the VIP link in the checklist itself.
+From the Marketing Guide and Toolkit Box folder (NZ, September 2026). The
+source files are not in git: the layered PSDs run to gigabytes.
 
-| Asset | Kind | Destination |
+| Asset | Source | Where it is |
 | --- | --- | --- |
-| **'Hero' in-app banner** | image | `mobile/assets/tap-to-pay-hero.png` — then replace the `<View style={styles.hero}>` block in `mobile/src/components/tap-to-pay-splash.tsx` with the `<Image>` written out in the comment above it. Ship @2x/@3x; the container is 200pt tall. |
-| **Splash copy** | text | `mobile/src/components/tap-to-pay-splash.tsx` — headline, body, three bullets |
-| **'Value Proposition' push copy** | text | `src/server/ticketing/tap-to-pay-launch.ts` — `PUSH_TITLE`, `PUSH_BODY` |
-| **'Launch' email copy** | text | `src/server/ticketing/email/templates.ts` → `renderTapToPayLaunchEmail` — subject, headline, body paragraph. The "Getting started" steps below are Atmos operational instructions, not marketing copy, and can stay. |
+| Hero photo | In-App Splash Modal › Card › `TTPoiP_In_App_Splash_Modal_Evergreen_Card_9x16__en-ANZ.jpg`, cropped to the photo. Every template has "[offer]" baked into the image, so the copy is set as text instead. | `mobile/assets/tap-to-pay-hero.jpg` (splash), `public/email/tap-to-pay-hero.jpg` (email) |
+| Splash copy | Copy blocks › Value proposition: headline, subheadline, advertising copy | `mobile/src/components/tap-to-pay-splash.tsx` |
+| Push copy | Copy blocks › Push notification copy › Value proposition | `src/server/ticketing/tap-to-pay-launch.ts` |
+| Launch email | Lifecycle Emails › `DM_1_Partner_Launch` | `src/emails/tickets.ts` |
+| Disclaimers | Copy blocks › Legal disclaimers: full, Apple Pay, Encryption and Storage (email only, for the privacy block) | `mobile/src/components/door/tap-to-pay-disclaimer.tsx`, `src/emails/tickets.ts` |
 
-Nothing else is needed. Merchant education artwork (4.4) is Apple's own,
-supplied by `ProximityReaderDiscovery`, and the contactless mark (5.5) is a
-system SF Symbol rather than a bundled asset.
+Merchant education artwork (4.4) is Apple's own, supplied by
+`ProximityReaderDiscovery`, and the contactless mark (5.5) is a system SF
+Symbol rather than a bundled asset.
 
-**Swap the copy before running the launch campaign.** The campaign is
-idempotent per person, so whatever goes out is the one send each staff member
-gets — a placeholder push cannot be re-sent over without editing
-`TapToPayAnnouncement` by hand.
+The campaign sends once per person, so whatever goes out is the one send each
+staff member gets. Send it only once the version with Tap to Pay is live.
 
 ## Other Information
 
@@ -184,7 +184,7 @@ actually takes. Say so at the start of the recording.
    or state it.)
 2. The user opens the Atmos app. **The launch splash appears** — full screen,
    Tap to Pay on iPhone. *(3.2, 6.2)*
-3. Tap **Set it up**, landing on More › Staff › Tap to Pay guides. *(3.1, 3.6)*
+3. Tap **Enable now**, landing on More › Staff › Tap to Pay on iPhone. *(3.1, 3.6)*
 4. **Signed in as a non-admin first**: show the "An Atmos admin needs to accept…"
    message. *(3.8, 3.8.1)*
 5. Sign in as an admin. Tap **Set up Tap to Pay on iPhone** → Apple's Terms and
@@ -196,7 +196,7 @@ actually takes. Say so at the start of the recording.
 8. **Configuration progress bar** while the reader prepares, then completion.
    *(3.9.1)*
 9. The "Try Tap to Pay on iPhone" screen; take the $1 test payment. *(3.9)*
-10. Go back to More › Staff › Tap to Pay guides › How to take a payment to
+10. Go back to More › Staff › Tap to Pay on iPhone › How to take a payment to
     show education is permanently reachable. *(4.3)*
 
 ### Existing User Flow
@@ -212,12 +212,16 @@ actually takes. Say so at the start of the recording.
 
 ### Checkout Flow
 
-1. Open a door, Sell screen, add tickets with the steppers. *(5.1)*
-2. Show all three payment options, Tap to Pay on iPhone at the top. *(5.2)*
+1. Open a door, tap **Sell**, tap a ticket tile once or twice to add tickets
+   (or use the Custom amount tile to type an amount). *(5.1)*
+2. Show all three payment options, Tap to Pay on iPhone at the top, pinned
+   above the charge button. *(5.2)*
 3. Show the button and its `wave.3.right.circle.fill` symbol. *(5.4, 5.5)*
 4. Press it — Apple's sheet should appear within a second. *(5.6)*
-5. Complete a real tap. Show Processing, then Approved. *(5.8, 5.9)*
-6. Send a receipt: email, and the share sheet. *(5.10)*
+5. Complete a real tap. Show Processing, then Approved, then the green
+   "Sold · In" screen. *(5.8, 5.9)*
+6. Tap **Receipt** on that screen and send it: email, and the share sheet.
+   *(5.10)*
 7. **PIN**: run a transaction over the NZ contactless limit, or use a physical
    test card with an amount ending `.03`, and show Apple's PIN screen. *(4.7, 5.11)*
 8. **Decline**: tap a card that will be refused. Show the Declined screen, then
@@ -239,11 +243,8 @@ checklist and the three recordings. Nothing
 here is a form in App Store Connect: it all goes back to Apple's Tap to Pay
 team by email.
 
-1. **Get the marketing assets.** Open the Marketing Guide link in the checklist
-   (rows 6.1 to 6.3) signed in as the developer account's Account Holder; it
-   lands on Apple's partner portal, and only the Account Holder was sent
-   access. Put the four assets where the 6.x table above says. Apple checks
-   1.9 and 6.x against them, so placeholder copy will bounce the request.
+1. **Marketing assets**: done (see 6.x). If Apple sends a newer toolkit,
+   recheck the copy against it.
 2. **Fill the blanks**: the card networks enabled on the Atmos Stripe account
    ("Supported schemes"), and how many door handsets ("Number of Devices").
    Check `MIN_TAP_TO_PAY_IOS` against Apple's Business Register, which drops
@@ -259,16 +260,16 @@ team by email.
    (the link is in the checklist), so acceptance can be shown on camera.
    Rehearse once on a spare handset.
 6. **Record the three flows** above with a second iPhone.
-7. **Fill in the spreadsheet** Apple sent (`docs/App Review Requirements
-   Checklist 1_6.xhtml` is a copy) from the tables above, dated the day you
-   send it.
-8. **Reply to Apple's original Tap to Pay entitlement email**, in the same
-   thread so the case ID comes with it, asking for the entitlement to be
-   extended to distribution for `nz.co.atmosmedia.app` on team `QB4T85D6S2`.
-   Attach the spreadsheet, and link the recordings if they are too large to
-   attach. Put the single-merchant explanation in the body, with the App Store
-   link and the door-staff demo account. Questions about the case go to
-   `ttpoientitlements@apple.com` with the case ID.
+7. **Finish the checklist**: `docs/ticketing/apple/App Review Requirements
+   Checklist 1_8 - Atmos.numbers` is already filled in from the tables above.
+   Add the date, set the three recording rows to Done once
+   they are, and confirm the card schemes (Discover is left blank on purpose:
+   check whether Stripe's New Zealand Tap to Pay accepts it).
+8. **Reply to Apple's entitlement email** (Case-ID: 21566797), in the same
+   thread, saying the app is ready for review, and **upload the three
+   recordings and the checklist to the File Uploader** linked in that email.
+   Put the single-merchant explanation in the body, with the App Store link
+   and the door-staff demo account.
 9. **Wait.** Usually one to two weeks, often with a round of feedback.
 
 ### Once distribution is granted
@@ -283,4 +284,4 @@ team by email.
    currently says this build ships without it.
 4. Once that version is live, send the launch campaign from **Admin ›
    Settings › Tap to Pay launch campaign** (6.1, 6.3). It sends once per
-   person, so only after the approved copy is in.
+   person.

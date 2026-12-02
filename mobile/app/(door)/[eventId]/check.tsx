@@ -193,11 +193,11 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   viewfinder: {
-    // Shorter than the scan tab's square: a check is a considered action with
-    // reading below it, not a queue being worked through at speed.
-    aspectRatio: 1.6,
-    margin: space.lg,
-    borderRadius: radius.lg,
+    // Edge to edge, like the scanner, and square-cornered: it frames the
+    // image, and imagery never takes a radius. Shorter than tall, because a
+    // check is a considered action with reading below it, not a queue.
+    width: "100%",
+    aspectRatio: 1.25,
     overflow: "hidden",
     backgroundColor: "#000",
   },

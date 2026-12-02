@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { colors, radius, space, type } from "@/lib/theme";
+import { colors, keepIPhoneCase, radius, space, type } from "@/lib/theme";
 import { DoorReceiptPrompt } from "@/components/door/receipt-prompt";
 
 /** How long the answer stays up before the door goes back to scanning. */
@@ -12,10 +12,13 @@ const SECONDS = 3;
  * Sold and in, full screen in the door's green.
  *
  * The same shape as a scan's answer, because it is the same moment: somebody
- * is walking in. It goes back to the scanner by itself after a few seconds, so
- * a sale never leaves the phone parked on a screen the next person in the
- * queue has to wait for somebody to clear. Opening the receipt stops the clock
- * (checklist 5.10: a card sale must be able to offer one).
+ * is walking in. A cash or eftpos sale goes back to the scanner by itself
+ * after a few seconds, so the phone is never parked on a screen the next
+ * person in the queue has to wait for somebody to clear.
+ *
+ * A card sale stays until Next is pressed. Checklist 5.10: the customer must
+ * be offered a receipt, and an offer that disappears on a timer while they
+ * are still putting their card away is not one.
  */
 export function SaleDone({
   heading,
@@ -31,16 +34,17 @@ export function SaleDone({
   const insets = useSafeAreaInsets();
   const [left, setLeft] = useState(SECONDS);
   const [receipt, setReceipt] = useState(false);
+  const waits = receiptId != null;
 
   useEffect(() => {
-    if (receipt) return;
+    if (receipt || waits) return;
     if (left === 0) {
       onNext();
       return;
     }
     const timer = setTimeout(() => setLeft(left - 1), 1000);
     return () => clearTimeout(timer);
-  }, [left, receipt, onNext]);
+  }, [left, receipt, waits, onNext]);
 
   return (
     <Modal visible animationType="fade" transparent={false}>
@@ -54,7 +58,7 @@ export function SaleDone({
           <Text style={styles.heading} numberOfLines={1} adjustsFontSizeToFit>
             {heading}
           </Text>
-          <Text style={styles.detail}>{detail}</Text>
+          <Text style={[styles.detail, keepIPhoneCase(detail)]}>{detail}</Text>
           {receipt && receiptId ? (
             <View style={styles.receipt}>
               <DoorReceiptPrompt receiptId={receiptId} />
@@ -77,7 +81,7 @@ export function SaleDone({
             <Text style={[styles.label, { color: colors.text }]}>Next</Text>
           </Pressable>
         </View>
-        {receipt ? null : (
+        {receipt || waits ? null : (
           <Text style={styles.countdown}>{`Back to scan in ${left}`}</Text>
         )}
       </View>

@@ -20,10 +20,8 @@ import { Skeleton } from "~/components/ui/skeleton";
  * The send is idempotent: anybody already recorded is skipped, so this can be
  * pressed again after a partial failure without telling anybody twice.
  *
- * ⚠️ The push and email copy is a structurally correct placeholder. Swap it for
- * the approved 'Value Proposition' and 'Launch' wording from the Tap to Pay on
- * iPhone Marketing Guide before sending for real — see
- * `~/server/ticketing/tap-to-pay-launch`.
+ * The push and email copy is Apple's, from the Marketing Guide and Toolkit;
+ * see `~/server/ticketing/tap-to-pay-launch`.
  */
 export function TapToPayLaunchPanel() {
   const status = api.tapToPay.campaignStatus.useQuery();

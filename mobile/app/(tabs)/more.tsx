@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import {
+  Alert,
   Animated,
   Pressable,
   StyleSheet,
@@ -17,7 +18,7 @@ import { useBiometrics, useBiometricGate } from "@/lib/biometrics";
 import { clearRegisteredPushToken, getRegisteredPushToken } from "@/lib/push";
 import { useStaff } from "@/lib/staff";
 import { useLiveActivityTest } from "@/lib/live-activity";
-import { colors, radius, space, type } from "@/lib/theme";
+import { colors, keepIPhoneCase, radius, space, type } from "@/lib/theme";
 import { Body, Button, Caption, Display, Eyebrow } from "@/components/ui";
 import {
   LargeTitle,
@@ -25,6 +26,7 @@ import {
   useScrollHeader,
 } from "@/components/screen-header";
 import { useTabBarSpace } from "@/components/tab-bar";
+import { replaySplashesOnNextLaunch } from "@/components/tap-to-pay-splash";
 
 /** Everything that does not earn a tab of its own. */
 export default function MoreScreen() {
@@ -235,8 +237,21 @@ export default function MoreScreen() {
                   )}
                   {isStaff && (
                     <Row
-                      label="Tap to Pay guides"
+                      label="Tap to Pay on iPhone"
                       onPress={() => router.push("/(door)/tap-to-pay")}
+                    />
+                  )}
+                  {isStaff && (
+                    <Row
+                      label="Show splashes again"
+                      onPress={() => {
+                        void replaySplashesOnNextLaunch().then(() =>
+                          Alert.alert(
+                            "Splashes reset",
+                            "They show the next time Atmos opens. Close it from the app switcher, then open it again.",
+                          ),
+                        );
+                      }}
                     />
                   )}
                   {/* A four minute fake night, for checking the widget renders at
@@ -359,7 +374,7 @@ function Row({
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}
     >
-      <Text style={styles.rowLabel}>{label}</Text>
+      <Text style={[styles.rowLabel, keepIPhoneCase(label)]}>{label}</Text>
       <View
         style={{ flexDirection: "row", alignItems: "center", gap: space.md }}
       >

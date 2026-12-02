@@ -257,7 +257,7 @@ export const doorRouter = createTRPCRouter({
         input.eventId,
       );
 
-      const event = await ctx.db.ticketEvent.findUniqueOrThrow({
+      const event = await ctx.db.ticketEvent.findUnique({
         where: { id: input.eventId },
         select: {
           id: true,
@@ -270,6 +270,11 @@ export const doorRouter = createTRPCRouter({
           reentryAllowed: true,
         },
       });
+      // A clean refusal, which the app takes as "this door has gone" (a phone
+      // reopening on an event deleted since it closed) and leaves for the picker.
+      if (!event) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Event not found" });
+      }
 
       const [sold, counts] = await Promise.all([
         ctx.db.ticket.count({

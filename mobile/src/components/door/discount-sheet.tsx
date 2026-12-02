@@ -54,6 +54,15 @@ export function DiscountSheet({
   const off = adjustment ? doorDiscountCents(subtotalCents, adjustment) : 0;
   const total = subtotalCents - off;
   const tooFree = total === 0 && subtotalCents > 0 && !allowFree;
+  // A total above the price is not a discount. Charging more is the Custom
+  // amount tile's job, so say so rather than quietly clamping to the price.
+  const overPrice =
+    adjustment?.kind === "price" && adjustment.cents > subtotalCents;
+  const problem = tooFree
+    ? "Only a manager can make it free"
+    : overPrice
+      ? `More than ${formatDollars(subtotalCents)}. Use Custom amount to charge more`
+      : null;
 
   const press = (key: string) => {
     void Haptics.selectionAsync();
@@ -108,13 +117,16 @@ export function DiscountSheet({
               ? `${digits || "0"}%`
               : `$${digits || "0"}`}
           </Text>
-          <Caption style={styles.result}>
-            {`${formatDollars(subtotalCents)} → `}
-            <Text style={{ color: tooFree ? colors.deny : colors.text }}>
-              {formatDollars(total)}
-            </Text>
-            {tooFree ? "  Only a manager can make it free" : ""}
-          </Caption>
+          {problem ? (
+            <Caption style={[styles.result, { color: colors.deny }]}>
+              {problem}
+            </Caption>
+          ) : (
+            <Caption style={styles.result}>
+              {`${formatDollars(subtotalCents)} → `}
+              <Text style={{ color: colors.text }}>{formatDollars(total)}</Text>
+            </Caption>
+          )}
         </View>
 
         <Chips
@@ -124,6 +136,7 @@ export function DiscountSheet({
           }))}
           value={reason as (typeof DOOR_DISCOUNT_REASONS)[number] | null}
           onChange={setReason}
+          bleed={space.lg}
         />
 
         <View style={styles.keys}>
@@ -145,7 +158,7 @@ export function DiscountSheet({
 
         <Button
           size="lg"
-          disabled={!adjustment || off === 0 || tooFree}
+          disabled={!adjustment || off === 0 || problem != null}
           onPress={() => {
             if (!adjustment) return;
             onApply({ adjustment, reason: reason ?? "Other" });
@@ -194,8 +207,12 @@ const styles = StyleSheet.create({
   top: { flexDirection: "row", justifyContent: "space-between" },
   link: { ...type.label, color: colors.textSoft },
   amount: { alignItems: "center", paddingVertical: space.sm },
+  // Stretched, or `adjustsFontSizeToFit` measures against the text's own
+  // width and shrinks it off-centre.
   value: {
     ...type.display,
+    alignSelf: "stretch",
+    textAlign: "center",
     fontSize: 52,
     lineHeight: 56,
     color: colors.text,

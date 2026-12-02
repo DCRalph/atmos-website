@@ -48,12 +48,9 @@ export function useStaff(): {
     staleTime: 5 * 60 * 1000,
   });
 
-  const adminAccess = api.tasks.access.useQuery(undefined, {
-    enabled: !!user,
-    retry: false,
-    staleTime: 5 * 60 * 1000,
-  });
-  const isAdmin = !!user && adminAccess.isSuccess;
+  // Read off `user.me`, which runs the same permission check the server's
+  // admin procedures do, rather than asking one and taking a 403 as "no".
+  const isAdmin = !!user && !!me.data?.effectivePermissions.includes("ADMIN");
   const isDoorStaff = !!user && (myEvents.data?.length ?? 0) > 0;
   const isOrganiser =
     !!user && !!me.data?.effectivePermissions.includes("EVENT_ORGANISER");
@@ -61,11 +58,7 @@ export function useStaff(): {
 
   // A disabled query stays `pending` forever, so signed out has to be its own
   // answer rather than something to wait on.
-  const ready =
-    !user ||
-    (!myEvents.isPending &&
-      !me.isPending &&
-      !adminAccess.isPending);
+  const ready = !user || (!myEvents.isPending && !me.isPending);
 
   return {
     isDoorStaff,

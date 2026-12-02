@@ -1,5 +1,8 @@
+import { useEffect } from "react";
 import { Stack } from "expo-router";
 import { useKeepAwake } from "expo-keep-awake";
+
+import { clearDoorSession } from "@/lib/door-session";
 
 import { BiometricGate } from "@/lib/biometrics";
 import { StaffGate } from "@/components/staff-gate";
@@ -27,6 +30,11 @@ import { colors } from "@/lib/theme";
 export default function DoorLayout() {
   useKeepAwake();
 
+  // This layout only unmounts when door mode is left on purpose ("Leave door
+  // mode", or the staff gate sending somebody out). An app killed in the
+  // background never runs this, which is what lets the door come back.
+  useEffect(() => clearDoorSession, []);
+
   return (
     <StaffGate role="staff">
       <BiometricGate>
@@ -35,7 +43,12 @@ export default function DoorLayout() {
             headerShown: false,
             contentStyle: { backgroundColor: colors.bg },
           }}
-        />
+        >
+          {/* No swipe back out of an event: an edge swipe while reaching
+              for the clicker would drop staff out of the scanner mid-queue.
+              The header's close button is the way out. */}
+          <Stack.Screen name="[eventId]" options={{ gestureEnabled: false }} />
+        </Stack>
       </BiometricGate>
     </StaffGate>
   );

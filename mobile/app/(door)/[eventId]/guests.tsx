@@ -13,7 +13,7 @@ import {
 } from "@/lib/door";
 import { colors, fonts, radius, space } from "@/lib/theme";
 import { Button, Caption, Loading, Notice } from "@/components/ui";
-import { DoorHeaderSpace } from "@/components/door/door-header";
+import { useDoorHeaderSpace } from "@/components/door/door-header";
 import { Chips } from "@/components/door/chips";
 import { GuestRow } from "@/components/door/guest-row";
 import { GuestSheet } from "@/components/door/guest-sheet";
@@ -32,6 +32,7 @@ type Filter = "toCome" | "in" | "all";
 export default function GuestsScreen() {
   const { eventId } = useLocalSearchParams<{ eventId: string }>();
   const insets = useSafeAreaInsets();
+  const headerSpace = useDoorHeaderSpace();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("toCome");
   const [editing, setEditing] = useState<DoorGuest | "new" | null>(null);
@@ -63,26 +64,25 @@ export default function GuestsScreen() {
     );
   }, [guests, search, filter]);
 
-  return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <DoorHeaderSpace />
-
-      <View style={styles.top}>
-        <View style={styles.field}>
-          <Search color={colors.textFaint} size={18} strokeWidth={2.4} />
-          <TextInput
-            value={search}
-            onChangeText={setSearch}
-            placeholder="Search guests"
-            placeholderTextColor={colors.textFaint}
-            autoCorrect={false}
-            clearButtonMode="while-editing"
-            style={styles.input}
-          />
-        </View>
-        <View style={styles.filters}>
-          <View style={{ flex: 1 }}>
-            <Chips
+  // Search and filters ride at the top of the list, so they scroll up behind
+  // the header's glass with the names instead of cutting them off.
+  const header = (
+    <View style={[styles.top, { paddingTop: headerSpace }]}>
+      <View style={styles.field}>
+        <Search color={colors.textFaint} size={18} strokeWidth={2.4} />
+        <TextInput
+          value={search}
+          onChangeText={setSearch}
+          placeholder="Search guests"
+          placeholderTextColor={colors.textFaint}
+          autoCorrect={false}
+          clearButtonMode="while-editing"
+          style={styles.input}
+        />
+      </View>
+      <View style={styles.filters}>
+        <View style={{ flex: 1 }}>
+          <Chips
             options={[
               { value: "toCome", label: "To come" },
               { value: "in", label: "In" },
@@ -90,50 +90,53 @@ export default function GuestsScreen() {
             ]}
             value={filter}
             onChange={setFilter}
-            />
-          </View>
-          <Caption>{`${peopleIn} of ${people} in`}</Caption>
+          />
         </View>
+        <Caption>{`${peopleIn} of ${people} in`}</Caption>
       </View>
+    </View>
+  );
 
-      {list.isPending ? (
-        <Loading />
-      ) : (
-        <FlatList
-          data={shown}
-          keyExtractor={(guest) => guest.id}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          contentContainerStyle={[
-            styles.list,
-            { paddingBottom: insets.bottom + 96 },
-          ]}
-          ListEmptyComponent={
-            guests.length === 0 ? (
-              <Notice
-                title="No guests yet"
-                detail="Add names here as they come in, with how many each can bring."
-              />
-            ) : (
-              <Caption style={styles.empty}>
-                {search.trim()
-                  ? "Nobody on the list matches that."
-                  : filter === "toCome"
-                    ? "Everybody on the list is in."
-                    : "Nobody checked in yet."}
-              </Caption>
-            )
-          }
-          renderItem={({ item }) => (
-            <GuestRow
-              guest={item}
-              onArrived={(arrived) => checkIn.setArrived(item, arrived)}
-              onPlusOnesIn={(count) => checkIn.setPlusOnesIn(item, count)}
-              onLongPress={() => setEditing(item)}
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <FlatList
+        data={list.isPending ? [] : shown}
+        ListHeaderComponent={header}
+        scrollIndicatorInsets={{ top: headerSpace }}
+        keyExtractor={(guest) => guest.id}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentContainerStyle={[
+          styles.list,
+          { paddingBottom: insets.bottom + 96 },
+        ]}
+        ListEmptyComponent={
+          list.isPending ? (
+            <Loading />
+          ) : guests.length === 0 ? (
+            <Notice
+              title="No guests yet"
+              detail="Add names here as they come in, with how many each can bring."
             />
-          )}
-        />
-      )}
+          ) : (
+            <Caption style={styles.empty}>
+              {search.trim()
+                ? "Nobody on the list matches that."
+                : filter === "toCome"
+                  ? "Everybody on the list is in."
+                  : "Nobody checked in yet."}
+            </Caption>
+          )
+        }
+        renderItem={({ item }) => (
+          <GuestRow
+            guest={item}
+            onArrived={(arrived) => checkIn.setArrived(item, arrived)}
+            onPlusOnesIn={(count) => checkIn.setPlusOnesIn(item, count)}
+            onLongPress={() => setEditing(item)}
+          />
+        )}
+      />
 
       <View
         style={[styles.footer, { paddingBottom: insets.bottom + space.sm }]}
@@ -155,7 +158,7 @@ export default function GuestsScreen() {
 }
 
 const styles = StyleSheet.create({
-  top: { paddingHorizontal: space.lg, gap: space.md, paddingBottom: space.sm },
+  top: { gap: space.md, paddingBottom: space.sm },
   field: {
     height: 48,
     flexDirection: "row",

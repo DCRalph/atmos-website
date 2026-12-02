@@ -1,13 +1,15 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import * as SecureStore from "expo-secure-store";
 import { useRouter } from "expo-router";
+import { Image } from "expo-image";
 import { Modal, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { colors, radius, space, stroke } from "@/lib/theme";
-import { Body, Button, Caption, Eyebrow, Title } from "@/components/ui";
-import { TapToPayMark } from "@/components/door/tap-to-pay-mark";
+import { Body, Button, Title } from "@/components/ui";
+import { TapToPayDisclaimer } from "@/components/door/tap-to-pay-disclaimer";
 
 /**
  * The Tap to Pay on iPhone launch splash.
@@ -22,19 +24,43 @@ import { TapToPayMark } from "@/components/door/tap-to-pay-mark";
  * and handed around, and "once per install" would mean both showing it to
  * people who have seen it and never showing it to people who have not.
  *
- * ---
- *
- * ⚠️ **The artwork and copy here are placeholders.**
- *
- * The layout is right and the plumbing is finished, but rows 1.9 and 6.2 are
- * checked against Apple's approved assets. Drop the Hero banner in as
- * `assets/tap-to-pay-hero.png`, uncomment the `<Image>` below, and replace the
- * headline and body with the Marketing Guide's copy before submitting.
+ * The picture is the photo from Apple's 'Evergreen Card' in-app splash modal
+ * (Marketing Templates, July 2026, en-ANZ), cropped to leave out the template's
+ * "[offer]" copy, which Atmos has no offer to fill. The words are Apple's
+ * 'Value proposition' copy from the Marketing Guide copy blocks (ANZ, Sept
+ * 2026), word for word, so do not edit them. A screen this size has room for
+ * the full disclaimer (`TapToPayDisclaimer`), so it is shown in place of
+ * "Terms apply.".
  */
+/** Set by "Show splashes again", read and cleared on the next launch. */
+const REPLAY_KEY = "atmos.splash.replay";
+
+/**
+ * Show the launch splash again the next time the app opens, even to somebody
+ * the server has marked as having seen it. For rehearsing and recording the
+ * App Review flows on a handset that has been through them already. Only this
+ * phone: the server's record is untouched.
+ */
+export async function replaySplashesOnNextLaunch(): Promise<void> {
+  await SecureStore.setItemAsync(REPLAY_KEY, "1");
+}
+
 export function TapToPaySplash() {
   const { user } = useAuth();
   const router = useRouter();
   const [dismissed, setDismissed] = useState(false);
+  const [replay, setReplay] = useState(false);
+
+  // Once per launch: this component mounts at the root and stays.
+  useEffect(() => {
+    void SecureStore.getItemAsync(REPLAY_KEY)
+      .then((flag) => {
+        if (!flag) return;
+        setReplay(true);
+        return SecureStore.deleteItemAsync(REPLAY_KEY);
+      })
+      .catch(() => undefined);
+  }, []);
 
   // `doorStaffProcedure` on the server, so this is refused for anybody who is
   // not door staff — a punter never sees the splash and never asks twice.
@@ -56,7 +82,11 @@ export function TapToPaySplash() {
     [markSeen],
   );
 
-  const visible = !dismissed && announcement.data?.showSplash === true;
+  // A replay still needs the server's answer, which only door staff get.
+  const visible =
+    !dismissed &&
+    (announcement.data?.showSplash === true ||
+      (replay && announcement.isSuccess));
   if (!visible) return null;
 
   return (
@@ -86,58 +116,35 @@ function SplashBody({
       ]}
     >
       <ScrollView contentContainerStyle={styles.body}>
-        {/*
-          PLACEHOLDER for the Marketing Guide's 'Hero' in-app banner. Replace
-          this block with:
-
-            <Image
-              source={require("../../assets/tap-to-pay-hero.png")}
-              style={{ width: "100%", height: 220 }}
-              contentFit="contain"
-            />
-        */}
-        <View style={styles.hero}>
-          <TapToPayMark size={72} color={colors.text} />
-        </View>
+        <Image
+          source={require("../../assets/tap-to-pay-hero.jpg")}
+          style={styles.hero}
+          contentFit="cover"
+          accessibilityLabel="A customer holds a contactless card to the top of an iPhone showing the Tap to Pay on iPhone screen"
+        />
 
         <View style={{ gap: space.sm, alignItems: "center" }}>
-          <Eyebrow>New in Atmos</Eyebrow>
           <Title style={{ textAlign: "center" }}>Tap to Pay on iPhone</Title>
+          <Body style={{ textAlign: "center" }}>
+            Accept contactless payments on your iPhone.
+          </Body>
           <Body soft style={{ textAlign: "center" }}>
-            Accept contactless cards, Apple Pay and other digital wallets at the
-            door — on the iPhone you already carry. No extra reader to charge or
-            lose.
+            Tap to Pay on iPhone is now available with Atmos. That means you can
+            accept all types of in-person, contactless payments — from physical
+            debit and credit cards to Apple Pay and other digital wallets. Right
+            there on your iPhone.
           </Body>
         </View>
 
-        <View style={styles.points}>
-          <Point text="Customers tap their card, phone or watch to the top of your iPhone." />
-          <Point text="Money goes straight onto the Atmos Stripe account, like any other sale." />
-          <Point text="Cash and eftpos stay exactly as they are." />
-        </View>
-
-        <Caption style={{ textAlign: "center" }}>
-          Needs an iPhone XS or later.
-        </Caption>
+        <TapToPayDisclaimer />
       </ScrollView>
 
       <View style={styles.actions}>
-        <Button onPress={onLearnMore}>Set it up</Button>
+        <Button onPress={onLearnMore}>Enable now</Button>
         <Button variant="outline" onPress={onDismiss}>
           Not now
         </Button>
       </View>
-    </View>
-  );
-}
-
-function Point({ text }: { text: string }) {
-  return (
-    <View style={styles.point}>
-      <TapToPayMark size={16} color={colors.textFaint} filled={false} />
-      <Body soft style={{ flex: 1 }}>
-        {text}
-      </Body>
     </View>
   );
 }
@@ -150,17 +157,13 @@ const styles = StyleSheet.create({
     padding: space.xl,
     gap: space.xl,
   },
+  // Apple's photo is on white, so it sits in its own rounded panel.
   hero: {
-    height: 200,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.surface,
-    borderWidth: stroke.hard,
-    borderColor: colors.border,
+    width: "100%",
+    aspectRatio: 1080 / 880,
     borderRadius: radius.md,
+    backgroundColor: "#fff",
   },
-  points: { gap: space.md },
-  point: { flexDirection: "row", alignItems: "flex-start", gap: space.md },
   actions: {
     padding: space.lg,
     paddingBottom: space.xl,

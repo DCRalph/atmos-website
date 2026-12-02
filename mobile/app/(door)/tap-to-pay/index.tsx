@@ -9,6 +9,7 @@ import { API_URL } from "@/lib/env";
 import { colors, radius, space, stroke } from "@/lib/theme";
 import { useTapToPay } from "@/lib/tap-to-pay";
 import { Body, Button, Caption, Eyebrow, Title } from "@/components/ui";
+import { TapToPayDisclaimer } from "@/components/door/tap-to-pay-disclaimer";
 import { TapToPayStateView } from "@/components/door/tap-to-pay-state";
 
 /**
@@ -176,6 +177,8 @@ export default function TapToPayHubScreen() {
             </Caption>
           </View>
         </View>
+
+        <TapToPayDisclaimer />
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + space.lg }]}>
