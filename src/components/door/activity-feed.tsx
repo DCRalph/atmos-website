@@ -66,7 +66,7 @@ export function ActivityFeed({
 
   return (
     <div className="space-y-3">
-      <Chips options={FILTERS} value={filter} onChange={setFilter} />
+      <Chips options={FILTERS} value={filter} onChange={setFilter} bleed />
 
       {feed.isPending ? (
         <Loading />

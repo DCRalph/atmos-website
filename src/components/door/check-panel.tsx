@@ -27,8 +27,8 @@ type Lookup =
  *
  * Camera and typed number both land in the same place, because the two reasons
  * to open this tab are a code somebody is holding up and a number read off a
- * printout. The viewfinder is shorter than the scanner's: a check is a
- * considered action with reading below it, not a queue at speed.
+ * printout. The viewfinder is shorter than tall: a check is a considered
+ * action with reading below it, not a queue at speed.
  */
 export function CheckPanel({
   eventId,
@@ -61,11 +61,13 @@ export function CheckPanel({
   return (
     <>
       <div className="space-y-4">
-        <div className="relative">
+        {/* Edge to edge, like the scanner, and square-cornered: it frames
+            the image, and imagery never takes a radius. */}
+        <div className="relative -mx-4">
           <CameraScanner
             onScan={(token) => setLookup({ kind: "token", token })}
             paused={lookup !== null}
-            className="aspect-[1.6] rounded-2xl"
+            className="aspect-[1.25]"
           />
           <div
             aria-hidden

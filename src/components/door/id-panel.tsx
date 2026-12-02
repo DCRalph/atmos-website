@@ -92,7 +92,7 @@ export function IdPanel({
               (option) => [option.value, option.label] as const,
             )}
             className="grid grid-cols-2 gap-2"
-            chipClassName="h-11 px-2 text-center leading-tight"
+            chipClassName="h-11 whitespace-normal px-2 text-center leading-tight"
           />
         </div>
 

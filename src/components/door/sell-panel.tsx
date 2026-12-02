@@ -1,64 +1,91 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Minus, Plus } from "lucide-react";
+import { useState } from "react";
+import { Minus } from "lucide-react";
 import { toast } from "sonner";
 
 import { api } from "~/trpc/react";
 import { Button } from "~/components/site/ui";
+import { DiscountSheet } from "~/components/door/discount-sheet";
+import { SaleDone } from "~/components/door/sale-done";
 import {
   Caption,
+  Chip,
   Chips,
   Eyebrow,
   Loading,
   Notice,
   Pill,
-  cardClass,
   fieldClass,
 } from "~/components/door/ui";
-import { formatNZD } from "~/lib/ticketing/money";
 import { useAccessLevels } from "~/hooks/use-access-levels";
+import { useLocalStorage } from "~/hooks/use-local-storage";
+import {
+  doorAdjustmentLabel,
+  doorDiscountCents,
+  formatDollars,
+  type DoorAdjustment,
+  type DoorDiscount,
+} from "~/lib/ticketing/door-discount";
 import { cn } from "~/lib/utils";
 
 type PaymentMethod = "CASH" | "TERMINAL";
 
-/** Rows rather than chips, as in the app, so each can say what it records. */
-const METHODS = [
-  { value: "CASH", label: "Cash", hint: "Recorded as already paid" },
-  { value: "TERMINAL", label: "Eftpos", hint: "Recorded as already paid" },
-] as const satisfies readonly {
-  value: PaymentMethod;
-  label: string;
-  hint: string;
-}[];
+/** The quick discounts, one tap each. Anything else is the keypad. */
+const QUICK: readonly { label: string; adjustment: DoorAdjustment }[] = [
+  { label: "−10%", adjustment: { kind: "percent", basisPoints: 1000 } },
+  { label: "−$5", adjustment: { kind: "amount", cents: 500 } },
+];
+const FREE: DoorAdjustment = { kind: "price", cents: 0 };
 
 /**
- * Selling to somebody standing at the door with no ticket.
+ * Selling to somebody at the door with no ticket.
  *
- * The money has already changed hands by the time this is used — the staffer
- * has taken the cash or run the card on a terminal — so this is a record of a
- * sale, not a checkout. That's why there's no payment form and why it admits
- * them in the same breath by default: the person is walking in as it's tapped.
+ * Built to be three taps on a busy line, as in the app: a tier tile (each tap
+ * adds one), then the charge button. The payment method used last is already
+ * picked, the charge button never moves, and a finished sale goes straight
+ * back to the scanner.
  *
- * Comping is a separate mode rather than a third payment method, because it is
- * a different act: nothing is drawn from a tier, a level is picked directly,
- * and the ticket goes out in somebody's name. Managers only, as before.
+ * Cash and eftpos are a *record* of a sale that already happened: the staffer
+ * took the money before pressing anything, so `sellAtDoor` mints and admits in
+ * one call. Tap to Pay is the app's alone; it needs the phone's NFC.
+ *
+ * Discounts and custom prices are an adjustment, not a total: the server
+ * works the price out again from the same adjustment (`door-discount.ts`), so
+ * what this screen shows is what gets charged. Anybody can discount; only a
+ * manager can take a sale to nothing.
+ *
+ * Comping is a separate mode rather than a payment method, because it is a
+ * different act: nothing is drawn from a tier, a level is picked directly,
+ * and the ticket goes out in somebody's name. Managers only.
  */
 export function SellPanel({
   eventId,
   deviceLabel,
   isManager,
   onSold,
+  onDone,
 }: {
   eventId: string;
   deviceLabel: string;
   isManager: boolean;
+  /** Refreshes what a sale changes: the headcount, the list, the feed. */
   onSold: () => void;
+  /** Back to the scanner once the answer has been seen. */
+  onDone: () => void;
 }) {
   const [mode, setMode] = useState<"SELL" | "COMP">("SELL");
+  const [done, setDone] = useState<{ heading: string; detail: string } | null>(
+    null,
+  );
+
+  const finish = (sold: { heading: string; detail: string }) => {
+    onSold();
+    setDone(sold);
+  };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {isManager && (
         <Chips
           value={mode}
@@ -67,16 +94,34 @@ export function SellPanel({
             ["SELL", "Sell"],
             ["COMP", "Comp"],
           ]}
-          className="grid grid-cols-2 gap-2"
-          chipClassName="h-12 text-[12px]"
         />
       )}
 
       {mode === "COMP" ? (
-        <CompForm eventId={eventId} deviceLabel={deviceLabel} onSold={onSold} />
+        <CompForm
+          eventId={eventId}
+          deviceLabel={deviceLabel}
+          onIssued={finish}
+        />
       ) : (
-        <SellForm eventId={eventId} deviceLabel={deviceLabel} onSold={onSold} />
+        <SellForm
+          eventId={eventId}
+          deviceLabel={deviceLabel}
+          isManager={isManager}
+          onSold={finish}
+        />
       )}
+
+      {done ? (
+        <SaleDone
+          heading={done.heading}
+          detail={done.detail}
+          onNext={() => {
+            setDone(null);
+            onDone();
+          }}
+        />
+      ) : null}
     </div>
   );
 }
@@ -84,73 +129,64 @@ export function SellPanel({
 function SellForm({
   eventId,
   deviceLabel,
+  isManager,
   onSold,
 }: {
   eventId: string;
   deviceLabel: string;
-  onSold: () => void;
+  isManager: boolean;
+  onSold: (done: { heading: string; detail: string }) => void;
 }) {
   const [quantities, setQuantities] = useState<Record<string, number>>({});
-  const [method, setMethod] = useState<PaymentMethod>("CASH");
-  const [buyerName, setBuyerName] = useState("");
-  const [buyerEmail, setBuyerEmail] = useState("");
-  const [admitNow, setAdmitNow] = useState(true);
-  const [receipt, setReceipt] = useState<{
-    heading: string;
-    detail: string;
-    reference: string;
-    admitted: boolean;
-  } | null>(null);
+  const [discount, setDiscount] = useState<DoorDiscount | null>(null);
+  const [editingDiscount, setEditingDiscount] = useState(false);
+  // Remembered between sales and between nights: most doors take one way all
+  // night, so it should already be picked.
+  const [storedMethod, setMethod] = useLocalStorage(
+    "atmos.door.paymentMethod",
+    "CASH",
+  );
+  const method: PaymentMethod =
+    storedMethod === "TERMINAL" ? "TERMINAL" : "CASH";
 
   const tiers = api.door.sellableTiers.useQuery({ eventId });
+  const utils = api.useUtils();
 
-  const lines = useMemo(
-    () =>
-      Object.entries(quantities)
-        .filter(([, quantity]) => quantity > 0)
-        .map(([tierId, quantity]) => ({ tierId, quantity })),
-    [quantities],
+  const tierById = new Map((tiers.data ?? []).map((tier) => [tier.id, tier]));
+  const lines = Object.entries(quantities)
+    .filter(([, quantity]) => quantity > 0)
+    .map(([tierId, quantity]) => ({ tierId, quantity }));
+  const subtotalCents = lines.reduce(
+    (sum, line) =>
+      sum + (tierById.get(line.tierId)?.priceCents ?? 0) * line.quantity,
+    0,
   );
-
-  const totalCents = useMemo(
-    () =>
-      lines.reduce((sum, line) => {
-        const tier = tiers.data?.find((entry) => entry.id === line.tierId);
-        return sum + (tier?.priceCents ?? 0) * line.quantity;
-      }, 0),
-    [lines, tiers.data],
-  );
-
+  const offCents = discount
+    ? doorDiscountCents(subtotalCents, discount.adjustment)
+    : 0;
+  const totalCents = subtotalCents - offCents;
   // A group tier's purchase is several tickets.
   const ticketCount = lines.reduce(
     (sum, line) =>
-      sum +
-      line.quantity *
-        (tiers.data?.find((entry) => entry.id === line.tierId)?.groupSize ?? 1),
+      sum + line.quantity * (tierById.get(line.tierId)?.groupSize ?? 1),
     0,
   );
+  // Sent only while it is worth something, so an emptied cart cannot carry a
+  // stale discount into the next sale.
+  const appliedDiscount = discount && offCents > 0 ? discount : undefined;
 
-  const sell = api.door.sellAtDoor.useMutation({
-    onSuccess: (result) => {
-      setReceipt({
-        heading: result.admittedNow ? "Sold and in" : "Sold",
-        detail: `${result.ticketCount === 1 ? "1 ticket" : `${result.ticketCount} tickets`} · ${formatNZD(totalCents)} ${method === "CASH" ? "cash" : "card"}`,
-        reference: `Order ${result.orderNumber}`,
-        admitted: result.admittedNow,
-      });
-      setQuantities({});
-      setBuyerName("");
-      setBuyerEmail("");
-      onSold();
-    },
-    onError: (error) => toast.error(error.message),
-  });
+  const sell = api.door.sellAtDoor.useMutation();
 
-  if (receipt) {
-    return <Receipt receipt={receipt} onDone={() => setReceipt(null)} />;
-  }
-
-  if (tiers.isPending) return <Loading />;
+  const add = (tierId: string, by: 1 | -1) => {
+    const tier = tierById.get(tierId);
+    if (!tier) return;
+    const current = quantities[tierId] ?? 0;
+    const next = Math.max(
+      0,
+      Math.min(Math.min(tier.remaining, 20), current + by),
+    );
+    setQuantities({ ...quantities, [tierId]: next });
+  };
 
   const available = (tiers.data ?? []).filter((tier) => tier.remaining > 0);
   // The door allocation: tickets held back for the door in door-only tiers.
@@ -159,6 +195,77 @@ function SellForm({
     (sum, tier) => sum + tier.remaining * tier.groupSize,
     0,
   );
+
+  /**
+   * "Custom amount": a price for one ticket, typed. With nothing picked it
+   * starts from the cheapest paid single ticket, so a staffer can go straight
+   * from the tile to the keypad.
+   */
+  const customAmount = () => {
+    if (lines.length === 0) {
+      const tier =
+        available.find(
+          (entry) => entry.priceCents > 0 && entry.groupSize === 1,
+        ) ?? available[0];
+      if (!tier) return;
+      setQuantities({ [tier.id]: 1 });
+    }
+    setEditingDiscount(true);
+  };
+
+  /** Cash or eftpos already taken, or a free sale: one call mints and admits. */
+  const record = (paymentMethod: PaymentMethod, how: string) =>
+    sell.mutate(
+      {
+        eventId,
+        lines,
+        paymentMethod,
+        admitNow: true,
+        deviceLabel: deviceLabel || undefined,
+        discount: appliedDiscount,
+      },
+      {
+        onSuccess: (result) => {
+          setQuantities({});
+          setDiscount(null);
+          void utils.door.sellableTiers.invalidate({ eventId });
+          onSold({
+            heading: "Sold · In",
+            detail: [
+              plural(result.ticketCount, "ticket"),
+              formatDollars(totalCents),
+              how,
+              `Order ${result.orderNumber}`,
+            ].join(" · "),
+          });
+        },
+        onError: (error) => toast.error(error.message),
+      },
+    );
+
+  const charge = () => {
+    if (ticketCount === 0) return;
+    // Nothing to pay: a manager's free sale, recorded with its reason.
+    if (totalCents === 0) return record("CASH", "Free");
+    record(method, method === "CASH" ? "Cash" : "Eftpos");
+  };
+
+  const chargeLabel =
+    ticketCount === 0
+      ? "Tap a ticket to start"
+      : totalCents === 0
+        ? `Issue ${ticketCount === 1 ? "free ticket" : `${ticketCount} free tickets`}`
+        : `Took ${formatDollars(totalCents)} ${method === "CASH" ? "cash" : "eftpos"}`;
+
+  const quickActive = (adjustment: DoorAdjustment) =>
+    discount != null &&
+    JSON.stringify(discount.adjustment) === JSON.stringify(adjustment);
+  const customActive =
+    discount != null &&
+    !QUICK.some((quick) => quickActive(quick.adjustment)) &&
+    !quickActive(FREE);
+
+  if (tiers.isPending) return <Loading />;
 
   if (available.length === 0) {
     return doorTiers.length > 0 ? (
@@ -172,183 +279,232 @@ function SellForm({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {doorTiers.length > 0 ? (
         <div className="flex items-center gap-2">
           <Pill tone={doorLeft > 0 ? "accent" : "warn"}>Door allocation</Pill>
           <Caption className="tabular-nums">
-            {doorLeft === 1 ? "1 ticket left" : `${doorLeft} tickets left`}
+            {plural(doorLeft, "ticket")} left
           </Caption>
         </div>
       ) : null}
 
-      <ul className="space-y-2">
+      <div className="grid grid-cols-2 gap-2">
         {available.map((tier) => {
           const quantity = quantities[tier.id] ?? 0;
           return (
-            <li
+            <Tile
               key={tier.id}
-              className={cn(cardClass, "flex items-center gap-3 p-3")}
-            >
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-semibold">
-                  {tier.name}
-                </p>
-                <Caption>
-                  {tier.priceCents === 0 ? "Free" : formatNZD(tier.priceCents)}{" "}
-                  {tier.groupSize > 1 ? `· group of ${tier.groupSize} ` : ""}·{" "}
-                  {tier.remaining} left
-                </Caption>
-              </div>
-              <Stepper
-                name={tier.name}
-                value={quantity}
-                max={Math.min(tier.remaining, 20)}
-                onChange={(next) =>
-                  setQuantities((current) => ({ ...current, [tier.id]: next }))
-                }
-              />
-            </li>
+              selected={quantity > 0}
+              onPress={() => add(tier.id, 1)}
+              badge={quantity > 0 ? String(quantity) : undefined}
+              onRemove={quantity > 0 ? () => add(tier.id, -1) : undefined}
+              name={tier.name}
+              price={
+                tier.priceCents === 0 ? "Free" : formatDollars(tier.priceCents)
+              }
+              meta={[
+                tier.groupSize > 1 ? `Group of ${tier.groupSize}` : null,
+                `${tier.remaining} left`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            />
           );
         })}
-      </ul>
+        <Tile
+          dashed
+          selected={false}
+          onPress={customAmount}
+          name="Custom amount"
+          price="$ …"
+          meta="Type any price"
+        />
+      </div>
 
-      {/* Pinned rather than scrolled, as in the app: an event with a dozen
-          tiers must not push the way to take the money under the fold. */}
-      {ticketCount > 0 && (
-        <div className="sticky bottom-0 -mx-4 space-y-3 border-t-2 border-white/10 bg-black px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
-          <Eyebrow>How are they paying?</Eyebrow>
-          <div className="space-y-2">
-            {METHODS.map((entry) => {
-              const active = method === entry.value;
-              return (
-                <button
-                  key={entry.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => setMethod(entry.value)}
-                  className={cn(
-                    "flex min-h-13 w-full flex-col justify-center rounded-md border-2 px-3 py-2 text-left transition-colors duration-200",
-                    active
-                      ? "border-white bg-white text-black"
-                      : "border-white/10 text-white",
-                  )}
-                >
-                  <span className="text-[15px] font-bold">{entry.label}</span>
-                  <span
-                    className={cn(
-                      "text-[12px]",
-                      active ? "text-black/60" : "text-white/45",
-                    )}
-                  >
-                    {entry.hint}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-baseline justify-between border-y-2 border-white/10 py-3 text-[15px] font-bold">
-            <span>
-              {ticketCount === 1 ? "1 ticket" : `${ticketCount} tickets`}
-            </span>
-            <span className="tabular-nums">{formatNZD(totalCents)}</span>
-          </div>
-
-          <details className="text-[13px]">
-            <summary className="cursor-pointer text-white/45">
-              Email them a copy (optional)
-            </summary>
-            <div className="mt-3 space-y-2">
-              <input
-                aria-label="Name"
-                placeholder="Name"
-                value={buyerName}
-                onChange={(e) => setBuyerName(e.target.value)}
-                className={fieldClass}
-                autoComplete="off"
-              />
-              <input
-                aria-label="Email"
-                placeholder="Email"
-                type="email"
-                value={buyerEmail}
-                onChange={(e) => setBuyerEmail(e.target.value)}
-                className={fieldClass}
-                autoComplete="off"
-              />
-            </div>
-          </details>
-
-          <AdmitNow checked={admitNow} onChange={setAdmitNow} />
-
-          <Button
-            className="w-full"
-            disabled={sell.isPending}
-            onClick={() =>
-              sell.mutate({
-                eventId,
-                lines,
-                paymentMethod: method,
-                buyerName: buyerName.trim() || undefined,
-                buyerEmail: buyerEmail.trim() || undefined,
-                deviceLabel: deviceLabel || undefined,
-                admitNow,
-              })
-            }
+      {/* Pinned, not scrolled: an event with a dozen tiers must not push the
+          way to take the money under the fold. */}
+      <div className="sticky bottom-0 -mx-4 space-y-2 border-t border-white/10 bg-black px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
+        <div className="-mx-4 flex [scrollbar-width:none] gap-1.5 overflow-x-auto px-4 [&::-webkit-scrollbar]:hidden">
+          {QUICK.map((quick) => (
+            <Chip
+              key={quick.label}
+              tone="accent"
+              selected={quickActive(quick.adjustment)}
+              onClick={() =>
+                setDiscount(
+                  quickActive(quick.adjustment)
+                    ? null
+                    : {
+                        adjustment: quick.adjustment,
+                        reason: doorAdjustmentLabel(quick.adjustment),
+                      },
+                )
+              }
+            >
+              {quick.label}
+            </Chip>
+          ))}
+          {isManager ? (
+            <Chip
+              tone="accent"
+              selected={quickActive(FREE)}
+              onClick={() =>
+                setDiscount(
+                  quickActive(FREE)
+                    ? null
+                    : { adjustment: FREE, reason: "Free" },
+                )
+              }
+            >
+              Free
+            </Chip>
+          ) : null}
+          <Chip
+            tone="accent"
+            selected={customActive}
+            onClick={() => setEditingDiscount(true)}
           >
-            {sell.isPending
-              ? "Issuing…"
-              : `Took ${formatNZD(totalCents)}, issue ${ticketCount === 1 ? "ticket" : "tickets"}`}
-          </Button>
+            {customActive && discount
+              ? `${doorAdjustmentLabel(discount.adjustment)} · ${discount.reason}`
+              : "Other…"}
+          </Chip>
         </div>
-      )}
+
+        <div className="flex items-baseline justify-between py-1">
+          <p className="t-label text-[11px] text-white/65">
+            {ticketCount === 0 ? "Nothing yet" : plural(ticketCount, "ticket")}
+          </p>
+          <p className="flex items-baseline gap-2">
+            {offCents > 0 ? (
+              <span className="text-[13px] text-white/45 line-through">
+                {formatDollars(subtotalCents)}
+              </span>
+            ) : null}
+            <span className="t-display text-[26px] leading-7 tabular-nums">
+              {formatDollars(totalCents)}
+            </span>
+          </p>
+        </div>
+
+        {totalCents > 0 || ticketCount === 0 ? (
+          <div className="flex gap-2" role="radiogroup" aria-label="Payment">
+            {(
+              [
+                ["CASH", "Cash"],
+                ["TERMINAL", "Eftpos"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={method === value}
+                onClick={() => setMethod(value)}
+                className={cn(
+                  "t-label h-[50px] flex-1 rounded-full border-2 text-[12px] transition-colors duration-200",
+                  method === value
+                    ? "border-white bg-white text-black"
+                    : "border-white/10 text-white",
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        <Button
+          size="lg"
+          className="w-full"
+          disabled={ticketCount === 0 || sell.isPending}
+          onClick={charge}
+        >
+          {sell.isPending ? "Issuing…" : chargeLabel}
+        </Button>
+      </div>
+
+      {editingDiscount ? (
+        <DiscountSheet
+          subtotalCents={subtotalCents}
+          initial={customActive ? discount : null}
+          allowFree={isManager}
+          onApply={setDiscount}
+          onClose={() => setEditingDiscount(false)}
+        />
+      ) : null}
     </div>
   );
 }
 
-/** Minus, count, plus. Capped at what's left, or 20, whichever is lower. */
-function Stepper({
+function plural(count: number, noun: string): string {
+  return `${count} ${noun}${count === 1 ? "" : "s"}`;
+}
+
+/** One tier: tap to add one. A minus appears once there is one to take off. */
+function Tile({
   name,
-  value,
-  max,
-  onChange,
+  price,
+  meta,
+  badge,
+  selected,
+  dashed,
+  onPress,
+  onRemove,
 }: {
   name: string;
-  value: number;
-  max: number;
-  onChange: (next: number) => void;
+  price: string;
+  meta: string;
+  badge?: string;
+  selected: boolean;
+  dashed?: boolean;
+  onPress: () => void;
+  onRemove?: () => void;
 }) {
-  const step =
-    "grid size-10 place-items-center rounded-md border-2 border-white/20 disabled:opacity-35";
   return (
-    <div className="flex shrink-0 items-center gap-2">
+    <div className="relative">
       <button
         type="button"
-        aria-label={`One fewer ${name}`}
-        disabled={value === 0}
-        onClick={() => onChange(Math.max(0, value - 1))}
-        className={step}
+        aria-label={`${name}, ${price}${badge ? `, ${badge} picked` : ""}`}
+        onClick={onPress}
+        className={cn(
+          "flex min-h-26 w-full flex-col justify-between gap-2 rounded-2xl border-2 bg-white/[0.04] p-3 text-left active:opacity-75",
+          selected ? "border-white" : "border-white/10",
+          dashed && "border-dashed border-white/20",
+        )}
       >
-        <Minus className="size-4" strokeWidth={3} />
+        <span className="line-clamp-2 pr-8 text-[15px] font-semibold">
+          {name}
+        </span>
+        <span>
+          <span
+            className={cn(
+              "t-display block text-[22px] leading-6",
+              dashed && "text-white/45",
+            )}
+          >
+            {price}
+          </span>
+          <span className="block truncate pr-9 text-[12px] text-white/45">
+            {meta}
+          </span>
+        </span>
       </button>
-      <span
-        className="min-w-7 text-center text-[17px] font-bold tabular-nums"
-        aria-live="polite"
-        aria-label={`${value} ${name}`}
-      >
-        {value}
-      </span>
-      <button
-        type="button"
-        aria-label={`One more ${name}`}
-        disabled={value >= max}
-        onClick={() => onChange(Math.min(max, value + 1))}
-        className={step}
-      >
-        <Plus className="size-4" strokeWidth={3} />
-      </button>
+      {badge ? (
+        <span className="t-display pointer-events-none absolute top-2 right-2 grid h-7 min-w-7 place-items-center rounded-full bg-white px-2 text-[14px] text-black">
+          {badge}
+        </span>
+      ) : null}
+      {onRemove ? (
+        <button
+          type="button"
+          aria-label={`One fewer ${name}`}
+          onClick={onRemove}
+          className="absolute right-2 bottom-2 grid size-[34px] place-items-center rounded-full border-2 border-white/20 bg-black"
+        >
+          <Minus className="size-4" strokeWidth={3} aria-hidden />
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -363,11 +519,11 @@ function Stepper({
 function CompForm({
   eventId,
   deviceLabel,
-  onSold,
+  onIssued,
 }: {
   eventId: string;
   deviceLabel: string;
-  onSold: () => void;
+  onIssued: (done: { heading: string; detail: string }) => void;
 }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -375,25 +531,16 @@ function CompForm({
   const [level, setLevel] = useState("GUEST");
   const [admitNow, setAdmitNow] = useState(true);
   const [overage, setOverage] = useState<string | null>(null);
-  const [receipt, setReceipt] = useState<{
-    heading: string;
-    detail: string;
-    reference: string;
-    admitted: boolean;
-  } | null>(null);
 
   const comp = api.door.compAtDoor.useMutation({
     onSuccess: (result) => {
-      setReceipt({
-        heading: result.admittedNow ? "Comped and in" : "Comped",
-        detail: `${name} · ${levels.level(level).label}`,
-        reference: result.hostTicketNumber,
-        admitted: result.admittedNow,
-      });
       setName("");
       setEmail("");
       setOverage(null);
-      onSold();
+      onIssued({
+        heading: result.admittedNow ? "Comped · In" : "Comped",
+        detail: `${name} · ${levels.level(level).label} · Ticket ${result.hostTicketNumber}`,
+      });
     },
     onError: (error) => {
       // Over the cap or the allowance. A warning, never a refusal.
@@ -415,10 +562,6 @@ function CompForm({
       admitNow,
       acknowledge,
     });
-
-  if (receipt) {
-    return <Receipt receipt={receipt} onDone={() => setReceipt(null)} />;
-  }
 
   if (overage) {
     return (
@@ -516,30 +659,5 @@ function AdmitNow({
       />
       Let them in now
     </label>
-  );
-}
-
-function Receipt({
-  receipt,
-  onDone,
-}: {
-  receipt: {
-    heading: string;
-    detail: string;
-    reference: string;
-    admitted: boolean;
-  };
-  onDone: () => void;
-}) {
-  return (
-    <Notice
-      title={receipt.heading}
-      detail={`${receipt.detail} · ${receipt.reference}. ${
-        receipt.admitted
-          ? "They're counted as inside."
-          : "Not admitted yet. Scan them or admit from the list."
-      }`}
-      action={<Button onClick={onDone}>Next</Button>}
-    />
   );
 }

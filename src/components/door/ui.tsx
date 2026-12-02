@@ -117,42 +117,80 @@ export function Pill({
 }
 
 /**
- * One-of-several choice as a row of pills: filters, sell or comp, which
- * document. White when picked, like the header's tabs.
+ * A row of filter or choice pills, the header's tab shape: soft grey at rest,
+ * solid white when picked. Scrolls sideways rather than wrapping, so a long
+ * row never pushes the list under it down. `bleed` lets it scroll out to the
+ * screen's edges past the column's 16px padding, still starting in line.
+ * Pass a grid `className` for a fixed layout instead.
  */
 export function Chips<T extends string>({
   options,
   value,
   onChange,
+  bleed = false,
   className,
   chipClassName,
 }: {
   options: readonly (readonly [T, ReactNode])[];
-  value: T;
+  value: T | null;
   onChange: (value: T) => void;
+  bleed?: boolean;
   className?: string;
   chipClassName?: string;
 }) {
   return (
-    <div className={cn("flex flex-wrap gap-1.5", className)}>
+    <div
+      className={cn(
+        "flex [scrollbar-width:none] gap-1.5 overflow-x-auto [&::-webkit-scrollbar]:hidden",
+        bleed && "-mx-4 px-4",
+        className,
+      )}
+    >
       {options.map(([option, label]) => (
-        <button
+        <Chip
           key={option}
-          type="button"
+          selected={value === option}
           onClick={() => onChange(option)}
-          aria-pressed={value === option}
-          className={cn(
-            "t-label inline-flex h-8 items-center justify-center gap-1.5 rounded-full px-3.5 text-[10px] transition-colors duration-200",
-            value === option
-              ? "bg-white text-black"
-              : "bg-white/10 text-white/65 hover:text-white",
-            chipClassName,
-          )}
+          className={chipClassName}
         >
           {label}
-        </button>
+        </Chip>
       ))}
     </div>
+  );
+}
+
+/** One pill. `tone="accent"` outlines it in lime, for a discount that is on. */
+export function Chip({
+  children,
+  selected,
+  tone,
+  onClick,
+  className,
+}: {
+  children: ReactNode;
+  selected: boolean;
+  tone?: "accent";
+  onClick: () => void;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
+      className={cn(
+        "t-label inline-flex h-[34px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-transparent px-3.5 text-[10px] whitespace-nowrap transition-colors duration-200 active:opacity-70",
+        !selected && "bg-white/10 text-white/65 hover:text-white",
+        selected &&
+          (tone === "accent"
+            ? "border-site-accent bg-site-accent/12 text-site-accent-text"
+            : "bg-white text-black"),
+        className,
+      )}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -171,3 +209,63 @@ export const TONE_TEXT: Record<ScanResultTone, string> = {
   bad: "text-warning",
   neutral: "text-white/65",
 };
+
+/**
+ * A sheet over the door, the web's version of the app's page sheets: it rises
+ * from the bottom to just under the status bar, over a dimmed backdrop. Tapping
+ * the backdrop or pressing Escape closes it.
+ */
+export function Sheet({
+  children,
+  onClose,
+  label,
+  className,
+}: {
+  children: ReactNode;
+  onClose: () => void;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <div
+      className="fixed inset-0 z-50 flex flex-col justify-end bg-black/60"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") onClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal
+        aria-label={label}
+        className={cn(
+          "mx-auto flex max-h-[calc(100dvh-env(safe-area-inset-top)-0.75rem)] w-full max-w-lg flex-col rounded-t-[20px] border-t border-white/15 bg-black pb-[env(safe-area-inset-bottom)]",
+          className,
+        )}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** A text link in a sheet's top row: Done, Cancel. */
+export function SheetLink({
+  children,
+  onClick,
+}: {
+  children: ReactNode;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="t-label shrink-0 px-1 py-2 text-[11px] text-white/65 hover:text-white"
+    >
+      {children}
+    </button>
+  );
+}
