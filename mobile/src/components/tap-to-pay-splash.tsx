@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import * as SecureStore from "expo-secure-store";
 import { useRouter } from "expo-router";
 import { Image } from "expo-image";
 import { Modal, ScrollView, StyleSheet, View } from "react-native";
@@ -31,10 +32,35 @@ import { TapToPayDisclaimer } from "@/components/door/tap-to-pay-disclaimer";
  * the full disclaimer (`TapToPayDisclaimer`), so it is shown in place of
  * "Terms apply.".
  */
+/** Set by "Show splashes again", read and cleared on the next launch. */
+const REPLAY_KEY = "atmos.splash.replay";
+
+/**
+ * Show the launch splash again the next time the app opens, even to somebody
+ * the server has marked as having seen it. For rehearsing and recording the
+ * App Review flows on a handset that has been through them already. Only this
+ * phone: the server's record is untouched.
+ */
+export async function replaySplashesOnNextLaunch(): Promise<void> {
+  await SecureStore.setItemAsync(REPLAY_KEY, "1");
+}
+
 export function TapToPaySplash() {
   const { user } = useAuth();
   const router = useRouter();
   const [dismissed, setDismissed] = useState(false);
+  const [replay, setReplay] = useState(false);
+
+  // Once per launch: this component mounts at the root and stays.
+  useEffect(() => {
+    void SecureStore.getItemAsync(REPLAY_KEY)
+      .then((flag) => {
+        if (!flag) return;
+        setReplay(true);
+        return SecureStore.deleteItemAsync(REPLAY_KEY);
+      })
+      .catch(() => undefined);
+  }, []);
 
   // `doorStaffProcedure` on the server, so this is refused for anybody who is
   // not door staff — a punter never sees the splash and never asks twice.
@@ -56,7 +82,11 @@ export function TapToPaySplash() {
     [markSeen],
   );
 
-  const visible = !dismissed && announcement.data?.showSplash === true;
+  // A replay still needs the server's answer, which only door staff get.
+  const visible =
+    !dismissed &&
+    (announcement.data?.showSplash === true ||
+      (replay && announcement.isSuccess));
   if (!visible) return null;
 
   return (

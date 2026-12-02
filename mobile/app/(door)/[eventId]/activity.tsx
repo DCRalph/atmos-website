@@ -9,7 +9,7 @@ import { denyReasonLabel } from "~/lib/ticketing/deny-reasons";
 import { scanResultLabel } from "~/lib/ticketing/scan-results";
 import { scanToneColor } from "@/lib/scan-tone";
 import { Body, Caption, Loading, Notice } from "@/components/ui";
-import { DoorHeaderSpace } from "@/components/door/door-header";
+import { useDoorHeaderSpace } from "@/components/door/door-header";
 import { Chips } from "@/components/door/chips";
 import { PersonSheet } from "@/components/door/person-sheet";
 
@@ -32,6 +32,7 @@ const FILTERS = [
 
 export default function ActivityScreen() {
   const { eventId } = useLocalSearchParams<{ eventId: string }>();
+  const headerSpace = useDoorHeaderSpace();
   const [filter, setFilter] =
     useState<(typeof FILTERS)[number]["value"]>("all");
   const [openTicketId, setOpenTicketId] = useState<string | null>(null);
@@ -51,19 +52,26 @@ export default function ActivityScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <DoorHeaderSpace />
-
-      <View style={styles.filters}>
-        <Chips options={FILTERS} value={filter} onChange={setFilter} />
-      </View>
-
+      {/* The filters scroll with the feed, so both pass behind the header's
+          glass instead of the feed being cut off under a fixed row. */}
       <ScrollView
+        scrollIndicatorInsets={{ top: headerSpace }}
         contentContainerStyle={{
+          paddingTop: headerSpace,
           paddingHorizontal: space.lg,
           paddingBottom: space.xxl,
           gap: space.sm,
         }}
       >
+        <View style={styles.filters}>
+          <Chips
+            options={FILTERS}
+            value={filter}
+            onChange={setFilter}
+            bleed={space.lg}
+          />
+        </View>
+
         {feed.isPending ? (
           <Loading />
         ) : rows.length === 0 ? (
@@ -129,7 +137,7 @@ export default function ActivityScreen() {
 }
 
 const styles = StyleSheet.create({
-  filters: { paddingHorizontal: space.lg, paddingBottom: space.md },
+  filters: { paddingBottom: space.sm },
   row: {
     flexDirection: "row",
     gap: space.md,

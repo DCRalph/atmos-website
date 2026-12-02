@@ -14,7 +14,7 @@ import { api } from "@/lib/api";
 import { labelArg, useDeviceLabel } from "@/lib/device-label";
 import { colors, fonts, radius, space, type } from "@/lib/theme";
 import { Button, Caption } from "@/components/ui";
-import { DoorHeaderSpace } from "@/components/door/door-header";
+import { useDoorHeaderSpace } from "@/components/door/door-header";
 import { IdResult, type IdOutcome } from "@/components/door/id-result";
 import { ID_DOCUMENTS } from "~/lib/ticketing/id-documents";
 
@@ -43,6 +43,7 @@ export default function IdScreen() {
     ticketId?: string;
     attendeeName?: string;
   }>();
+  const headerSpace = useDoorHeaderSpace();
   const router = useRouter();
 
   const [outcome, setOutcome] = useState<IdOutcome | null>(null);
@@ -86,11 +87,14 @@ export default function IdScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <DoorHeaderSpace />
-
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ padding: space.lg, gap: space.md }}
+        scrollIndicatorInsets={{ top: headerSpace }}
+        contentContainerStyle={{
+          padding: space.lg,
+          paddingTop: headerSpace,
+          gap: space.md,
+        }}
         keyboardShouldPersistTaps="handled"
       >
         <Caption>Which document</Caption>

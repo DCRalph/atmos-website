@@ -7,22 +7,29 @@ import { colors, radius, type } from "@/lib/theme";
  * A row of filter or choice pills, the door header's tab shape: soft grey at
  * rest, solid white when picked. Scrolls sideways rather than wrapping, so a
  * long row never pushes the list under it down.
+ *
+ * `bleed` is the side padding of the column it sits in: the row then scrolls
+ * out to the screen's edges instead of cutting its pills off at the padding,
+ * and still starts lined up with everything else.
  */
 export function Chips<Value extends string>({
   options,
   value,
   onChange,
+  bleed = 0,
 }: {
   options: readonly { value: Value; label: string }[];
   value: Value | null;
   onChange: (value: Value) => void;
+  bleed?: number;
 }) {
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
-      contentContainerStyle={styles.row}
+      style={bleed ? { marginHorizontal: -bleed } : undefined}
+      contentContainerStyle={[styles.row, { paddingHorizontal: bleed }]}
     >
       {options.map((option) => (
         <Chip

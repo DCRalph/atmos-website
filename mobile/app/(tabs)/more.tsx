@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import {
+  Alert,
   Animated,
   Pressable,
   StyleSheet,
@@ -25,6 +26,7 @@ import {
   useScrollHeader,
 } from "@/components/screen-header";
 import { useTabBarSpace } from "@/components/tab-bar";
+import { replaySplashesOnNextLaunch } from "@/components/tap-to-pay-splash";
 
 /** Everything that does not earn a tab of its own. */
 export default function MoreScreen() {
@@ -237,6 +239,19 @@ export default function MoreScreen() {
                     <Row
                       label="Tap to Pay on iPhone"
                       onPress={() => router.push("/(door)/tap-to-pay")}
+                    />
+                  )}
+                  {isStaff && (
+                    <Row
+                      label="Show splashes again"
+                      onPress={() => {
+                        void replaySplashesOnNextLaunch().then(() =>
+                          Alert.alert(
+                            "Splashes reset",
+                            "They show the next time Atmos opens. Close it from the app switcher, then open it again.",
+                          ),
+                        );
+                      }}
                     />
                   )}
                   {/* A four minute fake night, for checking the widget renders at

@@ -19,7 +19,7 @@ import { labelArg, useDeviceLabel } from "@/lib/device-label";
 import { useTapToPay } from "@/lib/tap-to-pay";
 import { colors, fonts, keepIPhoneCase, radius, space, type } from "@/lib/theme";
 import { Button, Caption, Loading, Notice, Pill } from "@/components/ui";
-import { DoorHeaderSpace } from "@/components/door/door-header";
+import { useDoorHeaderSpace } from "@/components/door/door-header";
 import { TapToPaySheet } from "@/components/door/tap-to-pay";
 import { TapToPayMark } from "@/components/door/tap-to-pay-mark";
 import { CompForm } from "@/components/door/comp-form";
@@ -74,6 +74,7 @@ export default function SellScreen() {
   const { eventId } = useLocalSearchParams<{ eventId: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const headerSpace = useDoorHeaderSpace();
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [discount, setDiscount] = useState<DoorDiscount | null>(null);
   const [editingDiscount, setEditingDiscount] = useState(false);
@@ -267,10 +268,12 @@ export default function SellScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <DoorHeaderSpace />
-
+      {/* Starts under the header and scrolls up behind its glass, rather than
+          being cut off at a line below it. */}
       <ScrollView
+        scrollIndicatorInsets={{ top: headerSpace }}
         contentContainerStyle={{
+          paddingTop: headerSpace,
           paddingHorizontal: space.lg,
           paddingBottom: space.xl,
           gap: space.md,
@@ -364,10 +367,13 @@ export default function SellScreen() {
         <View
           style={[styles.footer, { paddingBottom: insets.bottom + space.sm }]}
         >
+          {/* Out to the screen's edges, so a long "Set to $15 · Industry"
+              scrolls off the side instead of being cut off at the padding. */}
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ gap: 6 }}
+            style={{ marginHorizontal: -space.lg }}
+            contentContainerStyle={{ gap: 6, paddingHorizontal: space.lg }}
           >
             {QUICK.map((quick) => (
               <Chip
