@@ -3,8 +3,8 @@
 import { useState } from "react";
 
 import { api } from "~/trpc/react";
-import { Input } from "~/components/ui/input";
 import { PrimaryAction } from "~/components/door/controls";
+import { Caption, Chips, Eyebrow, fieldClass } from "~/components/door/ui";
 import { IdResultScreen, type IdOutcome } from "~/components/door/id-result";
 import { playFeedback } from "~/components/door/feedback";
 import { ID_DOCUMENTS } from "~/lib/ticketing/id-documents";
@@ -31,9 +31,13 @@ export function IdPanel({
   isManager,
   ticketId,
   attendeeName,
+  onDone,
 }: {
   eventId: string;
   isManager: boolean;
+  /** Called after the result is dismissed, when this check was one step in
+   *  a longer job (an ID check off a scan result). */
+  onDone?: () => void;
   /** Present when this was opened from a scan result, which enables the
    *  name comparison and the "already used tonight" check. */
   ticketId?: string;
@@ -79,72 +83,53 @@ export function IdPanel({
   return (
     <>
       <div className="space-y-4">
-        <p className="border-2 border-white/10 bg-white/5 p-3 text-sm text-white/60">
-          We keep the name, date of birth and document number to check age and
-          entry bans, and delete it after 90 days unless there&apos;s a ban.
-        </p>
-
-        <div>
-          <p className="text-xs tracking-widest uppercase opacity-60">
-            Which document
-          </p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {ID_DOCUMENTS.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => setDocumentType(option.value)}
-                aria-pressed={documentType === option.value}
-                className={`flex h-12 items-center justify-center border-2 px-2 text-center text-sm font-semibold ${
-                  documentType === option.value
-                    ? "border-white bg-white text-black"
-                    : "border-white/20 bg-white/5 text-white/70"
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+        <div className="space-y-2">
+          <Eyebrow>Which document</Eyebrow>
+          <Chips
+            value={documentType}
+            onChange={setDocumentType}
+            options={ID_DOCUMENTS.map(
+              (option) => [option.value, option.label] as const,
+            )}
+            className="grid grid-cols-2 gap-2"
+            chipClassName="h-11 px-2 text-center leading-tight"
+          />
         </div>
 
-        <label className="block">
-          <span className="text-xs tracking-widest uppercase opacity-60">
-            Name, as printed
-          </span>
-          <Input
+        <IdField label="Name, as printed">
+          <input
             value={fullName}
             onChange={(event) => setFullName(event.target.value)}
             placeholder="Jane Anne Smith"
-            className="mt-1.5 h-12"
+            autoComplete="off"
+            autoCapitalize="words"
+            className={fieldClass}
           />
-        </label>
+        </IdField>
 
-        <label className="block">
-          <span className="text-xs tracking-widest uppercase opacity-60">
-            Date of birth — day/month/year
-          </span>
-          <Input
+        <IdField label="Date of birth, day/month/year">
+          <input
             value={birth}
             onChange={(event) => setBirth(event.target.value)}
             inputMode="numeric"
             placeholder="15/01/1990"
-            className="mt-1.5 h-12"
+            autoComplete="off"
+            className={fieldClass}
           />
-        </label>
+        </IdField>
 
-        <label className="block">
-          <span className="text-xs tracking-widest uppercase opacity-60">
-            Document number — optional, but it&apos;s how we know them again
-          </span>
-          <Input
+        <IdField label="Document number, optional">
+          <input
             value={documentNumber}
             onChange={(event) =>
               setDocumentNumber(event.target.value.toUpperCase())
             }
             placeholder="AB123456"
-            className="mt-1.5 h-12"
+            autoComplete="off"
+            className={fieldClass}
           />
-        </label>
+          <Caption>Optional, but it&apos;s how we know them again.</Caption>
+        </IdField>
 
         <PrimaryAction
           onClick={() => {
@@ -170,15 +155,24 @@ export function IdPanel({
         </PrimaryAction>
 
         {tally.data && tally.data.checked > 0 ? (
-          <p className="text-center text-xs text-white/40">
+          <Caption className="text-center tabular-nums">
             {tally.data.checked} ID
             {tally.data.checked === 1 ? "" : "s"} checked tonight
             {tally.data.underage > 0
               ? ` · ${tally.data.underage} underage`
               : ""}
             {tally.data.banned > 0 ? ` · ${tally.data.banned} banned` : ""}
-          </p>
+          </Caption>
         ) : null}
+
+        {/* IPP3: the person handing over the card is entitled to know what is
+            being taken and why, before it is taken. Staff can turn the screen
+            round. */}
+        <p className="pt-2 text-center text-[12px] leading-[17px] text-white/45">
+          We record the name, date of birth and document number from the ID to
+          check age and entry bans. It&apos;s deleted after 90 days unless
+          there&apos;s a ban.
+        </p>
       </div>
 
       {outcome ? (
@@ -188,10 +182,28 @@ export function IdPanel({
           ticketId={ticketId}
           attendeeName={attendeeName}
           isManager={isManager}
-          onDismiss={reset}
+          onDismiss={() => {
+            reset();
+            onDone?.();
+          }}
         />
       ) : null}
     </>
+  );
+}
+
+function IdField({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className="block space-y-1.5">
+      <Eyebrow>{label}</Eyebrow>
+      {children}
+    </label>
   );
 }
 

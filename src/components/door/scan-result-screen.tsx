@@ -1,16 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  AlertTriangle,
-  Ban,
-  BadgeCheck,
-  Check,
-  History,
-  Infinity as InfinityIcon,
-  RotateCcw,
-  X,
-} from "lucide-react";
+import { History } from "lucide-react";
 
 import {
   AccessBadge,
@@ -18,6 +9,8 @@ import {
   DenyReasonPicker,
   ExceptionAction,
   SafeAction,
+  SideAction,
+  resultPanelClass,
 } from "~/components/door/controls";
 import { TicketHistorySheet } from "~/components/door/ticket-timeline";
 import { formatTimeAgo } from "~/lib/ticketing/dates";
@@ -35,28 +28,27 @@ type ScanOutcome = RouterOutputs["door"]["scan"];
  * decide whether they're looking at a mistake or a shared screenshot.
  *
  * Every screen here obeys one rule: **the bottom button is always the harmless
- * one.** Next, Cancel, Back — whatever gets you out without changing anything
+ * one.** Next, Cancel, Back: whatever gets you out without changing anything
  * lives full-width at the bottom, in white, in the same place every time. It is
  * the button that gets tapped a few hundred times a night without being read,
  * so it must never be the button that lets a stranger in.
  *
- * Anything that changes a decision — admitting a duplicate, refusing entry —
- * sits above that, bordered rather than filled, and takes a second tap on a
- * screen that says what is about to happen. At arm's length in the dark, "hard
- * to do by accident" matters more than "quick".
+ * Anything that changes a decision (admitting a duplicate, refusing entry)
+ * sits above that, tinted or bordered rather than filled, and takes a second
+ * tap on a screen that says what is about to happen. At arm's length in the
+ * dark, "hard to do by accident" matters more than "quick".
+ *
+ * Drawn as the app draws it: the verdict huge in the heading face, the name in
+ * display type, panels with the site's notch.
  */
 
 const TONE = {
-  admitted: { bg: "bg-emerald-600", icon: Check, label: "IN" },
-  reentry: { bg: "bg-sky-600", icon: RotateCcw, label: "RE-ENTRY" },
-  duplicate: {
-    bg: "bg-amber-500",
-    icon: AlertTriangle,
-    label: "ALREADY ADMITTED",
-  },
-  denied: { bg: "bg-red-700", icon: Ban, label: "REFUSED" },
-  previouslyDenied: { bg: "bg-red-700", icon: Ban, label: "REFUSED EARLIER" },
-  rejected: { bg: "bg-red-700", icon: Ban, label: "NO ENTRY" },
+  admitted: { bg: "bg-success-solid", label: "IN" },
+  reentry: { bg: "bg-info-solid", label: "RE-ENTRY" },
+  duplicate: { bg: "bg-warning-solid", label: "ALREADY ADMITTED" },
+  denied: { bg: "bg-danger-solid", label: "REFUSED" },
+  previouslyDenied: { bg: "bg-danger-solid", label: "REFUSED EARLIER" },
+  rejected: { bg: "bg-danger-solid", label: "NO ENTRY" },
 } as const;
 
 function toneFor(result: ScanOutcome["result"]): keyof typeof TONE {
@@ -97,6 +89,7 @@ export function ScanResultScreen({
   onOverride,
   onDeny,
   onCheckId,
+  onFindOnList,
   canOverride,
   overriding,
   denying,
@@ -108,6 +101,12 @@ export function ScanResultScreen({
   onDeny: (reason: DenyReasonValue, note: string) => void;
   /** Hands the ticket to the ID tab. Absent where there is no ID panel. */
   onCheckId?: (ticketId: string, attendeeName: string | null) => void;
+  /**
+   * The way out when the code is the problem rather than the person: a
+   * smashed screen, a forwarded email, the wrong QR. Takes whatever name the
+   * scan knows straight into the list search.
+   */
+  onFindOnList?: (search: string) => void;
   /** Door managers only. */
   canOverride: boolean;
   overriding: boolean;
@@ -123,7 +122,6 @@ export function ScanResultScreen({
   }, [outcome]);
 
   const tone = TONE[toneFor(outcome.result)];
-  const Icon = tone.icon;
   const showDeny = canDeny(outcome);
   const showOverride = outcome.canOverride && canOverride;
 
@@ -163,94 +161,106 @@ export function ScanResultScreen({
     );
   }
 
+  const findQuery =
+    outcome.ticket?.attendeeName ??
+    outcome.ticket?.buyerName ??
+    outcome.ticket?.ticketNumber ??
+    "";
+
   return (
     <div
       className={`fixed inset-0 z-50 flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ${tone.bg} text-white`}
       role="alert"
       aria-live="assertive"
     >
-      <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 py-8 text-center [&>*:first-child]:mt-auto [&>*:last-child]:mb-auto">
-        <Icon className="size-20" aria-hidden />
-        <p className="mt-4 text-3xl font-black tracking-tight">{tone.label}</p>
-        <p className="mt-1 text-lg opacity-90">{outcome.message}</p>
+      {/* Scrolls rather than stretching: with a name, a badge, a duplicate
+          warning, a photo-ID line and an R18 flag all showing at once, a fixed
+          body runs straight under the buttons. */}
+      <div className="flex min-h-0 flex-1 flex-col items-center gap-2 overflow-y-auto px-6 py-6 text-center [&>*:first-child]:mt-auto [&>*:last-child]:mb-auto">
+        <p className="t-heading text-[clamp(2rem,13vw,3.25rem)] leading-[1.05]">
+          {tone.label}
+        </p>
 
         {/* Said before anything else about the ticket: a lifetime pass is the
             one kind of code that is right at every event, and staff who have
             never seen one need to know that is what they are looking at. */}
         {outcome.lifetime && (
-          <div className="mt-6">
-            <p className="inline-flex items-center gap-2 border-2 border-white bg-black/30 px-4 py-2 text-base font-black tracking-[0.14em] uppercase">
-              <InfinityIcon className="size-5" aria-hidden />
+          <div className="mt-3 flex flex-col items-center gap-1">
+            <p className="t-label rounded-full border-2 border-white bg-black/30 px-4 py-2 text-[13px]">
               Lifetime pass · {outcome.lifetime.number}
             </p>
             {!outcome.ticket && (
-              <p className="mt-2 text-2xl font-bold">
+              <p className="t-display mt-3 text-[28px] leading-[31px] normal-case">
                 {outcome.lifetime.holderName}
               </p>
             )}
           </div>
         )}
 
-        {outcome.ticket && (
-          <div className="mt-8 space-y-1">
-            {outcome.ticket.attendeeName && (
-              <p className="text-2xl font-bold">
-                {outcome.ticket.attendeeName}
-              </p>
-            )}
-            <p className="pt-1">
+        {outcome.ticket ? (
+          <>
+            <p className="t-display mt-3 text-[28px] leading-[31px] normal-case">
+              {outcome.ticket.attendeeName ?? "No name given"}
+            </p>
+            {/* On every result, admitted or not: the moment this matters most
+                is the one where the scan came back wrong. */}
+            <p className="mt-2">
               <AccessBadge level={outcome.ticket.accessLevel} />
             </p>
 
-            {/* On every result, admitted or not: the moment this matters most
-                is the one where the scan came back wrong. */}
+            {/* Who put them on the list. This is what a manager decides on
+                when a guest-list name comes back wrong. */}
             {outcome.ticket.invitedByName && (
-              <p className="pt-1 text-lg font-semibold">
+              <p className="mt-2 text-[17px]">
                 Invited by {outcome.ticket.invitedByName}
               </p>
             )}
 
-            <p className="pt-1 text-lg opacity-90">{outcome.ticket.tierName}</p>
-            <p className="text-sm opacity-70">
+            <p className="text-[17px] text-white/85">
+              {outcome.ticket.tierName}
+            </p>
+            <p className="font-mono text-[13px] text-white/60">
               {outcome.ticket.ticketNumber} · {outcome.ticket.positionInOrder}
               {outcome.ticket.isComp ? " · comp" : ""}
             </p>
             {!outcome.ticket.attendeeName && outcome.ticket.buyerName && (
-              <p className="text-sm opacity-70">
+              <p className="font-mono text-[13px] text-white/60">
                 Bought by {outcome.ticket.buyerName}
               </p>
             )}
+          </>
+        ) : (
+          <p className="text-[17px] text-white/85">{outcome.message}</p>
+        )}
 
-            {/* Without this the name above is decoration. A locked ticket is
-                one where the person holding it is supposed to be the person
-                named on it, and only the door can check that. */}
-            {outcome.ticket.nameLocked && outcome.ticket.attendeeName && (
-              <p className="mt-4 inline-flex items-center gap-2 border-2 border-white/40 bg-black/25 px-3 py-2 text-sm font-semibold">
-                <BadgeCheck className="size-4 shrink-0" aria-hidden />
-                Photo ID — this ticket is in the name of{" "}
-                {outcome.ticket.attendeeName}
+        {outcome.previousAdmission && (
+          <div className={`mt-4 ${resultPanelClass}`}>
+            <p className="t-label text-[12px]">Already scanned</p>
+            <p className="t-display mt-2 text-[20px] normal-case">
+              {formatTimeAgo(new Date(outcome.previousAdmission.at))}
+            </p>
+            <p className="mt-1 text-[15px] text-white/85">
+              {outcome.previousAdmission.deviceLabel
+                ? `On ${outcome.previousAdmission.deviceLabel}`
+                : "Scanned"}
+              {outcome.previousAdmission.scannedByName
+                ? ` by ${outcome.previousAdmission.scannedByName}`
+                : ""}
+            </p>
+            {outcome.previousAdmission.admissionCount > 1 && (
+              <p className="mt-1 text-[13px] text-white/75">
+                {outcome.previousAdmission.admissionCount} admissions on record
               </p>
             )}
-
-            {/* In the body rather than the action stack at the bottom: reading
-                a ticket's past changes nothing, and that stack is reserved for
-                the buttons that do. It is the first thing wanted when a scan
-                comes back wrong and somebody starts arguing about it. */}
-            <button
-              type="button"
-              onClick={() => setStep("history")}
-              className="mt-5 flex w-full items-center justify-center gap-2 border-2 border-white/40 bg-black/20 px-4 py-3 text-base font-semibold"
-            >
-              <History className="size-4" aria-hidden />
-              See this ticket&apos;s history
-            </button>
           </div>
         )}
 
         {outcome.previousDenial && (
-          <div className="mt-8 flex w-full justify-center">
+          <div className="mt-4 flex w-full justify-center">
             <DenialCard
-              heading={outcome.result === "DENIED" ? "Refused" : "Turned away"}
+              heading={
+                outcome.result === "DENIED" ? "Refused" : "Refused earlier"
+              }
               reason={outcome.previousDenial.reason}
               note={outcome.previousDenial.note}
               at={new Date(outcome.previousDenial.at)}
@@ -260,82 +270,89 @@ export function ScanResultScreen({
           </div>
         )}
 
-        {outcome.previousAdmission && (
-          <div className="mt-8 w-full max-w-sm border-2 border-black/20 bg-black/20 p-4">
-            <p className="text-xl font-bold">
-              {formatTimeAgo(new Date(outcome.previousAdmission.at))}
+        {/* Without this the name above is decoration. A locked ticket is one
+            where the person holding it is supposed to be the person named on
+            it, and only the door can check that. */}
+        {outcome.ticket?.nameLocked && outcome.ticket.attendeeName && (
+          <div className={`mt-4 border border-white/55 ${resultPanelClass}`}>
+            <p className="t-label text-[12px]">Photo ID</p>
+            <p className="mt-1.5 text-[15px] text-white/85">
+              This ticket is in the name of {outcome.ticket.attendeeName}
             </p>
-            <p className="mt-1 text-sm opacity-80">
-              {outcome.previousAdmission.deviceLabel
-                ? `Scanned on ${outcome.previousAdmission.deviceLabel}`
-                : "Scanned"}
-              {outcome.previousAdmission.scannedByName
-                ? ` by ${outcome.previousAdmission.scannedByName}`
-                : ""}
-            </p>
-            {outcome.previousAdmission.admissionCount > 1 && (
-              <p className="mt-1 text-sm opacity-80">
-                {outcome.previousAdmission.admissionCount} admissions on record
-              </p>
-            )}
           </div>
         )}
 
         {outcome.isR18 && outcome.admit && (
-          <p className="mt-8 border-2 border-black/30 bg-black/30 px-4 py-2 text-lg font-bold tracking-wide">
-            R18 — CHECK ID
-          </p>
+          <div className={`mt-4 border border-white/50 ${resultPanelClass}`}>
+            <p className="t-label text-[12px]">R18 · Check ID</p>
+          </div>
+        )}
+
+        {/* In the body rather than the action stack at the bottom: reading a
+            ticket's past changes nothing, and that stack is reserved for the
+            buttons that do. */}
+        {outcome.ticket && (
+          <button
+            type="button"
+            onClick={() => setStep("history")}
+            className="t-label mt-4 inline-flex items-center gap-2 rounded-full bg-black/20 px-4 py-2.5 text-[11px]"
+          >
+            <History className="size-3.5" aria-hidden />
+            Ticket history
+          </button>
         )}
       </div>
 
-      <div className="space-y-3 p-5 pb-8">
+      <div className="space-y-2 p-4 pb-6">
+        {showDeny && (
+          <ExceptionAction
+            variant="outline"
+            hint="Asks why, and records it against your name"
+            onClick={() => setStep("deny")}
+          >
+            Refuse entry
+          </ExceptionAction>
+        )}
+
         {showOverride && (
           <ExceptionAction
             hint={
               outcome.result === "PREVIOUSLY_DENIED"
                 ? "Overrides a refusal by another staff member"
-                : "This ticket has already been used"
+                : "Records an override against your name"
             }
             onClick={() => setStep("confirm-admit")}
           >
-            Admit anyway
-          </ExceptionAction>
-        )}
-
-        {showDeny && (
-          <ExceptionAction
-            hint="Turns this person away and blocks the ticket"
-            onClick={() => setStep("deny")}
-          >
-            Deny entry
+            Let them in anyway
           </ExceptionAction>
         )}
 
         {/* The prompts above tell staff to check ID; this is the button that
             lets them do it without losing the ticket they are standing on.
-            Offered for the two cases that ask for it — an R18 event, and a
-            ticket whose name is meant to be the person holding it — because a
+            Offered for the two cases that ask for it, an R18 event and a
+            ticket whose name is meant to be the person holding it, because a
             button on every scan is a button nobody reads. */}
         {onCheckId &&
           outcome.ticket &&
           (outcome.isR18 || outcome.ticket.nameLocked) && (
-            <button
-              type="button"
+            <SideAction
               onClick={() => {
                 const ticket = outcome.ticket;
                 if (ticket) onCheckId(ticket.id, ticket.attendeeName);
               }}
-              className="flex h-12 w-full items-center justify-center gap-2 border-2 border-white/35 text-sm font-black tracking-wide uppercase"
             >
-              <BadgeCheck className="size-4" aria-hidden />
               Check their ID
-            </button>
+            </SideAction>
           )}
 
-        <SafeAction onClick={onDismiss}>
-          <X className="size-5" aria-hidden />
-          Next
-        </SafeAction>
+        {onFindOnList && (
+          <SideAction onClick={() => onFindOnList(findQuery)}>
+            Find them on the list
+          </SideAction>
+        )}
+
+        {/* Always last, always white, always harmless. */}
+        <SafeAction onClick={onDismiss}>Next</SafeAction>
       </div>
     </div>
   );
@@ -363,12 +380,11 @@ function ConfirmAdmit({
   const refused = outcome.result === "PREVIOUSLY_DENIED";
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-amber-600 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white">
+    <div className="bg-warning-solid fixed inset-0 z-50 flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white">
       <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 py-8 text-center [&>*:first-child]:mt-auto [&>*:last-child]:mb-auto">
-        <AlertTriangle className="size-16" aria-hidden />
-        <p className="mt-4 text-3xl font-black tracking-tight">Admit anyway?</p>
+        <p className="t-heading text-[34px]">Admit anyway?</p>
 
-        <p className="mt-3 max-w-sm text-base opacity-90">
+        <p className="mt-4 max-w-sm text-[17px] text-white/90">
           {refused
             ? "Another staff member turned this person away. Letting them in now overrides that."
             : "This ticket has already been used to get in. If it's been shared, you're letting in a second person on one ticket."}
@@ -376,13 +392,13 @@ function ConfirmAdmit({
 
         {outcome.ticket && (
           <>
-            <p className="mt-6 text-lg font-bold">
+            <p className="t-display mt-6 text-[24px] normal-case">
               {outcome.ticket.attendeeName ??
                 outcome.ticket.buyerName ??
                 outcome.ticket.ticketNumber}
             </p>
             {outcome.ticket.invitedByName && (
-              <p className="mt-1 text-base opacity-80">
+              <p className="mt-1 text-[15px] text-white/80">
                 Invited by {outcome.ticket.invitedByName}
               </p>
             )}
@@ -403,11 +419,11 @@ function ConfirmAdmit({
         )}
 
         {outcome.previousAdmission && (
-          <div className="mt-6 w-full max-w-sm border-2 border-black/20 bg-black/20 p-4">
-            <p className="text-lg font-bold">
+          <div className={`mt-6 ${resultPanelClass}`}>
+            <p className="t-display text-[18px] normal-case">
               Admitted {formatTimeAgo(new Date(outcome.previousAdmission.at))}
             </p>
-            <p className="mt-1 text-sm opacity-80">
+            <p className="mt-1 text-[13px] text-white/75">
               {outcome.previousAdmission.scannedByName
                 ? `by ${outcome.previousAdmission.scannedByName}`
                 : "by an unknown scanner"}
@@ -418,7 +434,7 @@ function ConfirmAdmit({
           </div>
         )}
 
-        <p className="mt-6 text-sm opacity-80">
+        <p className="mt-6 text-[13px] text-white/80">
           This is recorded against your name.
         </p>
       </div>

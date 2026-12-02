@@ -90,7 +90,7 @@ export function PersonSheet({
             <p className="opacity-70">Couldn&apos;t load that ticket.</p>
           )}
         </div>
-        <div className="p-5 pb-8">
+        <div className="p-4 pb-6">
           <SafeAction onClick={onClose}>Close</SafeAction>
         </div>
       </Sheet>
@@ -126,9 +126,9 @@ export function PersonSheet({
 
   if (step === "confirm-revert") {
     return (
-      <div className="fixed inset-0 z-50 flex flex-col bg-amber-600 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white">
+      <div className="bg-warning-solid fixed inset-0 z-50 flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white">
         <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-          <p className="text-3xl font-black tracking-tight">Undo admission?</p>
+          <p className="t-heading text-[30px]">Undo admission?</p>
           <p className="mt-3 max-w-sm text-base opacity-90">
             {name ?? person.ticketNumber} goes back to not having arrived, and
             the headcount drops by one. Their ticket will scan clean again.
@@ -138,7 +138,7 @@ export function PersonSheet({
             keeps a reason on the ticket.
           </p>
         </div>
-        <div className="space-y-3 p-5 pb-8">
+        <div className="space-y-2 p-4 pb-6">
           <ExceptionAction
             onClick={() => revert.mutate({ eventId, ticketId: person.id })}
             disabled={revert.isPending}
@@ -166,9 +166,9 @@ export function PersonSheet({
    */
   if (step === "confirm-leave") {
     return (
-      <div className="fixed inset-0 z-50 flex flex-col bg-sky-700 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white">
+      <div className="bg-info-solid fixed inset-0 z-50 flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white">
         <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-          <p className="text-3xl font-black tracking-tight">Mark as left?</p>
+          <p className="t-heading text-[30px]">Mark as left?</p>
           <p className="mt-3 max-w-sm text-base opacity-90">
             {name ?? person.ticketNumber} comes off the headcount. Their ticket
             scans clean on the way back in
@@ -179,7 +179,7 @@ export function PersonSheet({
             that it never happened.
           </p>
         </div>
-        <div className="space-y-3 p-5 pb-8">
+        <div className="space-y-2 p-4 pb-6">
           <ExceptionAction
             onClick={() => depart.mutate({ eventId, ticketId: person.id })}
             disabled={depart.isPending}
@@ -200,9 +200,7 @@ export function PersonSheet({
   return (
     <Sheet>
       <div className="flex-1 overflow-y-auto px-6 py-8">
-        <p className="text-3xl font-black tracking-tight">
-          {name ?? "No name given"}
-        </p>
+        <p className="t-heading text-[30px]">{name ?? "No name given"}</p>
         <p className="mt-2">
           <AccessBadge level={person.accessLevel} />
         </p>
@@ -223,7 +221,7 @@ export function PersonSheet({
           <button
             type="button"
             onClick={() => setStep("party")}
-            className="mt-4 flex w-full max-w-sm items-center justify-center gap-2 border-2 border-white/20 px-4 py-3 text-base font-semibold transition-colors active:bg-white active:text-black"
+            className="t-label mt-4 flex w-full max-w-sm items-center justify-center gap-2 rounded-full border border-white/40 px-4 py-3 text-[12px]"
           >
             <Users className="size-4" aria-hidden />
             See the other {person.orderTicketCount - 1} on this order
@@ -231,12 +229,12 @@ export function PersonSheet({
         )}
 
         {person.nameLocked && person.attendeeName && (
-          <p className="mt-4 inline-flex items-center gap-2 border-2 border-white/30 px-3 py-2 text-sm font-semibold">
+          <p className="mt-4 inline-flex items-center gap-2 rounded-tr-2xl rounded-b-2xl border border-white/40 px-3 py-2 text-[13px] font-semibold">
             Photo ID — this ticket is in the name of {person.attendeeName}
           </p>
         )}
 
-        <dl className="mt-6 space-y-2 border-t-2 border-white/10 pt-5 text-sm">
+        <dl className="mt-6 space-y-2 border-t border-white/10 pt-5 text-[15px]">
           <Row label="Order" value={person.orderNumber} />
           {person.invitedByName && (
             <Row label="Invited by" value={person.invitedByName} />
@@ -264,8 +262,8 @@ export function PersonSheet({
               deviceLabel={person.denial.deviceLabel}
             />
           ) : isIn ? (
-            <div className="w-full max-w-sm border-2 border-emerald-500/40 bg-emerald-500/10 p-4">
-              <p className="text-xl font-bold text-emerald-200">
+            <div className="border-success/40 bg-success-soft w-full max-w-sm rounded-tr-2xl rounded-b-2xl border p-4">
+              <p className="t-display text-success text-[20px] normal-case">
                 In {formatTimeAgo(new Date(person.admittedAt!))}
               </p>
               <p className="mt-1 text-sm opacity-80">
@@ -281,8 +279,8 @@ export function PersonSheet({
               )}
             </div>
           ) : person.departedAt ? (
-            <div className="w-full max-w-sm border-2 border-sky-500/40 bg-sky-500/10 p-4">
-              <p className="text-xl font-bold text-sky-200">
+            <div className="border-info/40 bg-info-soft w-full max-w-sm rounded-tr-2xl rounded-b-2xl border p-4">
+              <p className="t-display text-info text-[20px] normal-case">
                 Left {formatTimeAgo(new Date(person.departedAt))}
               </p>
               <p className="mt-1 text-sm opacity-80">
@@ -299,8 +297,8 @@ export function PersonSheet({
               </p>
             </div>
           ) : (
-            <div className="w-full max-w-sm border-2 border-white/15 bg-white/5 p-4">
-              <p className="text-xl font-bold">Not arrived</p>
+            <div className="w-full max-w-sm rounded-tr-2xl rounded-b-2xl border border-white/10 bg-white/[0.04] p-4">
+              <p className="t-display text-[20px] normal-case">Not arrived</p>
               <p className="mt-1 text-sm opacity-70">
                 No scan against this ticket yet.
               </p>
@@ -309,7 +307,7 @@ export function PersonSheet({
         </div>
 
         {person.isR18 && (
-          <p className="mt-6 inline-block border-2 border-red-500/40 bg-red-500/10 px-3 py-1.5 text-sm font-bold text-red-200">
+          <p className="bg-danger-soft text-danger mt-6 inline-block rounded-md px-3 py-1.5 text-[13px] font-bold">
             R18 — CHECK ID
           </p>
         )}
@@ -323,7 +321,7 @@ export function PersonSheet({
         />
       </div>
 
-      <div className="space-y-3 p-5 pb-8">
+      <div className="space-y-2 p-4 pb-6">
         {!isIn && (
           <PrimaryAction onClick={() => onAdmit(person.ticketNumber)}>
             {person.denial
@@ -371,7 +369,7 @@ export function PersonSheet({
 
 function Sheet({ children }: { children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-neutral-900 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white">
+    <div className="fixed inset-0 z-50 flex flex-col bg-black pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white">
       {children}
     </div>
   );

@@ -58,7 +58,7 @@ export function TicketTimeline({
 
   return (
     <>
-      <ul className="divide-y-2 divide-white/5 border-2 border-white/10">
+      <ul className="divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-white/[0.04]">
         {entries.map((entry) => {
           const at = new Date(entry.at);
           return (
@@ -114,8 +114,8 @@ export function TicketTimelineSection({
   total?: number;
 }) {
   return (
-    <div className="mt-8 border-t-2 border-white/10 pt-5">
-      <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.2em] text-white/40 uppercase">
+    <div className="mt-8 border-t border-white/10 pt-5">
+      <p className="t-label flex items-center gap-2 text-[10px] text-white/45">
         <History className="size-3.5" aria-hidden />
         History
       </p>
@@ -147,7 +147,7 @@ export function TicketHistorySheet({
   const person = detail.data;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-neutral-900 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white">
+    <div className="fixed inset-0 z-50 flex flex-col bg-black pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white">
       <div className="flex-1 overflow-y-auto px-5 py-6">
         {detail.isPending ? (
           <div className="flex justify-center py-16">
@@ -159,7 +159,7 @@ export function TicketHistorySheet({
           </p>
         ) : (
           <>
-            <p className="text-2xl font-bold">
+            <p className="t-display text-[26px] normal-case">
               {person.attendeeName ?? person.buyerName ?? "No name given"}
             </p>
             <p className="mt-1 font-mono text-sm opacity-60">
@@ -173,7 +173,7 @@ export function TicketHistorySheet({
         )}
       </div>
 
-      <div className="p-5 pb-8">
+      <div className="p-4 pb-6">
         <SafeAction onClick={onBack}>Back</SafeAction>
       </div>
     </div>

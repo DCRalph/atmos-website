@@ -1,8 +1,11 @@
+import "~/styles/site.css";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import type { Metadata, Viewport } from "next";
 
 import { ImpersonationBar } from "~/components/impersonation-bar";
+import { siteFontVariables } from "~/lib/site-fonts";
+import { cn } from "~/lib/utils";
 import { auth } from "~/server/auth";
 import { redirectToLogin } from "~/server/auth-session";
 import { db } from "~/server/db";
@@ -28,6 +31,11 @@ export const viewport: Viewport = {
 /**
  * The scanner runs outside the site chrome entirely: no nav, no footer, no
  * menu rail. One job, one screen, big targets.
+ *
+ * Drawn in the site's design system (`.site`), which is the one the iOS app's
+ * door uses too, so the two doors look and work the same. `dark` points the
+ * status tokens (`text-success`, `bg-danger-soft`) at their bright values,
+ * because this surface is black whatever the system theme says.
  */
 export default async function DoorLayout({
   children,
@@ -60,7 +68,7 @@ export default async function DoorLayout({
   }
 
   return (
-    <div className="min-h-dvh bg-black text-white select-none">
+    <div className={cn("site dark min-h-dvh select-none", siteFontVariables)}>
       {session.session.impersonatedBy && (
         <ImpersonationBar user={session.user} />
       )}

@@ -1,14 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  CameraOff,
-  FlashlightIcon,
-  RefreshCw,
-  SwitchCamera,
-} from "lucide-react";
+import { CameraOff, RefreshCw } from "lucide-react";
 
-import { Button } from "~/components/ui/button";
+import { Button } from "~/components/site/ui";
+import { cn } from "~/lib/utils";
 
 /**
  * Camera QR scanning.
@@ -28,6 +24,10 @@ import { Button } from "~/components/ui/button";
  * stream is slow, flickers, and sometimes just doesn't come back. Nothing in
  * here may depend on a prop that changes per render; the callback is read
  * through a ref instead.
+ *
+ * It fills whatever it is placed in: the whole screen on the scan tab, a
+ * rounded viewfinder on the check tab. The aim marks and the controls around
+ * it belong to the caller, as they do in the app.
  */
 
 /** Ignore repeats of the same code for this long, so one badge isn't scanned 8 times. */
@@ -48,18 +48,25 @@ type QrScannerInstance = {
   start: () => Promise<void>;
   stop: () => void;
   destroy: () => void;
-  setCamera: (facingMode: "environment" | "user") => Promise<void>;
   hasFlash: () => Promise<boolean>;
-  toggleFlash: () => Promise<void>;
+  turnFlashOn: () => Promise<void>;
+  turnFlashOff: () => Promise<void>;
 };
 
 export function CameraScanner({
   onScan,
   paused,
+  torch = false,
+  onTorchAvailable,
+  className,
 }: {
   onScan: (token: string) => void;
   /** Freezes decoding while a result is on screen. */
   paused: boolean;
+  torch?: boolean;
+  /** Told once the camera is up whether this one has a torch at all. */
+  onTorchAvailable?: (available: boolean) => void;
+  className?: string;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const scannerRef = useRef<QrScannerInstance | null>(null);
@@ -76,9 +83,9 @@ export function CameraScanner({
   pausedRef.current = paused;
 
   const [error, setError] = useState<string | null>(null);
-  const [hasFlash, setHasFlash] = useState(false);
   const [ready, setReady] = useState(false);
-  const [facing, setFacing] = useState<"environment" | "user">("environment");
+  const onTorchAvailableRef = useRef(onTorchAvailable);
+  onTorchAvailableRef.current = onTorchAvailable;
   const [attempt, setAttempt] = useState(0);
 
   // Restart the suppression window when a result clears, rather than letting
@@ -136,8 +143,9 @@ export function CameraScanner({
           },
           {
             preferredCamera: "environment",
-            highlightScanRegion: true,
-            highlightCodeOutline: true,
+            // The caller draws its own aim marks.
+            highlightScanRegion: false,
+            highlightCodeOutline: false,
             // A door is a fixed distance; a smaller scan region decodes faster.
             maxScansPerSecond: 8,
             returnDetailedScanResult: true,
@@ -149,7 +157,9 @@ export function CameraScanner({
         if (cancelled) return;
 
         setReady(true);
-        setHasFlash(await instance.hasFlash().catch(() => false));
+        onTorchAvailableRef.current?.(
+          await instance.hasFlash().catch(() => false),
+        );
       } catch (cause) {
         if (cancelled) return;
         setError(
@@ -177,78 +187,56 @@ export function CameraScanner({
     function onVisible() {
       if (document.visibilityState !== "visible") return;
       const video = videoRef.current;
-      if (video && video.readyState === 0) restart();
+      if (video?.readyState === 0) restart();
     }
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [restart]);
 
+  // Follows the prop, and comes back on after a restart if it was on.
+  useEffect(() => {
+    const scanner = scannerRef.current;
+    if (!ready || !scanner) return;
+    void (torch ? scanner.turnFlashOn() : scanner.turnFlashOff()).catch(
+      () => undefined,
+    );
+  }, [torch, ready]);
+
   if (error) {
     return (
-      <div className="flex flex-col items-center gap-3 border-2 border-white/10 bg-black p-8 text-center">
-        <CameraOff className="size-8 text-white/40" aria-hidden />
-        <p className="text-sm text-white/60">{error}</p>
-        <Button type="button" variant="secondary" onClick={restart}>
+      <div
+        className={cn(
+          "flex flex-col items-center justify-center gap-3 bg-black p-8 text-center",
+          className,
+        )}
+      >
+        <CameraOff className="size-8 text-white/45" aria-hidden />
+        <p className="text-[15px] text-white/65">{error}</p>
+        <Button variant="outline" onClick={restart}>
           <RefreshCw className="size-4" aria-hidden />
           Restart camera
         </Button>
-        <p className="text-xs text-white/40">
-          Manual entry and the door list still work.
+        <p className="text-[13px] text-white/45">
+          Typing the number and the door list still work.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="relative overflow-hidden border-2 border-white/10 bg-black">
+    <div className={cn("relative overflow-hidden bg-black", className)}>
       <video
         ref={videoRef}
-        className="aspect-square w-full object-cover"
+        className="absolute inset-0 size-full object-cover"
         playsInline
         muted
       />
 
       {!ready && (
-        <div className="absolute inset-0 grid place-items-center bg-black/80 text-sm text-white/50">
+        <div className="absolute inset-0 grid place-items-center bg-black/80 text-[13px] text-white/45">
           Starting camera…
         </div>
       )}
-
-      <div className="absolute right-3 bottom-3 flex gap-2">
-        {hasFlash && (
-          <Button
-            type="button"
-            size="icon"
-            variant="secondary"
-            aria-label="Toggle torch"
-            onClick={() => void scannerRef.current?.toggleFlash()}
-          >
-            <FlashlightIcon className="size-4" />
-          </Button>
-        )}
-        <Button
-          type="button"
-          size="icon"
-          variant="secondary"
-          aria-label="Switch camera"
-          onClick={() => {
-            const next = facing === "environment" ? "user" : "environment";
-            setFacing(next);
-            void scannerRef.current?.setCamera(next);
-          }}
-        >
-          <SwitchCamera className="size-4" />
-        </Button>
-        <Button
-          type="button"
-          size="icon"
-          variant="secondary"
-          aria-label="Restart camera"
-          onClick={restart}
-        >
-          <RefreshCw className="size-4" />
-        </Button>
-      </div>
     </div>
   );
 }

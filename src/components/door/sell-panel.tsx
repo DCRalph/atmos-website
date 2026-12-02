@@ -1,34 +1,35 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  AlertTriangle,
-  Banknote,
-  CreditCard,
-  Gift,
-  Loader2,
-  Minus,
-  Plus,
-} from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { api } from "~/trpc/react";
-import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
-import { Label } from "~/components/ui/label";
-import { Skeleton } from "~/components/ui/skeleton";
+import { Button } from "~/components/site/ui";
+import {
+  Caption,
+  Chips,
+  Eyebrow,
+  Loading,
+  Notice,
+  Pill,
+  cardClass,
+  fieldClass,
+} from "~/components/door/ui";
 import { formatNZD } from "~/lib/ticketing/money";
 import { useAccessLevels } from "~/hooks/use-access-levels";
+import { cn } from "~/lib/utils";
 
 type PaymentMethod = "CASH" | "TERMINAL";
 
+/** Rows rather than chips, as in the app, so each can say what it records. */
 const METHODS = [
-  { value: "CASH", label: "Cash", icon: Banknote },
-  { value: "TERMINAL", label: "Card", icon: CreditCard },
+  { value: "CASH", label: "Cash", hint: "Recorded as already paid" },
+  { value: "TERMINAL", label: "Eftpos", hint: "Recorded as already paid" },
 ] as const satisfies readonly {
   value: PaymentMethod;
   label: string;
-  icon: typeof Banknote;
+  hint: string;
 }[];
 
 /**
@@ -57,31 +58,18 @@ export function SellPanel({
   const [mode, setMode] = useState<"SELL" | "COMP">("SELL");
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {isManager && (
-        <div className="grid grid-cols-2 gap-2">
-          {(
-            [
-              { value: "SELL", label: "Sell" },
-              { value: "COMP", label: "Comp" },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.value}
-              type="button"
-              onClick={() => setMode(tab.value)}
-              aria-pressed={mode === tab.value}
-              className={`flex h-12 items-center justify-center gap-2 border-2 text-sm font-semibold transition-colors ${
-                mode === tab.value
-                  ? "border-white bg-white text-black"
-                  : "border-white/15 text-white/60"
-              }`}
-            >
-              {tab.value === "COMP" && <Gift className="size-4" aria-hidden />}
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        <Chips
+          value={mode}
+          onChange={setMode}
+          options={[
+            ["SELL", "Sell"],
+            ["COMP", "Comp"],
+          ]}
+          className="grid grid-cols-2 gap-2"
+          chipClassName="h-12 text-[12px]"
+        />
       )}
 
       {mode === "COMP" ? (
@@ -162,7 +150,7 @@ function SellForm({
     return <Receipt receipt={receipt} onDone={() => setReceipt(null)} />;
   }
 
-  if (tiers.isPending) return <Skeleton className="h-64 w-full" />;
+  if (tiers.isPending) return <Loading />;
 
   const available = (tiers.data ?? []).filter((tier) => tier.remaining > 0);
   // The door allocation: tickets held back for the door in door-only tiers.
@@ -172,161 +160,131 @@ function SellForm({
     0,
   );
 
-  return (
-    <div className="space-y-5">
-      {doorTiers.length > 0 ? (
-        <p className="flex items-center justify-between border-2 border-white/10 px-3.5 py-2.5 text-sm">
-          <span className="text-xs tracking-[0.14em] text-white/40 uppercase">
-            Door allocation
-          </span>
-          <span
-            className={
-              doorLeft > 0 ? "tabular-nums" : "text-amber-400 tabular-nums"
-            }
-          >
-            {doorLeft === 1 ? "1 ticket left" : `${doorLeft} tickets left`}
-          </span>
-        </p>
-      ) : null}
-      {available.length === 0 ? (
-        <p className="border-2 border-white/10 p-6 text-center text-sm text-white/40">
-          {doorTiers.length > 0
-            ? "The door allocation is sold out."
-            : "Nothing left to sell — every tier is out of stock."}
-        </p>
-      ) : (
-        <ul className="divide-y-2 divide-white/5 border-2 border-white/10">
-          {available.map((tier) => {
-            const quantity = quantities[tier.id] ?? 0;
-            return (
-              <li key={tier.id} className="flex items-center gap-3 p-3.5">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{tier.name}</p>
-                  <p className="text-xs text-white/40">
-                    {tier.priceCents === 0
-                      ? "Free"
-                      : formatNZD(tier.priceCents)}{" "}
-                    {tier.groupSize > 1 ? `· group of ${tier.groupSize} ` : ""}·{" "}
-                    {tier.remaining} left
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="outline"
-                    aria-label={`One fewer ${tier.name}`}
-                    disabled={quantity === 0}
-                    onClick={() =>
-                      setQuantities((current) => ({
-                        ...current,
-                        [tier.id]: quantity - 1,
-                      }))
-                    }
-                  >
-                    <Minus className="size-4" />
-                  </Button>
-                  <span
-                    className="w-8 text-center tabular-nums"
-                    aria-live="polite"
-                    aria-label={`${quantity} ${tier.name}`}
-                  >
-                    {quantity}
-                  </span>
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="outline"
-                    aria-label={`One more ${tier.name}`}
-                    disabled={quantity >= Math.min(tier.remaining, 20)}
-                    onClick={() =>
-                      setQuantities((current) => ({
-                        ...current,
-                        [tier.id]: quantity + 1,
-                      }))
-                    }
-                  >
-                    <Plus className="size-4" />
-                  </Button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+  if (available.length === 0) {
+    return doorTiers.length > 0 ? (
+      <Notice
+        title="Door allocation sold out"
+        detail="Every ticket held back for the door has gone."
+      />
+    ) : (
+      <Notice title="Nothing left to sell" detail="Every tier is out." />
+    );
+  }
 
+  return (
+    <div className="space-y-4">
+      {doorTiers.length > 0 ? (
+        <div className="flex items-center gap-2">
+          <Pill tone={doorLeft > 0 ? "accent" : "warn"}>Door allocation</Pill>
+          <Caption className="tabular-nums">
+            {doorLeft === 1 ? "1 ticket left" : `${doorLeft} tickets left`}
+          </Caption>
+        </div>
+      ) : null}
+
+      <ul className="space-y-2">
+        {available.map((tier) => {
+          const quantity = quantities[tier.id] ?? 0;
+          return (
+            <li
+              key={tier.id}
+              className={cn(cardClass, "flex items-center gap-3 p-3")}
+            >
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[15px] font-semibold">
+                  {tier.name}
+                </p>
+                <Caption>
+                  {tier.priceCents === 0 ? "Free" : formatNZD(tier.priceCents)}{" "}
+                  {tier.groupSize > 1 ? `· group of ${tier.groupSize} ` : ""}·{" "}
+                  {tier.remaining} left
+                </Caption>
+              </div>
+              <Stepper
+                name={tier.name}
+                value={quantity}
+                max={Math.min(tier.remaining, 20)}
+                onChange={(next) =>
+                  setQuantities((current) => ({ ...current, [tier.id]: next }))
+                }
+              />
+            </li>
+          );
+        })}
+      </ul>
+
+      {/* Pinned rather than scrolled, as in the app: an event with a dozen
+          tiers must not push the way to take the money under the fold. */}
       {ticketCount > 0 && (
-        <div className="space-y-5 border-t-2 border-white/10 pt-5">
-          <div>
-            <p className="text-xs tracking-[0.14em] text-white/40 uppercase">
-              How did they pay?
-            </p>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              {METHODS.map((entry) => {
-                const Icon = entry.icon;
-                const active = method === entry.value;
-                return (
-                  <button
-                    key={entry.value}
-                    type="button"
-                    onClick={() => setMethod(entry.value)}
-                    aria-pressed={active}
-                    className={`flex h-14 items-center justify-center gap-2 border-2 text-sm font-semibold transition-colors ${
-                      active
-                        ? "border-white bg-white text-black"
-                        : "border-white/15 text-white/60"
-                    }`}
+        <div className="sticky bottom-0 -mx-4 space-y-3 border-t-2 border-white/10 bg-black px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
+          <Eyebrow>How are they paying?</Eyebrow>
+          <div className="space-y-2">
+            {METHODS.map((entry) => {
+              const active = method === entry.value;
+              return (
+                <button
+                  key={entry.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setMethod(entry.value)}
+                  className={cn(
+                    "flex min-h-13 w-full flex-col justify-center rounded-md border-2 px-3 py-2 text-left transition-colors duration-200",
+                    active
+                      ? "border-white bg-white text-black"
+                      : "border-white/10 text-white",
+                  )}
+                >
+                  <span className="text-[15px] font-bold">{entry.label}</span>
+                  <span
+                    className={cn(
+                      "text-[12px]",
+                      active ? "text-black/60" : "text-white/45",
+                    )}
                   >
-                    <Icon className="size-4" aria-hidden />
-                    {entry.label}
-                  </button>
-                );
-              })}
-            </div>
+                    {entry.hint}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="flex items-baseline justify-between border-y-2 border-white/10 py-3 text-lg font-bold">
+          <div className="flex items-baseline justify-between border-y-2 border-white/10 py-3 text-[15px] font-bold">
             <span>
               {ticketCount === 1 ? "1 ticket" : `${ticketCount} tickets`}
             </span>
             <span className="tabular-nums">{formatNZD(totalCents)}</span>
           </div>
 
-          <details className="text-sm">
-            <summary className="cursor-pointer text-white/50">
+          <details className="text-[13px]">
+            <summary className="cursor-pointer text-white/45">
               Email them a copy (optional)
             </summary>
-            <div className="mt-3 space-y-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="sale-name">Name</Label>
-                <Input
-                  id="sale-name"
-                  value={buyerName}
-                  onChange={(e) => setBuyerName(e.target.value)}
-                  className="h-12 bg-white/5"
-                  autoComplete="off"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="sale-email">Email</Label>
-                <Input
-                  id="sale-email"
-                  type="email"
-                  value={buyerEmail}
-                  onChange={(e) => setBuyerEmail(e.target.value)}
-                  className="h-12 bg-white/5"
-                  autoComplete="off"
-                />
-              </div>
+            <div className="mt-3 space-y-2">
+              <input
+                aria-label="Name"
+                placeholder="Name"
+                value={buyerName}
+                onChange={(e) => setBuyerName(e.target.value)}
+                className={fieldClass}
+                autoComplete="off"
+              />
+              <input
+                aria-label="Email"
+                placeholder="Email"
+                type="email"
+                value={buyerEmail}
+                onChange={(e) => setBuyerEmail(e.target.value)}
+                className={fieldClass}
+                autoComplete="off"
+              />
             </div>
           </details>
 
           <AdmitNow checked={admitNow} onChange={setAdmitNow} />
 
           <Button
-            type="button"
-            size="lg"
-            className="h-16 w-full text-base"
+            className="w-full"
             disabled={sell.isPending}
             onClick={() =>
               sell.mutate({
@@ -340,16 +298,57 @@ function SellForm({
               })
             }
           >
-            {sell.isPending ? (
-              <>
-                <Loader2 className="size-4 animate-spin" /> Issuing…
-              </>
-            ) : (
-              `Took ${formatNZD(totalCents)} — issue ${ticketCount === 1 ? "ticket" : "tickets"}`
-            )}
+            {sell.isPending
+              ? "Issuing…"
+              : `Took ${formatNZD(totalCents)}, issue ${ticketCount === 1 ? "ticket" : "tickets"}`}
           </Button>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Minus, count, plus. Capped at what's left, or 20, whichever is lower. */
+function Stepper({
+  name,
+  value,
+  max,
+  onChange,
+}: {
+  name: string;
+  value: number;
+  max: number;
+  onChange: (next: number) => void;
+}) {
+  const step =
+    "grid size-10 place-items-center rounded-md border-2 border-white/20 disabled:opacity-35";
+  return (
+    <div className="flex shrink-0 items-center gap-2">
+      <button
+        type="button"
+        aria-label={`One fewer ${name}`}
+        disabled={value === 0}
+        onClick={() => onChange(Math.max(0, value - 1))}
+        className={step}
+      >
+        <Minus className="size-4" strokeWidth={3} />
+      </button>
+      <span
+        className="min-w-7 text-center text-[17px] font-bold tabular-nums"
+        aria-live="polite"
+        aria-label={`${value} ${name}`}
+      >
+        {value}
+      </span>
+      <button
+        type="button"
+        aria-label={`One more ${name}`}
+        disabled={value >= max}
+        onClick={() => onChange(Math.min(max, value + 1))}
+        className={step}
+      >
+        <Plus className="size-4" strokeWidth={3} />
+      </button>
     </div>
   );
 }
@@ -423,32 +422,15 @@ function CompForm({
 
   if (overage) {
     return (
-      <div className="space-y-4 border-2 border-amber-500/40 bg-amber-500/10 p-5">
-        <p className="flex items-center gap-2 text-lg font-bold text-amber-100">
-          <AlertTriangle className="size-5" aria-hidden />
-          Over the line
-        </p>
-        <p className="text-sm text-amber-100/80">{overage}</p>
+      <div className="bg-warning-soft space-y-4 rounded-tr-2xl rounded-b-2xl p-5">
+        <p className="t-display text-warning text-[17px]">Over the line</p>
+        <p className="text-[15px] text-white/85">{overage}</p>
         <div className="grid grid-cols-2 gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            className="h-14"
-            onClick={() => setOverage(null)}
-          >
+          <Button variant="outline" onClick={() => setOverage(null)}>
             Cancel
           </Button>
-          <Button
-            type="button"
-            className="h-14"
-            disabled={comp.isPending}
-            onClick={() => submit(true)}
-          >
-            {comp.isPending ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              "Comp anyway"
-            )}
+          <Button disabled={comp.isPending} onClick={() => submit(true)}>
+            {comp.isPending ? "Issuing…" : "Comp anyway"}
           </Button>
         </div>
       </div>
@@ -456,86 +438,62 @@ function CompForm({
   }
 
   return (
-    <div className="space-y-5">
-      <div className="space-y-1.5">
-        <Label htmlFor="comp-name">Who&apos;s it for</Label>
-        <Input
-          id="comp-name"
+    <div className="space-y-4">
+      <label className="block space-y-1.5">
+        <Eyebrow>Who&apos;s it for</Eyebrow>
+        <input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="h-12 bg-white/5"
+          className={fieldClass}
           placeholder="Name on the door"
           autoComplete="off"
         />
-        <p className="text-xs text-white/40">
-          Goes on the ticket for good — it&apos;s what you check their ID
+        <Caption>
+          Goes on the ticket for good. It&apos;s what you check their ID
           against.
-        </p>
+        </Caption>
+      </label>
+
+      <div className="space-y-2">
+        <Eyebrow>What does it get them past?</Eyebrow>
+        <Chips
+          value={level}
+          onChange={setLevel}
+          options={levels.active.map(
+            (option) => [option.code, option.short] as const,
+          )}
+          className="grid grid-cols-3 gap-2"
+          chipClassName="h-12 text-[12px]"
+        />
       </div>
 
-      <div>
-        <p className="text-xs tracking-[0.14em] text-white/40 uppercase">
-          What does it get them past?
-        </p>
-        <div className="mt-2 grid grid-cols-3 gap-2">
-          {levels.active.map((option) => {
-            const active = level === option.code;
-            return (
-              <button
-                key={option.code}
-                type="button"
-                onClick={() => setLevel(option.code)}
-                aria-pressed={active}
-                className={`flex h-14 items-center justify-center border-2 text-sm font-semibold transition-colors ${
-                  active
-                    ? "border-white bg-white text-black"
-                    : "border-white/15 text-white/60"
-                }`}
-              >
-                {option.short}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <details className="text-sm">
-        <summary className="cursor-pointer text-white/50">
+      <details className="text-[13px]">
+        <summary className="cursor-pointer text-white/45">
           Email it to them (optional)
         </summary>
-        <div className="mt-3 space-y-1.5">
-          <Label htmlFor="comp-email">Email</Label>
-          <Input
-            id="comp-email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="h-12 bg-white/5"
-            autoComplete="off"
-          />
-        </div>
+        <input
+          aria-label="Email"
+          placeholder="Email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className={cn(fieldClass, "mt-3")}
+          autoComplete="off"
+        />
       </details>
 
       <AdmitNow checked={admitNow} onChange={setAdmitNow} />
 
-      <p className="text-xs text-amber-300">
-        Comped — no money taken, and it&apos;s logged against your name.
-      </p>
+      <Caption className="text-warning">
+        Comped: no money taken, and it&apos;s logged against your name.
+      </Caption>
 
       <Button
-        type="button"
-        size="lg"
-        className="h-16 w-full text-base"
+        className="w-full"
         disabled={comp.isPending || name.trim().length === 0}
         onClick={() => submit(false)}
       >
-        {comp.isPending ? (
-          <>
-            <Loader2 className="size-4 animate-spin" /> Issuing…
-          </>
-        ) : (
-          "Comp a ticket"
-        )}
+        {comp.isPending ? "Issuing…" : "Comp a ticket"}
       </Button>
     </div>
   );
@@ -549,7 +507,7 @@ function AdmitNow({
   onChange: (value: boolean) => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2 text-sm text-white/60">
+    <label className="flex cursor-pointer items-center gap-2 text-[15px] text-white/65">
       <input
         type="checkbox"
         checked={checked}
@@ -574,28 +532,14 @@ function Receipt({
   onDone: () => void;
 }) {
   return (
-    <div className="border-2 border-emerald-500/40 bg-emerald-500/10 p-6 text-center">
-      <p className="text-2xl font-black tracking-tight text-emerald-100">
-        {receipt.heading}
-      </p>
-      <p className="mt-2 text-sm text-emerald-100/80">{receipt.detail}</p>
-      <p className="mt-1 font-mono text-xs text-emerald-100/60">
-        {receipt.reference}
-      </p>
-      <p className="mt-4 text-sm text-emerald-100/70">
-        {receipt.admitted
-          ? "They're counted as inside. Find them in the list if that was wrong."
-          : "Not admitted yet — scan them or admit from the list."}
-      </p>
-
-      <Button
-        type="button"
-        size="lg"
-        className="mt-6 h-14 w-full text-base"
-        onClick={onDone}
-      >
-        Next
-      </Button>
-    </div>
+    <Notice
+      title={receipt.heading}
+      detail={`${receipt.detail} · ${receipt.reference}. ${
+        receipt.admitted
+          ? "They're counted as inside."
+          : "Not admitted yet. Scan them or admit from the list."
+      }`}
+      action={<Button onClick={onDone}>Next</Button>}
+    />
   );
 }
