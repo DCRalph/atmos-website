@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import * as Haptics from "expo-haptics";
 import * as SecureStore from "expo-secure-store";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -9,6 +15,7 @@ import { Minus } from "lucide-react-native";
 import {
   doorAdjustmentLabel,
   doorDiscountCents,
+  doorSaleTotalCents,
   formatDollars,
   type DoorAdjustment,
   type DoorDiscount,
@@ -17,7 +24,14 @@ import { api } from "@/lib/api";
 import { useDoorSummary } from "@/lib/door";
 import { labelArg, useDeviceLabel } from "@/lib/device-label";
 import { useTapToPay } from "@/lib/tap-to-pay";
-import { colors, fonts, keepIPhoneCase, radius, space, type } from "@/lib/theme";
+import {
+  colors,
+  fonts,
+  keepIPhoneCase,
+  radius,
+  space,
+  type,
+} from "@/lib/theme";
 import { Button, Caption, Loading, Notice, Pill } from "@/components/ui";
 import { useDoorHeaderSpace } from "@/components/door/door-header";
 import { TapToPaySheet } from "@/components/door/tap-to-pay";
@@ -78,6 +92,9 @@ export default function SellScreen() {
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [discount, setDiscount] = useState<DoorDiscount | null>(null);
   const [editingDiscount, setEditingDiscount] = useState(false);
+  /** The Custom amount tile's price, which stands in for the whole cart. */
+  const [customPrice, setCustomPrice] = useState<DoorDiscount | null>(null);
+  const [editingCustom, setEditingCustom] = useState(false);
   const [method, setMethod] = usePaymentMethod();
   const [done, setDone] = useState<{
     heading: string;
@@ -94,38 +111,59 @@ export default function SellScreen() {
   const utils = api.useUtils();
   const isManager = summary.data?.isManager ?? false;
 
-  const lines = useMemo(
+  const tierById = useMemo(
+    () => new Map((tiers.data ?? []).map((tier) => [tier.id, tier])),
+    [tiers.data],
+  );
+  const available = (tiers.data ?? []).filter((tier) => tier.remaining > 0);
+  /**
+   * The ticket a Custom amount sale is issued as: the cheapest paid single
+   * ticket, or any single one. It only decides which stock it comes out of;
+   * the price is whatever the door typed.
+   */
+  const customTier =
+    available.find((tier) => tier.groupSize === 1 && tier.priceCents > 0) ??
+    available.find((tier) => tier.groupSize === 1);
+
+  const cart = useMemo(
     () =>
       Object.entries(quantities)
         .filter(([, quantity]) => quantity > 0)
         .map(([tierId, quantity]) => ({ tierId, quantity })),
     [quantities],
   );
+  // A Custom amount replaces the cart: it is one ticket at its own price.
+  const custom = customPrice && customTier ? customPrice : null;
+  const lines =
+    custom && customTier ? [{ tierId: customTier.id, quantity: 1 }] : cart;
 
-  const tierById = useMemo(
-    () => new Map((tiers.data ?? []).map((tier) => [tier.id, tier])),
-    [tiers.data],
-  );
   const subtotalCents = lines.reduce(
-    (sum, line) => sum + (tierById.get(line.tierId)?.priceCents ?? 0) * line.quantity,
+    (sum, line) =>
+      sum + (tierById.get(line.tierId)?.priceCents ?? 0) * line.quantity,
     0,
   );
-  const offCents = discount
-    ? doorDiscountCents(subtotalCents, discount.adjustment)
-    : 0;
-  const totalCents = subtotalCents - offCents;
+  const offCents =
+    discount && !custom
+      ? doorDiscountCents(subtotalCents, discount.adjustment)
+      : 0;
+  const totalCents = custom
+    ? doorSaleTotalCents(subtotalCents, custom.adjustment)
+    : subtotalCents - offCents;
   // A group tier's purchase is several tickets.
   const ticketCount = lines.reduce(
-    (sum, line) => sum + line.quantity * (tierById.get(line.tierId)?.groupSize ?? 1),
+    (sum, line) =>
+      sum + line.quantity * (tierById.get(line.tierId)?.groupSize ?? 1),
     0,
   );
   // Sent only while it is worth something, so an emptied cart cannot carry a
   // stale discount into the next sale.
-  const appliedDiscount = discount && offCents > 0 ? discount : undefined;
+  const appliedDiscount =
+    custom ?? (discount && offCents > 0 ? discount : undefined);
 
   const reset = () => {
     setQuantities({});
     setDiscount(null);
+    setCustomPrice(null);
   };
 
   const refresh = () => {
@@ -175,38 +213,26 @@ export default function SellScreen() {
     const tier = tierById.get(tierId);
     if (!tier) return;
     const current = quantities[tierId] ?? 0;
-    const next = Math.max(0, Math.min(Math.min(tier.remaining, 20), current + by));
+    const next = Math.max(
+      0,
+      Math.min(Math.min(tier.remaining, 20), current + by),
+    );
     if (next === current) {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
       return;
     }
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setQuantities({ ...quantities, [tierId]: next });
+    // Picking a ticket goes back to selling tickets at their own price.
+    setCustomPrice(null);
+    setQuantities({ ...(custom ? {} : quantities), [tierId]: next });
   };
 
-  const available = (tiers.data ?? []).filter((tier) => tier.remaining > 0);
   // The door allocation: tickets held back for the door in door-only tiers.
   const doorTiers = (tiers.data ?? []).filter((tier) => tier.doorOnly);
   const doorLeft = doorTiers.reduce(
     (sum, tier) => sum + tier.remaining * tier.groupSize,
     0,
   );
-
-  /**
-   * "Custom amount": a price for one ticket, typed. With nothing picked it
-   * starts from the cheapest paid single ticket, so a staffer can go straight
-   * from the tile to the keypad.
-   */
-  const customAmount = () => {
-    if (lines.length === 0) {
-      const tier =
-        available.find((entry) => entry.priceCents > 0 && entry.groupSize === 1) ??
-        available[0];
-      if (!tier) return;
-      setQuantities({ [tier.id]: 1 });
-    }
-    setEditingDiscount(true);
-  };
 
   /** Cash or eftpos already taken, or a free sale: one call mints and admits. */
   const record = (paymentMethod: "CASH" | "TERMINAL", how: string) =>
@@ -298,7 +324,10 @@ export default function SellScreen() {
             eventId={eventId}
             deviceLabel={deviceLabel || undefined}
             onIssued={(ticketNumber) =>
-              finish({ heading: "Comped · In", detail: `Ticket ${ticketNumber}` })
+              finish({
+                heading: "Comped · In",
+                detail: `Ticket ${ticketNumber}`,
+              })
             }
           />
         ) : tiers.isPending ? (
@@ -324,7 +353,7 @@ export default function SellScreen() {
             ) : null}
             <View style={styles.tiles}>
               {available.map((tier) => {
-                const quantity = quantities[tier.id] ?? 0;
+                const quantity = custom ? 0 : (quantities[tier.id] ?? 0);
                 return (
                   <Tile
                     key={tier.id}
@@ -334,7 +363,9 @@ export default function SellScreen() {
                     onRemove={quantity > 0 ? () => add(tier.id, -1) : undefined}
                     name={tier.name}
                     price={
-                      tier.priceCents === 0 ? "Free" : formatDollars(tier.priceCents)
+                      tier.priceCents === 0
+                        ? "Free"
+                        : formatDollars(tier.priceCents)
                     }
                     meta={[
                       tier.groupSize > 1 ? `Group of ${tier.groupSize}` : null,
@@ -345,14 +376,21 @@ export default function SellScreen() {
                   />
                 );
               })}
-              <Tile
-                dashed
-                selected={false}
-                onPress={customAmount}
-                name="Custom amount"
-                price="$ …"
-                meta="Type any price"
-              />
+              {/* Its own sale: one ticket at any price, higher than the
+                  ticket's as well as lower. Only offered where there is a
+                  single ticket to issue it as. */}
+              {customTier ? (
+                <Tile
+                  dashed={!custom}
+                  selected={custom != null}
+                  onPress={() => setEditingCustom(true)}
+                  badge={custom ? "1" : undefined}
+                  onRemove={custom ? () => setCustomPrice(null) : undefined}
+                  name="Custom amount"
+                  price={custom ? formatDollars(totalCents) : "$ …"}
+                  meta={custom ? custom.reason : "Type any price"}
+                />
+              ) : null}
             </View>
           </>
         )}
@@ -368,11 +406,16 @@ export default function SellScreen() {
           style={[styles.footer, { paddingBottom: insets.bottom + space.sm }]}
         >
           {/* Out to the screen's edges, so a long "Set to $15 · Industry"
-              scrolls off the side instead of being cut off at the padding. */}
+              scrolls off the side instead of being cut off at the padding.
+              Hidden for a Custom amount, whose price is already what was
+              asked for. */}
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            style={{ marginHorizontal: -space.lg }}
+            style={[
+              { marginHorizontal: -space.lg },
+              custom ? { display: "none" } : null,
+            ]}
             contentContainerStyle={{ gap: 6, paddingHorizontal: space.lg }}
           >
             {QUICK.map((quick) => (
@@ -400,7 +443,9 @@ export default function SellScreen() {
                 selected={quickActive(FREE)}
                 onPress={() =>
                   setDiscount(
-                    quickActive(FREE) ? null : { adjustment: FREE, reason: "Free" },
+                    quickActive(FREE)
+                      ? null
+                      : { adjustment: FREE, reason: "Free" },
                   )
                 }
               />
@@ -419,7 +464,9 @@ export default function SellScreen() {
 
           <View style={styles.total}>
             <Text style={styles.count}>
-              {ticketCount === 0 ? "Nothing yet" : plural(ticketCount, "ticket")}
+              {ticketCount === 0
+                ? "Nothing yet"
+                : plural(ticketCount, "ticket")}
             </Text>
             <View style={styles.amounts}>
               {offCents > 0 ? (
@@ -436,7 +483,9 @@ export default function SellScreen() {
                 icon={
                   <TapToPayMark
                     size={20}
-                    color={method === "TAP_TO_PAY" ? colors.accentInk : colors.text}
+                    color={
+                      method === "TAP_TO_PAY" ? colors.accentInk : colors.text
+                    }
                   />
                 }
                 hint={
@@ -463,7 +512,9 @@ export default function SellScreen() {
           ) : null}
 
           {sell.isError ? (
-            <Caption style={{ color: colors.deny }}>{sell.error.message}</Caption>
+            <Caption style={{ color: colors.deny }}>
+              {sell.error.message}
+            </Caption>
           ) : null}
 
           <Button
@@ -484,6 +535,17 @@ export default function SellScreen() {
           allowFree={isManager}
           onApply={setDiscount}
           onClose={() => setEditingDiscount(false)}
+        />
+      ) : null}
+
+      {editingCustom && customTier ? (
+        <DiscountSheet
+          custom
+          subtotalCents={customTier.priceCents}
+          initial={custom}
+          allowFree={isManager}
+          onApply={setCustomPrice}
+          onClose={() => setEditingCustom(false)}
         />
       ) : null}
 
@@ -538,7 +600,11 @@ function usePaymentMethod(): [PaymentMethod, (next: PaymentMethod) => void] {
   useEffect(() => {
     void SecureStore.getItemAsync(METHOD_KEY)
       .then((stored) => {
-        if (stored === "CASH" || stored === "TERMINAL" || stored === "TAP_TO_PAY") {
+        if (
+          stored === "CASH" ||
+          stored === "TERMINAL" ||
+          stored === "TAP_TO_PAY"
+        ) {
           setMethod(stored);
         }
       })
@@ -662,7 +728,9 @@ function MethodRow({
           {label}
         </Text>
         {hint ? (
-          <Text style={[styles.methodHint, selected && { color: colors.accentInk }]}>
+          <Text
+            style={[styles.methodHint, selected && { color: colors.accentInk }]}
+          >
             {hint}
           </Text>
         ) : null}
@@ -713,7 +781,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  badgeLabel: { ...type.display, fontSize: 14, lineHeight: 16, color: colors.accentInk },
+  badgeLabel: {
+    ...type.display,
+    fontSize: 14,
+    lineHeight: 16,
+    color: colors.accentInk,
+  },
   remove: {
     position: "absolute",
     bottom: space.sm,

@@ -7,7 +7,7 @@ import { Button } from "~/components/site/ui";
 import { Caption, Chips, Sheet, SheetLink } from "~/components/door/ui";
 import {
   DOOR_DISCOUNT_REASONS,
-  doorDiscountCents,
+  doorSaleTotalCents,
   formatDollars,
   type DoorAdjustment,
   type DoorDiscount,
@@ -24,17 +24,20 @@ const KINDS = [
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "del"];
 
 /**
- * A keypad for any discount or a custom price.
+ * A keypad for any discount, or for the Custom amount tile.
  *
- * Three ways to say the same thing, because the door says all three: "ten
- * percent off", "five dollars off", "just charge them fifteen". The total it
- * comes to is shown live, from the same function the server charges by. A
- * reason is one tap and goes on the order.
+ * As a discount it takes three ways of saying the same thing, because the
+ * door says all three: "ten percent off", "five dollars off", "just charge
+ * them fifteen". With `custom` it is one ticket at whatever is typed, above
+ * the ticket price as readily as below it. Either way the total is shown live,
+ * from the same function the server charges by, and a reason is one tap and
+ * goes on the order.
  */
 export function DiscountSheet({
   subtotalCents,
   initial,
   allowFree,
+  custom = false,
   onApply,
   onClose,
 }: {
@@ -42,19 +45,26 @@ export function DiscountSheet({
   initial: DoorDiscount | null;
   /** Managers only: a total of nothing. */
   allowFree: boolean;
+  /** The Custom amount keypad rather than a discount. */
+  custom?: boolean;
   onApply: (discount: DoorDiscount | null) => void;
   onClose: () => void;
 }) {
-  const [kind, setKind] = useState<Kind>(initial?.adjustment.kind ?? "price");
+  const [kind, setKind] = useState<Kind>(
+    custom ? "custom" : (initial?.adjustment.kind ?? "price"),
+  );
   const [digits, setDigits] = useState(() => initialDigits(initial));
   const [reason, setReason] = useState<string | null>(initial?.reason ?? null);
 
   const adjustment = toAdjustment(kind, digits);
-  const off = adjustment ? doorDiscountCents(subtotalCents, adjustment) : 0;
-  const total = subtotalCents - off;
-  const tooFree = total === 0 && subtotalCents > 0 && !allowFree;
-  // A total above the price is not a discount, so say so rather than quietly
-  // clamping to the price.
+  const total = doorSaleTotalCents(subtotalCents, adjustment);
+  const tooFree =
+    adjustment != null &&
+    total === 0 &&
+    (custom || subtotalCents > 0) &&
+    !allowFree;
+  // A discounted total above the price is not a discount, so say so rather
+  // than quietly clamping to the price.
   const overPrice =
     adjustment?.kind === "price" && adjustment.cents > subtotalCents;
   const problem = tooFree
@@ -62,6 +72,8 @@ export function DiscountSheet({
     : overPrice
       ? `More than ${formatDollars(subtotalCents)}. Use Custom amount to charge more`
       : null;
+  const ready =
+    adjustment != null && problem == null && (custom || total < subtotalCents);
 
   const press = (key: string) =>
     setDigits((current) => {
@@ -75,7 +87,7 @@ export function DiscountSheet({
     });
 
   return (
-    <Sheet label="Discount" onClose={onClose}>
+    <Sheet label={custom ? "Custom amount" : "Discount"} onClose={onClose}>
       <div className="space-y-3 overflow-y-auto p-4">
         <div className="flex items-center justify-between">
           <SheetLink onClick={onClose}>Cancel</SheetLink>
@@ -86,19 +98,23 @@ export function DiscountSheet({
                 onClose();
               }}
             >
-              Remove discount
+              {custom ? "Clear" : "Remove discount"}
             </SheetLink>
           ) : null}
         </div>
 
-        <Chips
-          options={KINDS}
-          value={kind}
-          onChange={(next) => {
-            setKind(next);
-            setDigits("");
-          }}
-        />
+        {custom ? (
+          <p className="t-display text-[17px]">Custom amount</p>
+        ) : (
+          <Chips
+            options={KINDS}
+            value={kind}
+            onChange={(next) => {
+              setKind(next);
+              setDigits("");
+            }}
+          />
+        )}
 
         <div className="py-3 text-center">
           <p className="t-display truncate text-[56px] leading-none tabular-nums">
@@ -106,6 +122,8 @@ export function DiscountSheet({
           </p>
           {problem ? (
             <Caption className="text-danger mt-2">{problem}</Caption>
+          ) : custom ? (
+            <Caption className="mt-2">One ticket at this price</Caption>
           ) : (
             <Caption className="mt-2">
               {formatDollars(subtotalCents)} →{" "}
@@ -144,7 +162,7 @@ export function DiscountSheet({
         <Button
           size="lg"
           className="w-full"
-          disabled={!adjustment || off === 0 || problem != null}
+          disabled={!ready}
           onClick={() => {
             if (!adjustment) return;
             onApply({ adjustment, reason: reason ?? "Other" });
@@ -163,15 +181,17 @@ function toAdjustment(kind: Kind, digits: string): DoorAdjustment | null {
   if (!digits) return null;
   const number = Number(digits);
   if (!Number.isFinite(number)) return null;
+  const cents = Math.round(number * 100);
   switch (kind) {
     case "percent":
       return number > 0
         ? { kind, basisPoints: Math.min(10_000, Math.round(number * 100)) }
         : null;
     case "amount":
-      return number > 0 ? { kind, cents: Math.round(number * 100) } : null;
+      return number > 0 ? { kind, cents } : null;
     case "price":
-      return { kind, cents: Math.round(number * 100) };
+    case "custom":
+      return { kind, cents };
   }
 }
 

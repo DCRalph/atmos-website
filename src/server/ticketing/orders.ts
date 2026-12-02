@@ -238,9 +238,31 @@ export async function createPendingOrder({
     if (tiers.length !== cleanedLines.length) {
       throw new CheckoutError("One of those ticket types no longer exists.");
     }
+    // The door's Custom amount: one ticket at the price the door typed,
+    // higher or lower than the tier's, rather than a discount off it.
+    const customCents =
+      doorDiscount?.discount.adjustment.kind === "custom"
+        ? doorDiscount.discount.adjustment.cents
+        : null;
+    if (customCents !== null) {
+      const only = cleanedLines[0];
+      if (
+        cleanedLines.length !== 1 ||
+        only?.quantity !== 1 ||
+        (tierById.get(only.tierId)?.groupSize ?? 1) !== 1
+      ) {
+        throw new CheckoutError("A custom amount is for one ticket.");
+      }
+      if (customCents === 0 && !doorDiscount?.allowFree) {
+        throw new CheckoutError(
+          "Only a manager can make a sale free.",
+          "FORBIDDEN",
+        );
+      }
+    }
     const pricedLines = cleanedLines.map((line) => ({
       ...line,
-      unitPriceCents: tierById.get(line.tierId)?.priceCents ?? 0,
+      unitPriceCents: customCents ?? tierById.get(line.tierId)?.priceCents ?? 0,
       groupSize: tierById.get(line.tierId)?.groupSize ?? 1,
     }));
 
@@ -310,8 +332,10 @@ export async function createPendingOrder({
         gstCents: totals.gstCents,
         gstRateBp: event.gstRateBp,
         ...orderCodeColumns(discount?.ref ?? null),
+        // Kept for a custom price too, so an odd amount in the takings has
+        // its why next to it.
         discountReason:
-          doorDiscountCentsOff > 0 && doorDiscount
+          doorDiscount && (doorDiscountCentsOff > 0 || customCents !== null)
             ? doorDiscount.discount.reason
             : null,
         paymentMethod: isFree

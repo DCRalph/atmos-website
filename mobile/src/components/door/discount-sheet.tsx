@@ -5,7 +5,7 @@ import { Delete } from "lucide-react-native";
 
 import {
   DOOR_DISCOUNT_REASONS,
-  doorDiscountCents,
+  doorSaleTotalCents,
   formatDollars,
   type DoorAdjustment,
   type DoorDiscount,
@@ -25,17 +25,20 @@ const KINDS = [
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "del"];
 
 /**
- * A keypad for any discount or a custom price.
+ * A keypad for any discount, or for the Custom amount tile.
  *
- * Three ways to say the same thing, because the door says all three: "ten
- * percent off", "five dollars off", "just charge them fifteen". The total it
- * comes to is shown live, from the same function the server charges by. A
- * reason is one tap and goes on the order.
+ * As a discount it takes three ways of saying the same thing, because the
+ * door says all three: "ten percent off", "five dollars off", "just charge
+ * them fifteen". With `custom` it is one ticket at whatever is typed, above
+ * the ticket price as readily as below it. Either way the total is shown live,
+ * from the same function the server charges by, and a reason is one tap and
+ * goes on the order.
  */
 export function DiscountSheet({
   subtotalCents,
   initial,
   allowFree,
+  custom = false,
   onApply,
   onClose,
 }: {
@@ -43,19 +46,26 @@ export function DiscountSheet({
   initial: DoorDiscount | null;
   /** Managers only: a total of nothing. */
   allowFree: boolean;
+  /** The Custom amount keypad rather than a discount. */
+  custom?: boolean;
   onApply: (discount: DoorDiscount | null) => void;
   onClose: () => void;
 }) {
-  const [kind, setKind] = useState<Kind>(initial?.adjustment.kind ?? "price");
+  const [kind, setKind] = useState<Kind>(
+    custom ? "custom" : (initial?.adjustment.kind ?? "price"),
+  );
   const [digits, setDigits] = useState(() => initialDigits(initial));
   const [reason, setReason] = useState<string | null>(initial?.reason ?? null);
 
   const adjustment = toAdjustment(kind, digits);
-  const off = adjustment ? doorDiscountCents(subtotalCents, adjustment) : 0;
-  const total = subtotalCents - off;
-  const tooFree = total === 0 && subtotalCents > 0 && !allowFree;
-  // A total above the price is not a discount. Charging more is the Custom
-  // amount tile's job, so say so rather than quietly clamping to the price.
+  const total = doorSaleTotalCents(subtotalCents, adjustment);
+  const tooFree =
+    adjustment != null &&
+    total === 0 &&
+    (custom || subtotalCents > 0) &&
+    !allowFree;
+  // A discounted total above the price is not a discount. Charging more is
+  // the Custom amount tile's job, so say so rather than quietly clamping.
   const overPrice =
     adjustment?.kind === "price" && adjustment.cents > subtotalCents;
   const problem = tooFree
@@ -63,6 +73,9 @@ export function DiscountSheet({
     : overPrice
       ? `More than ${formatDollars(subtotalCents)}. Use Custom amount to charge more`
       : null;
+  const ready =
+    adjustment != null && problem == null && (custom || total < subtotalCents);
+  const shown = kind === "percent" ? `${digits || "0"}%` : `$${digits || "0"}`;
 
   const press = (key: string) => {
     void Haptics.selectionAsync();
@@ -97,30 +110,47 @@ export function DiscountSheet({
               }}
               hitSlop={10}
             >
-              <Text style={styles.link}>Remove discount</Text>
+              <Text style={styles.link}>
+                {custom ? "Clear" : "Remove discount"}
+              </Text>
             </Pressable>
           ) : null}
         </View>
 
-        <Chips
-          options={KINDS}
-          value={kind}
-          onChange={(next) => {
-            setKind(next);
-            setDigits("");
-          }}
-        />
+        {custom ? (
+          <Text style={styles.title}>Custom amount</Text>
+        ) : (
+          <Chips
+            options={KINDS}
+            value={kind}
+            onChange={(next) => {
+              setKind(next);
+              setDigits("");
+            }}
+          />
+        )}
 
         <View style={styles.amount}>
-          <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit>
-            {kind === "percent"
-              ? `${digits || "0"}%`
-              : `$${digits || "0"}`}
+          {/* Sized by length rather than `adjustsFontSizeToFit`, which on iOS
+              shrank the stretched face to a few points for no reason. */}
+          <Text
+            style={[
+              styles.value,
+              {
+                fontSize: amountSize(shown),
+                lineHeight: amountSize(shown) + 4,
+              },
+            ]}
+            numberOfLines={1}
+          >
+            {shown}
           </Text>
           {problem ? (
             <Caption style={[styles.result, { color: colors.deny }]}>
               {problem}
             </Caption>
+          ) : custom ? (
+            <Caption style={styles.result}>One ticket at this price</Caption>
           ) : (
             <Caption style={styles.result}>
               {`${formatDollars(subtotalCents)} → `}
@@ -158,7 +188,7 @@ export function DiscountSheet({
 
         <Button
           size="lg"
-          disabled={!adjustment || off === 0 || problem != null}
+          disabled={!ready}
           onPress={() => {
             if (!adjustment) return;
             onApply({ adjustment, reason: reason ?? "Other" });
@@ -185,6 +215,7 @@ function toAdjustment(kind: Kind, digits: string): DoorAdjustment | null {
     case "amount":
       return number > 0 ? { kind, cents: Math.round(number * 100) } : null;
     case "price":
+    case "custom":
       return { kind, cents: Math.round(number * 100) };
   }
 }
@@ -197,7 +228,18 @@ function initialDigits(initial: DoorDiscount | null): string {
     : String(adjustment.cents / 100);
 }
 
+/**
+ * The typed amount's size: big while it is short, smaller as it grows, so
+ * "$1000.50" still fits across a phone in the stretched display face.
+ */
+function amountSize(text: string): number {
+  if (text.length <= 5) return 56;
+  if (text.length <= 7) return 46;
+  return 38;
+}
+
 const styles = StyleSheet.create({
+  title: { ...type.display, fontSize: 17, color: colors.text },
   sheet: {
     flex: 1,
     backgroundColor: colors.surface,
@@ -207,14 +249,11 @@ const styles = StyleSheet.create({
   top: { flexDirection: "row", justifyContent: "space-between" },
   link: { ...type.label, color: colors.textSoft },
   amount: { alignItems: "center", paddingVertical: space.sm },
-  // Stretched, or `adjustsFontSizeToFit` measures against the text's own
-  // width and shrinks it off-centre.
+  // Size set per render by `amountSize`.
   value: {
     ...type.display,
     alignSelf: "stretch",
     textAlign: "center",
-    fontSize: 52,
-    lineHeight: 56,
     color: colors.text,
     fontVariant: ["tabular-nums"],
   },

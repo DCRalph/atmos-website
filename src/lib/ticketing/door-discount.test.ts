@@ -1,6 +1,10 @@
 import { describe, expect, test } from "bun:test";
 
-import { doorAdjustmentLabel, doorDiscountCents } from "./door-discount";
+import {
+  doorAdjustmentLabel,
+  doorDiscountCents,
+  doorSaleTotalCents,
+} from "./door-discount";
 
 describe("doorDiscountCents", () => {
   test("percent rounds to the cent", () => {
@@ -21,6 +25,25 @@ describe("doorDiscountCents", () => {
     expect(doorDiscountCents(6000, { kind: "price", cents: 1500 })).toBe(4500);
     expect(doorDiscountCents(6000, { kind: "price", cents: 0 })).toBe(6000);
     expect(doorDiscountCents(3000, { kind: "price", cents: 4000 })).toBe(0);
+  });
+});
+
+describe("doorSaleTotalCents", () => {
+  test("a custom amount is the total, above the tier price too", () => {
+    expect(doorSaleTotalCents(3000, { kind: "custom", cents: 5000 })).toBe(
+      5000,
+    );
+    expect(doorSaleTotalCents(3000, { kind: "custom", cents: 1000 })).toBe(
+      1000,
+    );
+    expect(doorDiscountCents(3000, { kind: "custom", cents: 5000 })).toBe(0);
+  });
+
+  test("a discount comes off the subtotal", () => {
+    expect(
+      doorSaleTotalCents(6000, { kind: "percent", basisPoints: 1000 }),
+    ).toBe(5400);
+    expect(doorSaleTotalCents(6000, null)).toBe(6000);
   });
 });
 
