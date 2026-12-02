@@ -10,9 +10,10 @@ type Summary = RouterOutputs["door"]["summary"];
 
 /** The door's tabs, in the app's order. */
 export const DOOR_MODES = [
+  // Home. Finding somebody by name or typed number is a sheet over the
+  // camera rather than a tab, so the scanner is never more than a tap away.
   { value: "scan", label: "Scan" },
-  { value: "manual", label: "Manual" },
-  { value: "list", label: "List" },
+  { value: "guests", label: "Guests" },
   { value: "sell", label: "Sell" },
   // The one tab that decides nothing: looks a ticket up and records no scan.
   { value: "check", label: "Check" },
