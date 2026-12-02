@@ -23,6 +23,7 @@ import { useLocalStorage } from "~/hooks/use-local-storage";
 import {
   doorAdjustmentLabel,
   doorDiscountCents,
+  doorSaleTotalCents,
   formatDollars,
   type DoorAdjustment,
   type DoorDiscount,
@@ -140,6 +141,9 @@ function SellForm({
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [discount, setDiscount] = useState<DoorDiscount | null>(null);
   const [editingDiscount, setEditingDiscount] = useState(false);
+  /** The Custom amount tile's price, which stands in for the whole cart. */
+  const [customPrice, setCustomPrice] = useState<DoorDiscount | null>(null);
+  const [editingCustom, setEditingCustom] = useState(false);
   // Remembered between sales and between nights: most doors take one way all
   // night, so it should already be picked.
   const [storedMethod, setMethod] = useLocalStorage(
@@ -153,18 +157,35 @@ function SellForm({
   const utils = api.useUtils();
 
   const tierById = new Map((tiers.data ?? []).map((tier) => [tier.id, tier]));
-  const lines = Object.entries(quantities)
+  const available = (tiers.data ?? []).filter((tier) => tier.remaining > 0);
+  /**
+   * The ticket a Custom amount sale is issued as: the cheapest paid single
+   * ticket, or any single one. It only decides which stock it comes out of;
+   * the price is whatever the door typed.
+   */
+  const customTier =
+    available.find((tier) => tier.groupSize === 1 && tier.priceCents > 0) ??
+    available.find((tier) => tier.groupSize === 1);
+
+  const cart = Object.entries(quantities)
     .filter(([, quantity]) => quantity > 0)
     .map(([tierId, quantity]) => ({ tierId, quantity }));
+  // A Custom amount replaces the cart: it is one ticket at its own price.
+  const custom = customPrice && customTier ? customPrice : null;
+  const lines =
+    custom && customTier ? [{ tierId: customTier.id, quantity: 1 }] : cart;
   const subtotalCents = lines.reduce(
     (sum, line) =>
       sum + (tierById.get(line.tierId)?.priceCents ?? 0) * line.quantity,
     0,
   );
-  const offCents = discount
-    ? doorDiscountCents(subtotalCents, discount.adjustment)
-    : 0;
-  const totalCents = subtotalCents - offCents;
+  const offCents =
+    discount && !custom
+      ? doorDiscountCents(subtotalCents, discount.adjustment)
+      : 0;
+  const totalCents = custom
+    ? doorSaleTotalCents(subtotalCents, custom.adjustment)
+    : subtotalCents - offCents;
   // A group tier's purchase is several tickets.
   const ticketCount = lines.reduce(
     (sum, line) =>
@@ -173,7 +194,8 @@ function SellForm({
   );
   // Sent only while it is worth something, so an emptied cart cannot carry a
   // stale discount into the next sale.
-  const appliedDiscount = discount && offCents > 0 ? discount : undefined;
+  const appliedDiscount =
+    custom ?? (discount && offCents > 0 ? discount : undefined);
 
   const sell = api.door.sellAtDoor.useMutation();
 
@@ -185,33 +207,17 @@ function SellForm({
       0,
       Math.min(Math.min(tier.remaining, 20), current + by),
     );
-    setQuantities({ ...quantities, [tierId]: next });
+    // Picking a ticket goes back to selling tickets at their own price.
+    setCustomPrice(null);
+    setQuantities({ ...(custom ? {} : quantities), [tierId]: next });
   };
 
-  const available = (tiers.data ?? []).filter((tier) => tier.remaining > 0);
   // The door allocation: tickets held back for the door in door-only tiers.
   const doorTiers = (tiers.data ?? []).filter((tier) => tier.doorOnly);
   const doorLeft = doorTiers.reduce(
     (sum, tier) => sum + tier.remaining * tier.groupSize,
     0,
   );
-
-  /**
-   * "Custom amount": a price for one ticket, typed. With nothing picked it
-   * starts from the cheapest paid single ticket, so a staffer can go straight
-   * from the tile to the keypad.
-   */
-  const customAmount = () => {
-    if (lines.length === 0) {
-      const tier =
-        available.find(
-          (entry) => entry.priceCents > 0 && entry.groupSize === 1,
-        ) ?? available[0];
-      if (!tier) return;
-      setQuantities({ [tier.id]: 1 });
-    }
-    setEditingDiscount(true);
-  };
 
   /** Cash or eftpos already taken, or a free sale: one call mints and admits. */
   const record = (paymentMethod: PaymentMethod, how: string) =>
@@ -228,6 +234,7 @@ function SellForm({
         onSuccess: (result) => {
           setQuantities({});
           setDiscount(null);
+          setCustomPrice(null);
           void utils.door.sellableTiers.invalidate({ eventId });
           onSold({
             heading: "Sold · In",
@@ -291,7 +298,7 @@ function SellForm({
 
       <div className="grid grid-cols-2 gap-2">
         {available.map((tier) => {
-          const quantity = quantities[tier.id] ?? 0;
+          const quantity = custom ? 0 : (quantities[tier.id] ?? 0);
           return (
             <Tile
               key={tier.id}
@@ -312,20 +319,34 @@ function SellForm({
             />
           );
         })}
-        <Tile
-          dashed
-          selected={false}
-          onPress={customAmount}
-          name="Custom amount"
-          price="$ …"
-          meta="Type any price"
-        />
+        {/* Its own sale: one ticket at any price, higher than the ticket's
+            as well as lower. Only offered where there is a single ticket to
+            issue it as. */}
+        {customTier ? (
+          <Tile
+            dashed={!custom}
+            selected={custom != null}
+            onPress={() => setEditingCustom(true)}
+            badge={custom ? "1" : undefined}
+            onRemove={custom ? () => setCustomPrice(null) : undefined}
+            name="Custom amount"
+            price={custom ? formatDollars(totalCents) : "$ …"}
+            meta={custom ? custom.reason : "Type any price"}
+          />
+        ) : null}
       </div>
 
       {/* Pinned, not scrolled: an event with a dozen tiers must not push the
           way to take the money under the fold. */}
       <div className="sticky bottom-0 -mx-4 space-y-2 border-t border-white/10 bg-black px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
-        <div className="-mx-4 flex [scrollbar-width:none] gap-1.5 overflow-x-auto px-4 [&::-webkit-scrollbar]:hidden">
+        {/* No discounts on a Custom amount: its price is already what was
+            asked for. */}
+        <div
+          className={cn(
+            "-mx-4 flex [scrollbar-width:none] gap-1.5 overflow-x-auto px-4 [&::-webkit-scrollbar]:hidden",
+            custom && "hidden",
+          )}
+        >
           {QUICK.map((quick) => (
             <Chip
               key={quick.label}
@@ -431,6 +452,17 @@ function SellForm({
           allowFree={isManager}
           onApply={setDiscount}
           onClose={() => setEditingDiscount(false)}
+        />
+      ) : null}
+
+      {editingCustom && customTier ? (
+        <DiscountSheet
+          custom
+          subtotalCents={customTier.priceCents}
+          initial={custom}
+          allowFree={isManager}
+          onApply={setCustomPrice}
+          onClose={() => setEditingCustom(false)}
         />
       ) : null}
     </div>
