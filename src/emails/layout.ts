@@ -4,7 +4,7 @@ import { SITE_ACCENT } from "~/lib/site-constants";
  * Same value as `SITE_URL`, read without going through `~/env`, whose
  * validation would make this file unimportable from plain `bun test`.
  */
-const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://atmosmedia.co.nz";
+export const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://atmosmedia.co.nz";
 
 /**
  * The Atmos email look, shared by every template in `src/emails/`.

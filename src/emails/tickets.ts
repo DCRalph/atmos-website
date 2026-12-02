@@ -12,6 +12,7 @@ import {
   paragraph,
   pillButton,
   row,
+  SITE_URL,
   supportLine,
   type RenderedEmail,
 } from "./layout";
@@ -747,63 +748,106 @@ export function renderDoorReceiptEmail({
  * be sent to all eligible users. This must leverage the 'Launch' email referred
  * to in the Tap to Pay on iPhone Marketing Guide."
  *
- * ⚠️ **PLACEHOLDER copy.** The structure, audience and delivery are finished;
- * the words are not Apple's. Replace the headline and body below with the
- * approved 'Launch' email copy from the Marketing Guide and Toolkit before
- * submitting for review — row 1.9 is checked against exactly this.
+ * Built from Apple's 'Partner Launch' email template (Lifecycle Emails, July
+ * 2026, en-ANZ): its photo, headline, body, three feature blocks, steps and
+ * legal disclaimers, in that order and word for word, so do not edit the copy.
+ * The template's offer block is left out because Atmos has no offer, and the
+ * steps are filled in for staff, who join through an organiser rather than
+ * signing up.
  */
 export function renderTapToPayLaunchEmail({
-  recipientName,
   appUrl,
   supportEmail,
 }: {
-  recipientName: string | null;
   appUrl: string;
   supportEmail: string | null;
 }): RenderedEmail {
-  const greeting = recipientName ? `${recipientName}, ` : "";
+  const subject = "Tap to Pay on iPhone is now available with Atmos";
+  const lede =
+    "Tap to Pay on iPhone is now available with Atmos. That means you can accept all types of in-person, contactless payments — from physical debit and credit cards to Apple Pay and other digital wallets. Right there on your iPhone.";
+  const features: [title: string, copy: string][] = [
+    [
+      "Expand where you do business.",
+      "Reach more customers, accept payments on the go and explore new setups like queue busting. All you need is your iPhone.",
+    ],
+    [
+      "Streamline check-out with no additional hardware.",
+      "Tap to Pay on iPhone is easy to set up and use. No card readers or terminals required.",
+    ],
+    [
+      "Privacy and security of iPhone built in.",
+      "Apple doesn’t store card numbers or PIN information on Apple servers, helping protect your business and customer data.",
+    ],
+  ];
+  const steps = [
+    "Open the Atmos app and go to More › Tap to Pay on iPhone.",
+    "An Atmos admin accepts Apple’s Terms and Conditions on the handset.",
+    "Accept in-person, contactless payments — right there on iPhone.",
+  ];
+  const legal: [title: string, copy: string][] = [
+    [
+      "Tap to Pay on iPhone Requirements",
+      "Tap to Pay on iPhone requires a supported payment app and the latest version of iOS. Update to the latest version by going to Settings > General > Software Update. Some contactless cards may not be accepted by your payment app. Transaction limits may apply. Tap to Pay on iPhone is not available in all markets. For Tap to Pay on iPhone countries and regions, see developer.apple.com/tap-to-pay/regions.",
+    ],
+    [
+      "Tap to Pay on iPhone Encryption and Storage",
+      "Encrypted card numbers are temporarily stored on iPhone only for transactions made in Store and Forward mode.",
+    ],
+    [
+      "Apple Pay",
+      "Apple Pay is a service provided by Apple Payments Services LLC, a subsidiary of Apple Inc. Neither Apple Inc. nor Apple Payments Services LLC is a bank.",
+    ],
+  ];
+
+  const hero = `<img src="${escapeHtml(SITE_URL)}/email/tap-to-pay-hero.jpg" width="600" alt="A customer holds a contactless card to the top of an iPhone" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:16px;">`;
 
   const body = [
-    intro(
-      "Take card payments on your iPhone",
-      `${escapeHtml(greeting)}Tap to Pay on iPhone is now switched on in the Atmos app.
-    You can accept contactless cards, Apple Pay and other digital wallets at the
-    door using the iPhone already in your pocket — no extra reader to carry,
-    charge or lose.`,
+    intro("Tap to Pay on iPhone", "Accept contactless payments on your iPhone."),
+    row(paragraph(escapeHtml(lede))),
+    row(pillButton(appUrl, "Get started with Tap to Pay on iPhone"), 24),
+    row(hero, 24),
+    ...features.map(([title, copy]) =>
+      row(
+        panel(
+          `<div style="font-size:18px;line-height:1.3;font-weight:700;color:${TEXT};margin-bottom:8px;">${escapeHtml(title)}</div>${paragraph(escapeHtml(copy), { muted: true })}`,
+        ),
+        12,
+      ),
     ),
     row(
       panel(
-        paragraph(
-          `<strong style="color:${TEXT};">Getting started</strong><br>
-    1. Open the Atmos app and go to More &rsaquo; Tap to Pay on iPhone.<br>
-    2. An Atmos admin accepts Apple's Terms and Conditions on the handset.<br>
-    3. Read the short guide, then take a test payment.<br><br>
-    Needs an iPhone XS or later on a current version of iOS. Cash and eftpos
-    stay available at every door.`,
-          { muted: true },
-        ),
+        `${eyebrow("Get started in a few steps.")}${paragraph(
+          steps.map((step, i) => `${i + 1}. ${escapeHtml(step)}`).join("<br>"),
+        )}`,
       ),
-      20,
+      24,
     ),
-    row(pillButton(appUrl, "Open Atmos"), 8),
+    row(
+      legal
+        .map(
+          ([title, copy]) =>
+            `<div style="font-size:11px;line-height:1.6;color:${MUTED};margin-bottom:8px;"><strong>${escapeHtml(title)}:</strong> ${escapeHtml(copy)}</div>`,
+        )
+        .join(""),
+      8,
+    ),
   ].join("\n");
 
   const text = [
-    "Take card payments on your iPhone",
+    "Tap to Pay on iPhone",
+    "Accept contactless payments on your iPhone.",
     "",
-    `${greeting}Tap to Pay on iPhone is now switched on in the Atmos app. You can accept contactless cards, Apple Pay and other digital wallets at the door using the iPhone already in your pocket.`,
+    lede,
     "",
-    "Getting started",
-    "1. Open the Atmos app and go to More > Tap to Pay on iPhone.",
-    "2. An Atmos admin accepts Apple's Terms and Conditions on the handset.",
-    "3. Read the short guide, then take a test payment.",
-    "",
-    "Needs an iPhone XS or later on a current version of iOS.",
+    ...features.flatMap(([title, copy]) => [title, copy, ""]),
+    "Get started in a few steps.",
+    ...steps.map((step, i) => `${i + 1}. ${step}`),
     "",
     appUrl,
+    "",
+    ...legal.map(([title, copy]) => `${title}: ${copy}`),
   ].join("\n");
 
-  const subject = "Tap to Pay on iPhone is now available in Atmos";
   return {
     subject,
     html: emailShell({

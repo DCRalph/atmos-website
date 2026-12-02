@@ -24,14 +24,10 @@ import { env } from "~/env";
  *
  * ---
  *
- * ⚠️ **The copy below is structurally correct and not yet Apple-approved.**
- *
- * Rows 1.9 and 6.x require the wording and artwork to come from the Tap to Pay
- * on iPhone Marketing Guide and Toolkit, reachable through Stripe's partner
- * portal or the VIP link in the checklist itself. Swap the strings marked
- * `PLACEHOLDER` for the approved 'Value Proposition' and 'Launch' copy, and put
- * the Hero banner in place, before submitting. Everything else — audience,
- * idempotency, delivery — is finished.
+ * Rows 1.9 and 6.x require the wording and artwork to come from Apple's Tap to
+ * Pay on iPhone Marketing Guide and Toolkit, and they do: the push below, the
+ * email in `~/emails/tickets`, the splash in the app. The source files are
+ * named in each.
  */
 
 /**
@@ -61,10 +57,14 @@ export async function eligibleStaffUserIds(): Promise<string[]> {
   ];
 }
 
-/** PLACEHOLDER — replace with the Marketing Guide's 'Value Proposition' copy. */
-const PUSH_TITLE = "Take card payments on your iPhone";
+/**
+ * Apple's 'Value proposition' push copy (Marketing Guide copy blocks, ANZ,
+ * Sept 2026), word for word, so do not edit it. "Terms apply." stands in for
+ * the full disclaimer because the push opens the Tap to Pay hub, which shows it.
+ */
+const PUSH_TITLE = "Accept in-person payments with Tap to Pay on iPhone.";
 const PUSH_BODY =
-  "Tap to Pay on iPhone is now available in Atmos. Accept contactless cards and Apple Pay at the door — no extra reader needed.";
+  "Accept in-person, contactless payments on your iPhone, from physical debit and credit cards to Apple Pay and other digital wallets. Terms apply.";
 
 export type CampaignResult = {
   eligible: number;
@@ -143,7 +143,7 @@ export async function sendTapToPayLaunchCampaign({
     const [users, settings] = await Promise.all([
       db.user.findMany({
         where: { id: { in: needEmail } },
-        select: { id: true, name: true, email: true },
+        select: { id: true, email: true },
       }),
       getTicketingSettings(),
     ]);
@@ -152,7 +152,6 @@ export async function sendTapToPayLaunchCampaign({
 
     for (const user of users) {
       const { subject, html, text } = renderTapToPayLaunchEmail({
-        recipientName: user.name,
         appUrl: hubUrl,
         supportEmail: settings.supportEmail,
       });

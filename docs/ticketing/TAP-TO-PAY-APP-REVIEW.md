@@ -426,10 +426,8 @@ That is what makes "at least once" enforceable rather than aspirational.
 - **Email (6.1)** — the 'Launch' email, through the existing ticketing email
   infrastructure, same idempotency through `emailSentAt`.
 
-**Before submission you must replace the placeholder copy and artwork with the
-approved versions** from the Tap to Pay on iPhone Marketing Guide and Toolkit
-(Stripe partner portal, or Apple's VIP link in the checklist). Apple checks 1.9
-against these.
+The copy and artwork are Apple's, from the Marketing Guide and Toolkit (NZ,
+September 2026). `APP-REVIEW-ANSWERS.md` lists which file each came from.
 
 ---
 
@@ -475,7 +473,7 @@ project. Phases 3–7 are largely UI on top and can be parallelised once 1 lands
 1. Apple's **distribution** entitlement. Development-only as of 2026-08-13. This
    submission is the route to it. Everything here is testable today on a
    development build.
-2. Marketing Guide and Toolkit assets for Phase 6.
+2. ~~Marketing Guide and Toolkit assets for Phase 6.~~ In (2026-12-02).
 3. The current **minimum iOS version**, to keep `MIN_TAP_TO_PAY_IOS` honest.
    Apple supports each release for a year after it ships, so the floor moves
    every few weeks; Apple's Business Register is the authority.
