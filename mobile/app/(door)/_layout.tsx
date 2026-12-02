@@ -27,14 +27,6 @@ import { colors } from "@/lib/theme";
  * added at all: a handset put down on a bar is one tap from the guest list and
  * the card reader.
  */
-/**
- * The picker, under an event restored after the app closed (see
- * `door-session.ts`). Only loaded when a navigation asks for it with
- * `withAnchor`, so Tap to Pay screens opened from elsewhere still come back to
- * where they were opened from.
- */
-export const unstable_settings = { anchor: "index" };
-
 export default function DoorLayout() {
   useKeepAwake();
 

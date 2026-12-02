@@ -16,8 +16,9 @@
  *    else: no organiser or admin permission, so it cannot see a real event, a
  *    real guest list or the web admin.
  *  - **The demo night**: a draft gig (invisible to the public everywhere) with a
- *    run sheet, and an unlisted ticket event with a guest list, a few people
- *    already in, and tiers to sell at the door.
+ *    run sheet, and an unlisted ticket event with comped guests, a door guest
+ *    list with plus-ones, a few people already in, and tiers to sell at the
+ *    door.
  *
  * Every ticket is a comp, so no fake revenue reaches the analytics. The run
  * sheet has no recipients, so its cues never push to anybody. ID checks a
@@ -64,6 +65,25 @@ const GUESTS: { name: string; accessLevel: string; admitted?: boolean }[] = [
   { name: "Jack Robinson", accessLevel: "GENERAL" },
   { name: "Kiri Tane", accessLevel: "GENERAL" },
   { name: "Liam Nguyen", accessLevel: "GUEST" },
+];
+
+/**
+ * The door's own guest list (the Guests tab): names with no ticket, some
+ * bringing others. Separate from the comps above, which are people holding
+ * tickets. A couple are already in, so ticking somebody off has both states.
+ */
+const DOOR_LIST: {
+  name: string;
+  note?: string;
+  plusOnes?: number;
+  in?: boolean;
+}[] = [
+  { name: "Mere Hohaia", note: "Support act", plusOnes: 2, in: true },
+  { name: "Noah Bell", plusOnes: 1 },
+  { name: "Olivia Grant", note: "Photographer" },
+  { name: "Paora Smith", plusOnes: 3 },
+  { name: "Quinn Adams", in: true },
+  { name: "Rangi Pomare", note: "Venue manager", plusOnes: 1 },
 ];
 
 const HOUR = 60 * 60 * 1000;
@@ -301,12 +321,24 @@ async function main() {
     }
   }
 
+  await db.doorGuest.createMany({
+    data: DOOR_LIST.map((guest) => ({
+      eventId: event.id,
+      name: guest.name,
+      note: guest.note ?? null,
+      plusOnes: guest.plusOnes ?? 0,
+      arrivedAt: guest.in ? new Date() : null,
+      plusOnesIn: guest.in ? (guest.plusOnes ?? 0) : 0,
+      addedByUserId: door.id,
+    })),
+  });
+
   console.log(`Demo night: ${startsAt.toISOString()} (event ${event.id})`);
   console.log(
     `Customer:   ${CUSTOMER.email} — order ${yours.orderNumber}, ${yours.ticketCount} tickets`,
   );
   console.log(
-    `Door staff: ${DOOR.email} — manager on ${EVENT_NAME}, ${GUESTS.length} guests`,
+    `Door staff: ${DOOR.email} — manager on ${EVENT_NAME}, ${GUESTS.length} comps, ${DOOR_LIST.length} on the guest list`,
   );
 }
 

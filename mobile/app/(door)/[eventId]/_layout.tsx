@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -25,6 +25,7 @@ import {
  */
 export default function DoorEventLayout() {
   const { eventId } = useLocalSearchParams<{ eventId: string }>();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const [space, setSpace] = useState(() => doorHeaderSpace(insets.top));
 
@@ -40,6 +41,16 @@ export default function DoorEventLayout() {
     { eventId },
     { enabled: !!eventId, refetchInterval: 15_000 },
   );
+
+  // The event has gone since the app last closed: deleted, or this person
+  // taken off its door. Back to the picker rather than an empty scanner. Only
+  // the server's refusal does this; a dropped connection at a door must never
+  // throw staff out of the event they are working.
+  const refusal = summary.error?.data?.code;
+  const gone = refusal === "NOT_FOUND" || refusal === "FORBIDDEN";
+  useEffect(() => {
+    if (gone) router.dismissTo("/(door)");
+  }, [gone, router]);
 
   return (
     <DoorHeaderSpaceProvider value={space}>

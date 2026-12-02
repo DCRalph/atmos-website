@@ -12,7 +12,14 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft } from "lucide-react-native";
 
-import { colors, fonts, keepIPhoneCase, radius, space, type } from "@/lib/theme";
+import {
+  colors,
+  fonts,
+  keepIPhoneCase,
+  radius,
+  space,
+  type,
+} from "@/lib/theme";
 import { Glass } from "@/components/glass";
 
 /**
@@ -269,7 +276,11 @@ export function Button({
       {Icon ? (
         <Icon color={ink} size={size === "sm" ? 14 : 16} strokeWidth={2.25} />
       ) : null}
+      {/* One line, shrinking to fit: a pill has no room for a second, and
+          "Charge $60 with Tap to Pay on iPhone" has to be said in full. */}
       <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
         style={[
           styles.buttonLabel,
           { color: ink, fontSize: { sm: 10, md: 12, lg: 13 }[size] },
@@ -421,7 +432,12 @@ const styles = StyleSheet.create({
   },
   buttonSmall: { alignSelf: "flex-start" },
   buttonOutline: { borderWidth: 1, borderColor: colors.borderHard },
-  buttonLabel: { ...type.label, fontFamily: fonts.label },
+  buttonLabel: {
+    ...type.label,
+    fontFamily: fonts.label,
+    flexShrink: 1,
+    textAlign: "center",
+  },
   notice: {
     borderTopWidth: StyleSheet.hairlineWidth,
     borderBottomWidth: StyleSheet.hairlineWidth,

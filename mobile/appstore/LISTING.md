@@ -198,7 +198,7 @@ notes together.
 | Account | Email | What it shows |
 | --- | --- | --- |
 | Customer | `review-customer@atmosmedia.co.nz` | Two tickets to **Atmos Demo Night**, with QR codes and Add to Apple Wallet |
-| Door staff | `review-door@atmosmedia.co.nz` | Manager on Atmos Demo Night only: door mode with a 12-name guest list, the run sheet, Tap to Pay guides |
+| Door staff | `review-door@atmosmedia.co.nz` | Manager on Atmos Demo Night only: door mode with 12 comped guests and a 6-name door guest list, the run sheet, Tap to Pay on iPhone |
 
 The demo night is invisible to the public: its gig is a draft and its ticket
 event is unlisted. Atmos admins and organisers will see it in their own door
@@ -230,15 +230,17 @@ DOOR STAFF ACCOUNT
 Sign out of the customer account first (More > Sign out). This account is door
 staff on the demo event. More > Staff > Door mode > Atmos Demo Night opens
 the door tools:
-  - List: search the guest list, tap a name to check them in
-  - Manual: type a ticket number to admit it, e.g. one shown on the customer
-    account's ticket
-  - Sell: sell or comp a ticket at the door (cash and eftpos are recorded only;
-    no card is charged)
+  - Scan: the camera scanner. Find opens a search over everyone with a
+    ticket, and takes a ticket number typed in, e.g. one shown on the
+    customer account's ticket
+  - Guests: the door's guest list; tap the circle to check a name in, and
+    the +1 circles for the people they bring
+  - Sell: sell or comp a ticket at the door, with a discount if needed (cash
+    and eftpos are recorded only; no card is charged)
   - ID: record an ID check by typing the details
   - Log: everything scanned tonight
 More > Staff > Run sheet shows the night's running order. More > Staff >
-Tap to Pay guides explains Tap to Pay on iPhone.
+Tap to Pay on iPhone explains it and how to take a payment.
 
 These door screens never render for a customer account, and the server refuses
 the calls behind them, so they can only be reviewed with the door account. The

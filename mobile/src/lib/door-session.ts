@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import * as SecureStore from "expo-secure-store";
 import { useRootNavigationState, useRouter } from "expo-router";
 
+import { useAuth } from "@/lib/auth";
+
 /**
  * Door mode survives the app being closed.
  *
@@ -39,32 +41,34 @@ let restored = false;
  * Called from the tab layout, which is where every launch starts. The door's
  * own gates (staff check, Face ID) still run, so a restored door is no easier
  * to get into than a fresh one.
+ *
+ * Waits for the session: a signed-out phone stays on the normal app, and the
+ * stored door is kept for when somebody signs back in on a later launch.
  */
 export function useRestoreDoorSession(): void {
   const router = useRouter();
-  const ready = useRootNavigationState()?.key != null;
+  const { user, isPending } = useAuth();
+  const ready = useRootNavigationState()?.key != null && !isPending;
+  const signedIn = user != null;
 
   useEffect(() => {
     if (!ready || restored) return;
     restored = true;
+    if (!signedIn) return;
     void SecureStore.getItemAsync(KEY)
       .then((stored) => {
         if (!stored) return;
         const session = JSON.parse(stored) as DoorSession;
+        // The picker first, so closing a restored event lands on it, as it
+        // would have before the app closed.
+        router.push("/(door)");
         if (session.eventId) {
-          // With the anchor, so the picker sits under the event and closing
-          // the event lands there, as it would have before the app closed.
-          router.push(
-            {
-              pathname: "/(door)/[eventId]/scan",
-              params: { eventId: session.eventId },
-            },
-            { withAnchor: true },
-          );
-        } else {
-          router.push("/(door)");
+          router.push({
+            pathname: "/(door)/[eventId]/scan",
+            params: { eventId: session.eventId },
+          });
         }
       })
       .catch(() => undefined);
-  }, [ready, router]);
+  }, [ready, signedIn, router]);
 }
