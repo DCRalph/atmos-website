@@ -17,7 +17,7 @@ import { useBiometrics, useBiometricGate } from "@/lib/biometrics";
 import { clearRegisteredPushToken, getRegisteredPushToken } from "@/lib/push";
 import { useStaff } from "@/lib/staff";
 import { useLiveActivityTest } from "@/lib/live-activity";
-import { colors, radius, space, type } from "@/lib/theme";
+import { colors, keepIPhoneCase, radius, space, type } from "@/lib/theme";
 import { Body, Button, Caption, Display, Eyebrow } from "@/components/ui";
 import {
   LargeTitle,
@@ -235,7 +235,7 @@ export default function MoreScreen() {
                   )}
                   {isStaff && (
                     <Row
-                      label="Tap to Pay guides"
+                      label="Tap to Pay on iPhone"
                       onPress={() => router.push("/(door)/tap-to-pay")}
                     />
                   )}
@@ -359,7 +359,7 @@ function Row({
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}
     >
-      <Text style={styles.rowLabel}>{label}</Text>
+      <Text style={[styles.rowLabel, keepIPhoneCase(label)]}>{label}</Text>
       <View
         style={{ flexDirection: "row", alignItems: "center", gap: space.md }}
       >

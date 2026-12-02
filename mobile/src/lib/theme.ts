@@ -130,3 +130,14 @@ export const type = {
   caption: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
   mono: { fontFamily: "Menlo", fontSize: 13 },
 } as const;
+
+/**
+ * Apple's trademark rules never set "iPhone" in capitals, so any text that
+ * names it keeps its own case instead of the uppercase above. Spread it after
+ * the caps style: `[styles.label, keepIPhoneCase(label)]`. Checklist row 1.9.
+ */
+export function keepIPhoneCase(text: unknown): { textTransform: "none" } | null {
+  return typeof text === "string" && text.includes("iPhone")
+    ? { textTransform: "none" }
+    : null;
+}

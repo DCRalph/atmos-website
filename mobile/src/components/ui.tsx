@@ -12,7 +12,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft } from "lucide-react-native";
 
-import { colors, fonts, radius, space, type } from "@/lib/theme";
+import { colors, fonts, keepIPhoneCase, radius, space, type } from "@/lib/theme";
 import { Glass } from "@/components/glass";
 
 /**
@@ -94,7 +94,11 @@ export function Eyebrow({
   children: ReactNode;
   style?: StyleProp<TextStyle>;
 }) {
-  return <Text style={[styles.eyebrow, style]}>{children}</Text>;
+  return (
+    <Text style={[styles.eyebrow, keepIPhoneCase(children), style]}>
+      {children}
+    </Text>
+  );
 }
 
 /** Large heading in Orbitron, the site's `t-heading`. Pass `size` to scale. */
@@ -122,7 +126,8 @@ export function Heading({
 
 /**
  * Stretched display type for names and numbers, the site's `t-display`.
- * Uppercase unless `keepCase`: people's and gigs' own names keep theirs.
+ * Uppercase unless `keepCase`: people's and gigs' own names keep theirs, and
+ * so does anything naming iPhone (`keepIPhoneCase`).
  */
 export function Display({
   children,
@@ -144,6 +149,7 @@ export function Display({
         styles.display,
         { fontSize: size, lineHeight: Math.round(size * 1.08) },
         keepCase && { textTransform: "none" },
+        keepIPhoneCase(children),
         style,
       ]}
     >
@@ -267,6 +273,7 @@ export function Button({
         style={[
           styles.buttonLabel,
           { color: ink, fontSize: { sm: 10, md: 12, lg: 13 }[size] },
+          keepIPhoneCase(children),
         ]}
       >
         {children}

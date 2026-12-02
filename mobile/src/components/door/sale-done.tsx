@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { colors, radius, space, type } from "@/lib/theme";
+import { colors, keepIPhoneCase, radius, space, type } from "@/lib/theme";
 import { DoorReceiptPrompt } from "@/components/door/receipt-prompt";
 
 /** How long the answer stays up before the door goes back to scanning. */
@@ -58,7 +58,7 @@ export function SaleDone({
           <Text style={styles.heading} numberOfLines={1} adjustsFontSizeToFit>
             {heading}
           </Text>
-          <Text style={styles.detail}>{detail}</Text>
+          <Text style={[styles.detail, keepIPhoneCase(detail)]}>{detail}</Text>
           {receipt && receiptId ? (
             <View style={styles.receipt}>
               <DoorReceiptPrompt receiptId={receiptId} />

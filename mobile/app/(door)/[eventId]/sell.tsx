@@ -17,7 +17,7 @@ import { api } from "@/lib/api";
 import { useDoorSummary } from "@/lib/door";
 import { labelArg, useDeviceLabel } from "@/lib/device-label";
 import { useTapToPay } from "@/lib/tap-to-pay";
-import { colors, fonts, radius, space, type } from "@/lib/theme";
+import { colors, fonts, keepIPhoneCase, radius, space, type } from "@/lib/theme";
 import { Button, Caption, Loading, Notice, Pill } from "@/components/ui";
 import { DoorHeaderSpace } from "@/components/door/door-header";
 import { TapToPaySheet } from "@/components/door/tap-to-pay";
@@ -646,7 +646,13 @@ function MethodRow({
     >
       {icon ? <View style={{ width: 22 }}>{icon}</View> : null}
       <View style={{ flexShrink: 1 }}>
-        <Text style={[styles.methodLabel, selected && { color: colors.accentInk }]}>
+        <Text
+          style={[
+            styles.methodLabel,
+            keepIPhoneCase(label),
+            selected && { color: colors.accentInk },
+          ]}
+        >
           {label}
         </Text>
         {hint ? (
