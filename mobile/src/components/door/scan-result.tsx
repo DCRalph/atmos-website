@@ -1,5 +1,5 @@
 import { useState } from "react";
-import * as Haptics from "expo-haptics";
+import { doorFeedback } from "@/lib/door-feedback";
 import {
   Modal,
   Pressable,
@@ -63,7 +63,7 @@ export function ScanResult({
     onSuccess: async (result) => {
       setDenying(false);
       setCurrent(result as ScanOutcome);
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      await doorFeedback("error");
       void utils.door.summary.invalidate();
       void utils.door.doorList.invalidate();
       void utils.door.ticketDetail.invalidate();
@@ -83,10 +83,10 @@ export function ScanResult({
   const override = api.door.admitByTicketNumber.useMutation({
     onSuccess: async (result) => {
       setCurrent(result as ScanOutcome);
-      await Haptics.notificationAsync(
+      await doorFeedback(
         result.admit
-          ? Haptics.NotificationFeedbackType.Success
-          : Haptics.NotificationFeedbackType.Error,
+          ? "success"
+          : "error",
       );
       void utils.door.summary.invalidate();
       void utils.door.doorList.invalidate();

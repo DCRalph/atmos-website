@@ -1,10 +1,11 @@
-import { useEffect } from "react";
 import { Stack } from "expo-router";
+import { useEffect } from "react";
 import { useKeepAwake } from "expo-keep-awake";
 
 import { clearDoorSession } from "@/lib/door-session";
 
 import { BiometricGate } from "@/lib/biometrics";
+import { preloadDoorFeedback } from "@/lib/door-feedback";
 import { StaffGate } from "@/components/staff-gate";
 import { colors } from "@/lib/theme";
 
@@ -29,6 +30,8 @@ import { colors } from "@/lib/theme";
  */
 export default function DoorLayout() {
   useKeepAwake();
+  // Loads the door's sounds on the way in, so the first scan is not silent.
+  useEffect(() => preloadDoorFeedback(), []);
 
   // This layout only unmounts when door mode is left on purpose ("Leave door
   // mode", or the staff gate sending somebody out). An app killed in the

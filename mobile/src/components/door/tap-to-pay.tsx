@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import * as Haptics from "expo-haptics";
+import { doorFeedback } from "@/lib/door-feedback";
 import { useStripeTerminal } from "@stripe/stripe-terminal-react-native";
 import { Modal, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -173,13 +173,13 @@ export function TapToPaySheet({
       });
 
       settled.current = true;
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      await doorFeedback("success");
       setVerdict("approved");
       setReceiptId(result.receiptId ?? null);
       setStage("settled");
       onSold(result.orderNumber, result.receiptId ?? undefined);
     } catch (cause) {
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      await doorFeedback("error");
 
       const outcome =
         (cause as { verdict?: Verdict }).verdict ?? ("declined" as const);

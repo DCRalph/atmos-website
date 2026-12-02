@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as Haptics from "expo-haptics";
+import { doorFeedback } from "@/lib/door-feedback";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -58,12 +59,12 @@ export default function ScanScreen() {
   const settle = useCallback(
     async (result: ScanOutcome) => {
       setOutcome(result);
-      await Haptics.notificationAsync(
+      await doorFeedback(
         result.admit
-          ? Haptics.NotificationFeedbackType.Success
+          ? "success"
           : result.result === "DUPLICATE"
-            ? Haptics.NotificationFeedbackType.Warning
-            : Haptics.NotificationFeedbackType.Error,
+            ? "warn"
+            : "error",
       );
       void utils.door.summary.invalidate({ eventId });
       void utils.door.doorList.invalidate();
@@ -75,7 +76,7 @@ export default function ScanScreen() {
   const scan = api.door.scan.useMutation({
     onSuccess: (result) => void settle(result as ScanOutcome),
     onError: async () => {
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      await doorFeedback("error");
       lastToken.current = null;
     },
   });
@@ -85,7 +86,7 @@ export default function ScanScreen() {
   const admit = api.door.admitByTicketNumber.useMutation({
     onSuccess: (result) => void settle(result as ScanOutcome),
     onError: async () => {
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      await doorFeedback("error");
     },
   });
 
