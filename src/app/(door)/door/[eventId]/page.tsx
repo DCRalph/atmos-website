@@ -3,144 +3,98 @@
 import { useCallback, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  Banknote,
-  ChevronDown,
-  IdCard,
-  ScanLine,
-  Settings,
-  ShieldQuestionMark,
-  Users,
-} from "lucide-react";
+import { Flashlight, FlashlightOff, Keyboard, Search } from "lucide-react";
 import { toast } from "sonner";
 
 import { api, type RouterOutputs } from "~/trpc/react";
-import { Input } from "~/components/ui/input";
-import { Skeleton } from "~/components/ui/skeleton";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "~/components/ui/dropdown-menu";
+import { Button, IconButton } from "~/components/site/ui";
+import { ActivityFeed } from "~/components/door/activity-feed";
 import { CameraScanner } from "~/components/door/camera-scanner";
 import { CheckPanel } from "~/components/door/check-panel";
-import { IdPanel } from "~/components/door/id-panel";
-import { ScanResultScreen } from "~/components/door/scan-result-screen";
-import { playFeedback, unlockAudio } from "~/components/door/feedback";
+import { useDeviceLabel } from "~/components/door/device-label";
+import { DoorHeader, type DoorMode } from "~/components/door/door-header";
 import { DoorList } from "~/components/door/door-list";
+import { playFeedback, unlockAudio } from "~/components/door/feedback";
+import { IdPanel } from "~/components/door/id-panel";
 import { RecentScans } from "~/components/door/recent-scans";
+import { ScanResultScreen } from "~/components/door/scan-result-screen";
 import { SellPanel } from "~/components/door/sell-panel";
-import { ManualEntryPanel } from "~/components/door/ticket-number-entry";
-import { useLocalStorage } from "~/hooks/use-local-storage";
+import { TicketNumberEntry } from "~/components/door/ticket-number-entry";
+import { Loading, Notice } from "~/components/door/ui";
+import type { DenyReasonValue } from "~/lib/ticketing/deny-reasons";
 
 type ScanOutcome = RouterOutputs["door"]["scan"];
-
-const DEVICE_LABEL_KEY = "atmos.door.deviceLabel";
 
 /** Either half of the door: a scanned code, or a ticket number off the list. */
 type Lookup =
   | { kind: "token"; token: string }
   | { kind: "ticketNumber"; ticketNumber: string };
 
-type Mode = "scan" | "list" | "sell" | "check" | "id" | "settings";
-
 /**
- * The tabs that aren't part of working a queue.
+ * One event's door: Scan, Manual, List, Sell, Check, ID and Log.
  *
- * Four things fit across a phone; a fifth and a sixth make every target too
- * narrow to hit in the dark. Scan, List and Sell are what a door does with
- * somebody standing in front of it, so they keep their own buttons. Everything
- * else goes behind one tap.
+ * Laid out the way the iOS app lays it out, so staff can move between the two
+ * without relearning anything: a glass header floats over every tab with the
+ * headcount and a row of pill tabs, the scanner is the whole screen with the
+ * last few scans and the ways round a code that won't read floating over it,
+ * and every answer is a full-screen colour.
  *
- * ID checking sits here rather than in the main row despite being used *with* a
- * queue, because the way staff actually reach it is the "Check their ID" button
- * on a scan result — this tab is the way in for somebody who has not scanned a
- * ticket yet.
- */
-const EXTRA_MODES = [
-  {
-    value: "check",
-    label: "Check a ticket",
-    short: "Check",
-    hint: "Look one up without admitting anyone",
-    icon: ShieldQuestionMark,
-  },
-  {
-    value: "id",
-    label: "Check an ID",
-    short: "ID",
-    hint: "Age, name and entry bans, read off the card",
-    icon: IdCard,
-  },
-  {
-    value: "settings",
-    label: "Settings",
-    short: "Settings",
-    hint: "Name this scanner, test the sound",
-    icon: Settings,
-  },
-] as const satisfies readonly {
-  value: Mode;
-  label: string;
-  short: string;
-  hint: string;
-  icon: React.ElementType;
-}[];
-
-/**
- * The scanner.
- *
- * Camera first, everything else out of the way. Manual entry folds out under
- * the camera rather than taking a tab of its own, because it is the same job —
- * getting this person through the door — done when a screen is smashed or a
- * battery is flat.
+ * Admissions run through this page whichever tab started them, so the scan,
+ * the typed number, the list and the person sheet all end on the same result
+ * screen with the same deny and override controls.
  */
 export default function DoorScannerPage() {
   const params = useParams<{ eventId: string }>();
   const eventId = params.eventId;
 
-  const [deviceLabel, setDeviceLabel] = useLocalStorage(DEVICE_LABEL_KEY);
+  const [deviceLabel] = useDeviceLabel();
   const [outcome, setOutcome] = useState<ScanOutcome | null>(null);
-
   const [lastLookup, setLastLookup] = useState<Lookup | null>(null);
-  const [mode, setMode] = useState<Mode>("scan");
+  const [mode, setMode] = useState<DoorMode>("scan");
+  const [headerBottom, setHeaderBottom] = useState(0);
+  const [torch, setTorch] = useState(false);
+  const [hasTorch, setHasTorch] = useState(false);
+  /** A name handed to the list by "Find them on the list". */
+  const [listSearch, setListSearch] = useState({ query: "", key: 0 });
   /**
    * The ticket an ID check is being run against, when the ID tab was opened
    * from a scan result rather than on its own. It is what turns on the name
    * comparison and the "already used tonight" check, so it is carried across
-   * the mode switch rather than being asked for again.
+   * the tab switch rather than being asked for again.
    */
   const [idTicket, setIdTicket] = useState<{
     id: string;
     name: string | null;
   } | null>(null);
-  // Lives here rather than in the feed, so switching tabs doesn't quietly put
-  // it back to your own scans while you were reading the whole door's.
-  const [historyMine, setHistoryMine] = useState(true);
 
   const utils = api.useUtils();
 
+  // Polled: on a second door the headcount moves without anything happening
+  // on this phone, and a stale number is one staff act on.
   const summary = api.door.summary.useQuery(
     { eventId },
     { enabled: !!eventId, refetchInterval: 15_000 },
   );
 
+  const afterDecision = () => {
+    void summary.refetch();
+    void utils.door.doorList.invalidate();
+    void utils.door.orderTickets.invalidate();
+    void utils.door.recentScans.invalidate();
+    void utils.door.activity.invalidate();
+  };
+
   const scan = api.door.scan.useMutation({
     onSuccess: (result) => {
       setOutcome(result);
       playFeedback(
-        result.result === "ADMITTED" ||
-          result.result === "OVERRIDE_ADMITTED" ||
-          result.result === "REENTRY"
+        result.admit
           ? "success"
           : result.result === "DUPLICATE"
             ? "warn"
             : "error",
       );
-      void summary.refetch();
-      void utils.door.orderTickets.invalidate();
+      afterDecision();
     },
     onError: (error) => {
       playFeedback("error");
@@ -158,9 +112,7 @@ export default function DoorScannerPage() {
             ? "warn"
             : "error",
       );
-      void summary.refetch();
-      void utils.door.doorList.invalidate();
-      void utils.door.orderTickets.invalidate();
+      afterDecision();
     },
     onError: (error) => {
       playFeedback("error");
@@ -173,8 +125,7 @@ export default function DoorScannerPage() {
       setOutcome(result);
       playFeedback("error");
       // A denial can revert an admission, so the headcount moves too.
-      void summary.refetch();
-      void utils.door.orderTickets.invalidate();
+      afterDecision();
     },
     onError: (error) => {
       playFeedback("error");
@@ -183,24 +134,21 @@ export default function DoorScannerPage() {
   });
 
   /**
-   * Switching tabs by hand, which also drops any ticket an ID check was
-   * carrying. A ticket picked up from a scan result belongs to that visit only
-   * — leaving it attached would silently compare the next stranger's licence
-   * against a name from ten minutes ago.
+   * Switching tabs, which also drops any ticket an ID check was carrying. A
+   * ticket picked up from a scan result belongs to that visit only: leaving it
+   * attached would silently compare the next stranger's licence against a name
+   * from ten minutes ago.
    */
-  const changeMode = useCallback((next: Mode) => {
+  const changeMode = useCallback((next: DoorMode) => {
     if (next !== "id") setIdTicket(null);
+    if (next !== "scan") setTorch(false);
     setMode(next);
   }, []);
 
   const handleScan = useCallback(
     (token: string) => {
       setLastLookup({ kind: "token", token });
-      scan.mutate({
-        eventId,
-        token,
-        deviceLabel: deviceLabel || undefined,
-      });
+      scan.mutate({ eventId, token, deviceLabel: deviceLabel || undefined });
     },
     [eventId, deviceLabel, scan],
   );
@@ -216,6 +164,18 @@ export default function DoorScannerPage() {
       });
     },
     [eventId, deviceLabel, manual],
+  );
+
+  const denyTicket = useCallback(
+    (ticketId: string, reason: DenyReasonValue, note: string) =>
+      deny.mutate({
+        eventId,
+        ticketId,
+        reason,
+        note: note.trim() || undefined,
+        deviceLabel: deviceLabel || undefined,
+      }),
+    [eventId, deviceLabel, deny],
   );
 
   // Re-runs whichever lookup produced the result on screen, with the override
@@ -235,196 +195,182 @@ export default function DoorScannerPage() {
   }, [lastLookup, eventId, deviceLabel, scan, admitByNumber]);
 
   if (summary.isPending) {
-    return (
-      <main className="p-5">
-        <Skeleton className="h-14 w-full" />
-        <Skeleton className="mt-4 aspect-square w-full" />
-      </main>
-    );
+    return <Loading label="Opening the door" />;
   }
 
   if (!summary.data) {
     return (
-      <main className="p-8 text-center">
-        <p className="text-white/60">
-          You&apos;re not on the door for this event.
-        </p>
-        <Link href="/door" className="mt-4 inline-block underline">
-          Back
-        </Link>
+      <main className="mx-auto max-w-lg px-4 pt-16">
+        <Notice
+          title="You're not on the door"
+          detail="Ask an organiser to add you to this event's door staff."
+          action={
+            <Link
+              href="/door"
+              className="t-label inline-flex h-11 items-center rounded-full border border-white/40 px-6 text-[12px]"
+            >
+              Back
+            </Link>
+          }
+        />
       </main>
     );
   }
 
-  const { event, sold, admitted, notArrived, isManager } = summary.data;
-
-  /**
-   * The live feed, built once and dropped into whichever tab is open.
-   *
-   * One element rather than one per tab: "what just happened, and can I take it
-   * back" is the same question on the scanner, the list and the till, and three
-   * copies would be three things to keep in step.
-   */
-  const historyPanel = (
-    <RecentScans
-      eventId={eventId}
-      deviceLabel={deviceLabel}
-      admitting={manual.isPending}
-      denying={deny.isPending}
-      mine={historyMine}
-      onMineChange={setHistoryMine}
-      onAdmit={(ticketNumber) => admitByNumber(ticketNumber)}
-      onDeny={(ticketId, reason, note) =>
-        deny.mutate({
-          eventId,
-          ticketId,
-          reason,
-          note: note.trim() || undefined,
-          deviceLabel: deviceLabel || undefined,
-        })
-      }
-    />
-  );
+  const { event, isManager } = summary.data;
+  const busy = { admitting: manual.isPending, denying: deny.isPending };
 
   return (
-    <main
-      className="mx-auto w-full max-w-lg px-4 pb-[calc(env(safe-area-inset-bottom)+2.5rem)]"
-      // The first tap anywhere unlocks audio for the rest of the session.
-      onPointerDown={unlockAudio}
-    >
-      <header className="sticky top-0 z-10 -mx-4 border-b-2 border-white/10 bg-black/95 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-3 backdrop-blur">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/door"
-            aria-label="Back to events"
-            className="text-white/50 transition-colors hover:text-white"
-          >
-            <ArrowLeft className="size-5" />
-          </Link>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">{event.name}</p>
-            <p className="text-xs text-white/40">
-              {event.venueName ?? "Door"}
-              {event.isR18 ? " · R18" : ""}
-              {event.reentryAllowed ? " · re-entry ok" : ""}
-            </p>
-          </div>
-          <div className="text-right">
-            <p className="text-xl leading-none font-bold tabular-nums">
-              {admitted}
-              <span className="text-sm font-normal text-white/40">/{sold}</span>
-            </p>
-            <p className="text-xs text-white/40">{notArrived} to come</p>
-          </div>
-        </div>
+    // The first tap anywhere unlocks audio for the rest of the session.
+    <div onPointerDown={unlockAudio}>
+      <DoorHeader
+        summary={summary.data}
+        deviceLabel={deviceLabel}
+        mode={mode}
+        onMode={changeMode}
+        onHeight={setHeaderBottom}
+      />
 
-        <div
-          className="mt-2 h-1 w-full overflow-hidden bg-white/10"
-          role="progressbar"
-          aria-valuenow={admitted}
-          aria-valuemax={sold}
-          aria-label="Admitted"
-        >
-          <div
-            className="h-full bg-emerald-500 transition-all"
-            style={{ width: `${sold > 0 ? (admitted / sold) * 100 : 0}%` }}
+      {mode === "scan" ? (
+        // The camera is the whole screen; everything else floats over it,
+        // the header included.
+        <div className="fixed inset-0 bg-black">
+          <CameraScanner
+            onScan={handleScan}
+            // Also paused while a scan is in flight: the result isn't on screen
+            // yet, and a second code in frame would queue a scan nobody asked
+            // for.
+            paused={outcome !== null || scan.isPending}
+            torch={torch}
+            onTorchAvailable={setHasTorch}
+            className="absolute inset-0"
           />
+
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pb-30"
+          >
+            {/* Square: it frames the image, and imagery never takes a radius. */}
+            <div className="relative size-60">
+              <span className="border-site-accent absolute top-0 left-0 size-9 border-t-3 border-l-3" />
+              <span className="border-site-accent absolute top-0 right-0 size-9 border-t-3 border-r-3" />
+              <span className="border-site-accent absolute bottom-0 left-0 size-9 border-b-3 border-l-3" />
+              <span className="border-site-accent absolute right-0 bottom-0 size-9 border-r-3 border-b-3" />
+            </div>
+            <p className="t-label mt-4 text-[11px]">
+              {scan.isPending ? "Checking…" : "Point at the ticket QR"}
+            </p>
+          </div>
+
+          <div className="absolute inset-x-0 bottom-0 px-4 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
+            <div className="mx-auto max-w-lg space-y-3">
+              {/* The site's panel shape: rounded, with one hard corner. */}
+              <div className="glass-dark rounded-t-2xl rounded-br-2xl p-1.5">
+                <RecentScans
+                  eventId={eventId}
+                  deviceLabel={deviceLabel}
+                  {...busy}
+                  onAdmit={(ticketNumber) => admitByNumber(ticketNumber)}
+                  onDeny={denyTicket}
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="glass"
+                  className="h-11.5 flex-1"
+                  onClick={() => changeMode("manual")}
+                >
+                  <Keyboard className="size-4" aria-hidden />
+                  Type number
+                </Button>
+                <IconButton
+                  label="Find on the list"
+                  className="size-11.5"
+                  onClick={() => changeMode("list")}
+                >
+                  <Search className="size-5" aria-hidden />
+                </IconButton>
+                {hasTorch && (
+                  <IconButton
+                    label={torch ? "Torch off" : "Torch on"}
+                    className="size-11.5"
+                    onClick={() => setTorch(!torch)}
+                  >
+                    {torch ? (
+                      <FlashlightOff className="size-5" aria-hidden />
+                    ) : (
+                      <Flashlight className="size-5" aria-hidden />
+                    )}
+                  </IconButton>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
-      </header>
-
-      <nav className="mt-4 grid grid-cols-4 gap-2">
-        <ModeButton active={mode === "scan"} onClick={() => changeMode("scan")}>
-          <ScanLine className="size-4 shrink-0" aria-hidden /> Scan
-        </ModeButton>
-        <ModeButton active={mode === "list"} onClick={() => changeMode("list")}>
-          <Users className="size-4 shrink-0" aria-hidden /> List
-        </ModeButton>
-        <ModeButton active={mode === "sell"} onClick={() => changeMode("sell")}>
-          <Banknote className="size-4 shrink-0" aria-hidden /> Sell
-        </ModeButton>
-        <MoreMenu mode={mode} onSelect={changeMode} />
-      </nav>
-
-      <div className="mt-4 space-y-4">
-        {/* Above the content everywhere except the scanner, where the camera
-            has first claim on the space under the tabs. Below a door list that
-            can run to hundreds of rows it would be unreachable, and the whole
-            point of it is being one glance away wherever you are. */}
-        {(mode === "list" || mode === "sell") && historyPanel}
-
-        {mode === "scan" && (
-          <div className="space-y-4">
-            {/* Also paused while a scan is in flight: the result isn't on
-                screen yet, and a second code entering the frame in that
-                window would queue a scan nobody asked for. */}
-            <CameraScanner
-              onScan={handleScan}
-              paused={outcome !== null || scan.isPending}
-            />
-            <ManualEntryPanel
+      ) : (
+        <main
+          className="mx-auto w-full max-w-lg px-4 pb-[calc(env(safe-area-inset-bottom)+2rem)]"
+          style={{ paddingTop: headerBottom + 12 }}
+        >
+          {mode === "manual" && (
+            // For a cracked screen or a dead phone. Resolves the typed number
+            // to the ticket and runs the identical scan path, so nothing slips
+            // past the duplicate check because it was typed.
+            <TicketNumberEntry
               pending={manual.isPending}
-              submitLabel="Check in"
+              submitLabel="Look it up"
               pendingLabel="Checking…"
+              autoFocus
               onSubmit={(ticketNumber) => admitByNumber(ticketNumber)}
             />
-            {historyPanel}
-          </div>
-        )}
+          )}
 
-        {mode === "list" && (
-          <DoorList
-            eventId={eventId}
-            admitting={manual.isPending}
-            denying={deny.isPending}
-            onAdmit={(ticketNumber) => admitByNumber(ticketNumber)}
-            onDeny={(ticketId, reason, note) =>
-              deny.mutate({
-                eventId,
-                ticketId,
-                reason,
-                note: note.trim() || undefined,
-                deviceLabel: deviceLabel || undefined,
-              })
-            }
-          />
-        )}
+          {mode === "list" && (
+            <DoorList
+              key={listSearch.key}
+              eventId={eventId}
+              initialSearch={listSearch.query}
+              {...busy}
+              onAdmit={(ticketNumber) => admitByNumber(ticketNumber)}
+              onDeny={denyTicket}
+            />
+          )}
 
-        {mode === "sell" && (
-          <SellPanel
-            eventId={eventId}
-            deviceLabel={deviceLabel}
-            isManager={isManager}
-            onSold={() => {
-              void summary.refetch();
-              void utils.door.doorList.invalidate();
-              void utils.door.orderTickets.invalidate();
-            }}
-          />
-        )}
+          {mode === "sell" && (
+            <SellPanel
+              eventId={eventId}
+              deviceLabel={deviceLabel}
+              isManager={isManager}
+              onSold={afterDecision}
+            />
+          )}
 
-        {mode === "check" && (
-          <CheckPanel eventId={eventId} timezone={event.timezone} />
-        )}
+          {mode === "check" && (
+            <CheckPanel eventId={eventId} timezone={event.timezone} />
+          )}
 
-        {mode === "id" && (
-          <IdPanel
-            eventId={eventId}
-            isManager={isManager}
-            ticketId={idTicket?.id}
-            attendeeName={idTicket?.name}
-          />
-        )}
+          {mode === "id" && (
+            <IdPanel
+              eventId={eventId}
+              isManager={isManager}
+              ticketId={idTicket?.id}
+              attendeeName={idTicket?.name}
+              // Straight back to the queue when that is where this came from;
+              // an ID check off a scan is one step in a longer job.
+              onDone={idTicket ? () => changeMode("scan") : undefined}
+            />
+          )}
 
-        {mode === "settings" && (
-          <SettingsPanel
-            deviceLabel={deviceLabel}
-            onDeviceLabelChange={setDeviceLabel}
-            isManager={isManager}
-            isR18={event.isR18}
-            reentryAllowed={event.reentryAllowed}
-          />
-        )}
-      </div>
+          {mode === "log" && (
+            <ActivityFeed
+              eventId={eventId}
+              {...busy}
+              onAdmit={(ticketNumber) => admitByNumber(ticketNumber)}
+              onDeny={denyTicket}
+            />
+          )}
+        </main>
+      )}
 
       {outcome && (
         <ScanResultScreen
@@ -436,194 +382,21 @@ export default function DoorScannerPage() {
           onDismiss={() => setOutcome(null)}
           onOverride={handleOverride}
           onCheckId={(ticketId, attendeeName) => {
-            setIdTicket({ id: ticketId, name: attendeeName });
             setOutcome(null);
+            setTorch(false);
             setMode("id");
+            setIdTicket({ id: ticketId, name: attendeeName });
+          }}
+          onFindOnList={(query) => {
+            setOutcome(null);
+            setListSearch((current) => ({ query, key: current.key + 1 }));
+            changeMode("list");
           }}
           onDeny={(reason, note) => {
-            if (!outcome.ticket) return;
-            deny.mutate({
-              eventId,
-              ticketId: outcome.ticket.id,
-              reason,
-              note: note.trim() || undefined,
-              deviceLabel: deviceLabel || undefined,
-            });
+            if (outcome.ticket) denyTicket(outcome.ticket.id, reason, note);
           }}
         />
       )}
-    </main>
-  );
-}
-
-function modeButtonClass(active: boolean): string {
-  return `flex h-12 items-center justify-center gap-1.5 border-2 px-1 text-xs font-medium transition-colors sm:text-sm ${
-    active
-      ? "border-white bg-white text-black"
-      : "border-white/15 text-white/60"
-  }`;
-}
-
-function ModeButton({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button type="button" onClick={onClick} className={modeButtonClass(active)}>
-      {children}
-    </button>
-  );
-}
-
-/**
- * The fourth button, which is a menu.
- *
- * When one of its modes is open the button wears that mode's name, so the tab
- * row still answers "where am I" at a glance rather than reading "More" while
- * a different screen is up.
- */
-function MoreMenu({
-  mode,
-  onSelect,
-}: {
-  mode: Mode;
-  onSelect: (mode: Mode) => void;
-}) {
-  const active = EXTRA_MODES.find((entry) => entry.value === mode) ?? null;
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className={modeButtonClass(active !== null)}>
-        <span className="min-w-0 truncate">{active?.short ?? "More"}</span>
-        <ChevronDown className="size-3.5 shrink-0 opacity-60" aria-hidden />
-      </DropdownMenuTrigger>
-
-      <DropdownMenuContent
-        align="end"
-        className="w-64 rounded-none border-2 border-white/20 bg-neutral-900 p-0 text-white"
-      >
-        {EXTRA_MODES.map((entry) => (
-          <DropdownMenuItem
-            key={entry.value}
-            onSelect={() => onSelect(entry.value)}
-            className="flex-col items-start gap-0.5 rounded-none px-4 py-3.5 focus:bg-white focus:text-black"
-          >
-            <span className="flex items-center gap-2 text-base font-semibold">
-              <entry.icon className="size-4 text-current" aria-hidden />
-              {entry.label}
-            </span>
-            <span className="pl-6 text-xs opacity-60">{entry.hint}</span>
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-/**
- * The things you set once, before the doors open.
- *
- * Out of the way of the queue on purpose: the scanner name is typed at the
- * start of a shift and never again, and a text field that lives under the
- * camera is a text field somebody's thumb finds at the worst moment.
- */
-function SettingsPanel({
-  deviceLabel,
-  onDeviceLabelChange,
-  isManager,
-  isR18,
-  reentryAllowed,
-}: {
-  deviceLabel: string;
-  onDeviceLabelChange: (value: string) => void;
-  isManager: boolean;
-  isR18: boolean;
-  reentryAllowed: boolean;
-}) {
-  return (
-    <div className="space-y-6">
-      <label className="block">
-        <span className="text-sm font-medium">Scanner name</span>
-        <span className="mt-1 block text-xs text-white/40">
-          Recorded against every scan this phone takes, and shown to the next
-          person who looks the ticket up. &ldquo;Front door&rdquo;, &ldquo;Side
-          gate&rdquo;, &ldquo;Sam&apos;s phone&rdquo;.
-        </span>
-        <Input
-          value={deviceLabel}
-          onChange={(e) => onDeviceLabelChange(e.target.value)}
-          placeholder="Front door"
-          maxLength={60}
-          className="mt-2 h-12 bg-white/5"
-        />
-        <span className="mt-1.5 block text-xs text-white/40">
-          Kept on this phone until you change it.
-        </span>
-      </label>
-
-      {/* The failure mode this prevents is a phone that came out of a pocket
-          on silent, whose holder then spends an hour not noticing the ones
-          that came back red. */}
-      <div className="border-t-2 border-white/10 pt-5">
-        <p className="text-sm font-medium">Sound and buzz</p>
-        <p className="mt-1 text-xs text-white/40">
-          Play each one now, before there&apos;s a queue. If you hear nothing,
-          the phone is on silent.
-        </p>
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          <FeedbackTest tone="success">In</FeedbackTest>
-          <FeedbackTest tone="warn">Already in</FeedbackTest>
-          <FeedbackTest tone="error">No</FeedbackTest>
-        </div>
-      </div>
-
-      <dl className="space-y-2 border-t-2 border-white/10 pt-5 text-sm">
-        <SettingRow label="You are" value={isManager ? "Manager" : "Scanner"} />
-        <SettingRow
-          label="Overrides"
-          value={isManager ? "You can override" : "Ask a manager"}
-        />
-        <SettingRow
-          label="Re-entry"
-          value={reentryAllowed ? "Allowed" : "No"}
-        />
-        <SettingRow label="R18" value={isR18 ? "Check ID" : "No"} />
-      </dl>
-    </div>
-  );
-}
-
-function FeedbackTest({
-  tone,
-  children,
-}: {
-  tone: "success" | "warn" | "error";
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        unlockAudio();
-        playFeedback(tone);
-      }}
-      className="flex h-12 items-center justify-center border-2 border-white/15 px-1 text-sm font-medium text-white/70 transition-colors active:bg-white active:text-black"
-    >
-      {children}
-    </button>
-  );
-}
-
-function SettingRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-baseline justify-between gap-4">
-      <dt className="shrink-0 text-white/50">{label}</dt>
-      <dd className="truncate text-right">{value}</dd>
     </div>
   );
 }

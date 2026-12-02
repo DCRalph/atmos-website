@@ -38,11 +38,11 @@ export type IdOutcome = RouterOutputs["door"]["checkId"];
  */
 
 const TONE = {
-  pass: { bg: "bg-emerald-700", icon: BadgeCheck },
-  banned: { bg: "bg-red-900", icon: Ban },
-  refused: { bg: "bg-red-700", icon: Ban },
-  caution: { bg: "bg-amber-600", icon: AlertTriangle },
-  unreadable: { bg: "bg-neutral-700", icon: HelpCircle },
+  pass: { bg: "bg-success-solid", icon: BadgeCheck },
+  banned: { bg: "bg-danger-solid", icon: Ban },
+  refused: { bg: "bg-danger-solid", icon: Ban },
+  caution: { bg: "bg-warning-solid", icon: AlertTriangle },
+  unreadable: { bg: "bg-black", icon: HelpCircle },
 } as const;
 
 function toneFor(result: IdOutcome["result"]): keyof typeof TONE {
@@ -119,9 +119,7 @@ export function IdResultScreen({
     >
       <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-6 py-8 text-center">
         <Icon className="size-12 opacity-90" aria-hidden />
-        <p className="mt-3 text-4xl leading-none font-black tracking-tight">
-          {current.headline}
-        </p>
+        <p className="t-heading mt-3 text-[40px]">{current.headline}</p>
 
         {/* Only ever a stored portrait, and only when something put one there.
             Nothing here produces one today — that comes with an SDK. */}
@@ -139,7 +137,9 @@ export function IdResultScreen({
 
         {person ? (
           <>
-            <p className="mt-4 text-2xl font-extrabold">{person.fullName}</p>
+            <p className="t-display mt-4 text-[26px] normal-case">
+              {person.fullName}
+            </p>
             <p className="text-lg opacity-90">
               {person.dateOfBirth} · {person.ageYears} years old
             </p>
@@ -154,7 +154,7 @@ export function IdResultScreen({
         <p className="mt-3 max-w-sm text-sm opacity-90">{current.message}</p>
 
         {current.ban ? (
-          <div className="mt-5 w-full max-w-sm border-2 border-white/55 bg-black/25 p-4 text-left">
+          <div className="mt-5 w-full max-w-sm rounded-tr-2xl rounded-b-2xl border border-white/55 bg-black/25 p-4 text-left">
             <p className="text-sm font-extrabold">BANNED</p>
             <p className="mt-1 text-sm opacity-85">
               {current.ban.note ?? current.ban.reason}
@@ -173,7 +173,7 @@ export function IdResultScreen({
         {current.warnings.map((warning) => (
           <div
             key={`${warning.code}-${warning.label}`}
-            className="mt-3 w-full max-w-sm border-2 border-black/25 bg-black/20 p-3 text-left"
+            className="mt-3 w-full max-w-sm rounded-tr-2xl rounded-b-2xl bg-black/20 p-3 text-left"
           >
             <p className="text-sm font-extrabold">
               {warning.label.toUpperCase()}
@@ -188,7 +188,7 @@ export function IdResultScreen({
         </p>
       </div>
 
-      <div className="space-y-3 p-5 pb-8">
+      <div className="space-y-2 p-4 pb-6">
         {/* Refusing needs a ticket to record against, exactly as on the scan
             result. An ID checked on its own has nothing to attach a refusal
             to — the ban below is the tool for that case. */}

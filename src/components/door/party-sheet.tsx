@@ -37,11 +37,9 @@ export function PartySheet({
   const inCount = rows.filter((row) => row.admittedAt !== null).length;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-neutral-900 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white">
+    <div className="fixed inset-0 z-50 flex flex-col bg-black pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white">
       <div className="flex-1 overflow-y-auto px-5 py-8">
-        <p className="text-2xl font-black tracking-tight">
-          Everyone on this order
-        </p>
+        <p className="t-heading text-[26px]">Everyone on this order</p>
         {rows.length > 0 && (
           <p className="mt-1 text-sm tabular-nums opacity-70">
             {inCount} of {rows.length} already in
@@ -55,13 +53,13 @@ export function PartySheet({
         )}
 
         {party.isError && (
-          <p className="mt-6 border-2 border-white/10 p-6 text-center text-sm opacity-60">
+          <p className="mt-6 border-y border-white/20 p-6 text-center text-[13px] text-white/65">
             Couldn&apos;t load the rest of this order.
           </p>
         )}
 
         {rows.length > 0 && (
-          <ul className="mt-5 divide-y-2 divide-white/5 border-2 border-white/10">
+          <ul className="mt-5 divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-white/[0.04]">
             {rows.map((row) => {
               const isIn = row.admittedAt !== null;
               return (
@@ -70,7 +68,7 @@ export function PartySheet({
                     <span className="block truncate font-medium">
                       {row.attendeeName ?? "No name given"}
                       {row.isCurrent && (
-                        <span className="ml-2 border border-white/25 px-1.5 py-0.5 align-middle text-[10px] tracking-widest uppercase opacity-70">
+                        <span className="t-label ml-2 rounded-md bg-white/10 px-1.5 py-0.5 align-middle text-[9px] text-white/65">
                           This ticket
                         </span>
                       )}
@@ -93,15 +91,15 @@ export function PartySheet({
                     {/* A refusal outranks everything: it is the reason this
                         person is standing there arguing. */}
                     {row.deniedAt ? (
-                      <span className="mt-0.5 block text-xs font-semibold text-red-400">
+                      <span className="text-danger mt-0.5 block text-xs font-semibold">
                         Refused entry {formatTimeAgo(new Date(row.deniedAt))}
                       </span>
                     ) : isIn ? (
-                      <span className="mt-0.5 block text-xs text-emerald-400">
+                      <span className="text-success mt-0.5 block text-xs">
                         In {formatTimeAgo(new Date(row.admittedAt!))}
                       </span>
                     ) : !row.isValid ? (
-                      <span className="mt-0.5 block text-xs font-semibold text-amber-400">
+                      <span className="text-warning mt-0.5 block text-xs font-semibold">
                         {row.status === "REFUNDED" ? "Refunded" : "Void"} — not
                         valid
                       </span>
@@ -114,7 +112,7 @@ export function PartySheet({
 
                   {isIn ? (
                     <Check
-                      className="size-5 shrink-0 text-emerald-400"
+                      className="text-success size-5 shrink-0"
                       aria-hidden
                     />
                   ) : row.isValid ? (
@@ -122,7 +120,7 @@ export function PartySheet({
                       type="button"
                       disabled={admitting}
                       onClick={() => onAdmit(row.ticketNumber)}
-                      className="shrink-0 border-2 border-white/20 px-3 py-2 text-sm font-medium transition-colors active:bg-white active:text-black disabled:opacity-50"
+                      className="t-label shrink-0 rounded-full border border-white/40 px-4 py-2 text-[10px] disabled:opacity-40"
                     >
                       Admit
                     </button>
@@ -134,7 +132,7 @@ export function PartySheet({
         )}
       </div>
 
-      <div className="p-5 pb-8">
+      <div className="p-4 pb-6">
         <SafeAction onClick={onBack}>Back</SafeAction>
       </div>
     </div>

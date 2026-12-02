@@ -38,23 +38,23 @@ type TicketCheck = RouterOutputs["door"]["checkTicket"];
 const TONE = {
   OK: {
     icon: Check,
-    box: "border-emerald-500/50 bg-emerald-500/10",
-    text: "text-emerald-300",
+    box: "border-success/50 bg-success-soft",
+    text: "text-success",
   },
   ALREADY_IN: {
     icon: AlertTriangle,
-    box: "border-amber-500/50 bg-amber-500/10",
-    text: "text-amber-300",
+    box: "border-warning/50 bg-warning-soft",
+    text: "text-warning",
   },
   REFUSED: {
     icon: Ban,
-    box: "border-red-500/50 bg-red-500/10",
-    text: "text-red-300",
+    box: "border-danger/50 bg-danger-soft",
+    text: "text-danger",
   },
   NOT_VALID: {
     icon: Ban,
-    box: "border-red-500/50 bg-red-500/10",
-    text: "text-red-300",
+    box: "border-danger/50 bg-danger-soft",
+    text: "text-danger",
   },
 } as const;
 
@@ -73,30 +73,30 @@ export function CheckResultScreen({
   const ticket = check.ticket;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-neutral-900 text-white">
+    <div className="fixed inset-0 z-50 flex flex-col bg-black text-white">
       <div className="flex-1 overflow-y-auto px-5 py-6">
-        <p className="text-xs font-semibold tracking-[0.2em] text-white/40 uppercase">
+        <p className="t-label text-[10px] text-white/45">
           Ticket check · nothing recorded
         </p>
 
-        <div className={`mt-3 border-2 p-4 ${tone.box}`}>
+        <div
+          className={`mt-3 rounded-tr-2xl rounded-b-2xl border p-4 ${tone.box}`}
+        >
           <p className={`flex items-center gap-2.5 ${tone.text}`}>
             <Icon className="size-7 shrink-0" aria-hidden />
-            <span className="text-3xl font-black tracking-tight">
-              {check.headline}
-            </span>
+            <span className="t-heading text-[30px]">{check.headline}</span>
           </p>
           <p className="mt-2 text-sm opacity-90">{check.detail}</p>
         </div>
 
         {check.lifetime && (
           <div className="mt-6">
-            <p className="inline-flex items-center gap-2 border-2 border-white/60 px-3 py-1.5 text-sm font-black tracking-[0.14em] uppercase">
+            <p className="t-label inline-flex items-center gap-2 rounded-full border-2 border-white/60 px-4 py-2 text-[12px]">
               <InfinityIcon className="size-4" aria-hidden />
               Lifetime pass · {check.lifetime.number}
             </p>
             {!ticket && (
-              <p className="mt-2 text-2xl font-bold">
+              <p className="t-display mt-2 text-[26px] normal-case">
                 {check.lifetime.holderName}
               </p>
             )}
@@ -106,7 +106,7 @@ export function CheckResultScreen({
         {ticket && (
           <>
             <div className="mt-6">
-              <p className="text-2xl font-bold">
+              <p className="t-display text-[26px] normal-case">
                 {ticket.attendeeName ?? ticket.buyerName ?? "No name given"}
               </p>
               <p className="mt-2">
@@ -124,13 +124,13 @@ export function CheckResultScreen({
               </p>
 
               {ticket.nameLocked && ticket.attendeeName && (
-                <p className="mt-4 inline-flex items-center gap-2 border-2 border-white/30 px-3 py-2 text-sm font-semibold">
+                <p className="mt-4 inline-flex items-center gap-2 rounded-tr-2xl rounded-b-2xl border border-white/40 px-3 py-2 text-[13px] font-semibold">
                   Photo ID — this ticket is in the name of {ticket.attendeeName}
                 </p>
               )}
             </div>
 
-            <dl className="mt-6 space-y-2 border-t-2 border-white/10 pt-5 text-sm">
+            <dl className="mt-6 space-y-2 border-t border-white/10 pt-5 text-[15px]">
               <Row label="Order" value={ticket.orderNumber} />
               {ticket.buyerName && (
                 <Row label="Bought by" value={ticket.buyerName} />
@@ -171,7 +171,7 @@ export function CheckResultScreen({
         )}
 
         {check.refusalCount > 0 && !check.denial && (
-          <p className="mt-6 flex items-start gap-2 border-2 border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-200">
+          <p className="bg-warning-soft text-warning mt-6 flex items-start gap-2 rounded-tr-2xl rounded-b-2xl p-4 text-[13px]">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>
               Refused {countLabel(check.refusalCount, "time", "times")} earlier.
@@ -184,8 +184,8 @@ export function CheckResultScreen({
         {check.found && (
           <div className="mt-6">
             {check.admittedAt ? (
-              <div className="border-2 border-emerald-500/40 bg-emerald-500/10 p-4">
-                <p className="text-xl font-bold text-emerald-200">
+              <div className="border-success/40 bg-success-soft rounded-tr-2xl rounded-b-2xl border p-4">
+                <p className="t-display text-success text-[20px] normal-case">
                   In {formatTimeAgo(new Date(check.admittedAt))}
                 </p>
                 <p className="mt-1 text-sm opacity-80">
@@ -201,8 +201,8 @@ export function CheckResultScreen({
                 )}
               </div>
             ) : check.departedAt ? (
-              <div className="border-2 border-sky-500/40 bg-sky-500/10 p-4">
-                <p className="text-xl font-bold text-sky-200">
+              <div className="border-info/40 bg-info-soft rounded-tr-2xl rounded-b-2xl border p-4">
+                <p className="t-display text-info text-[20px] normal-case">
                   Left {formatTimeAgo(new Date(check.departedAt))}
                 </p>
                 <p className="mt-1 text-sm opacity-80">
@@ -215,8 +215,8 @@ export function CheckResultScreen({
                 </p>
               </div>
             ) : (
-              <div className="border-2 border-white/15 bg-white/5 p-4">
-                <p className="text-xl font-bold">Not arrived</p>
+              <div className="rounded-tr-2xl rounded-b-2xl border border-white/10 bg-white/[0.04] p-4">
+                <p className="t-display text-[20px] normal-case">Not arrived</p>
                 <p className="mt-1 text-sm opacity-70">
                   Nobody has come in on this ticket.
                 </p>
@@ -226,7 +226,7 @@ export function CheckResultScreen({
         )}
 
         {check.isR18 && (
-          <p className="mt-6 inline-block border-2 border-red-500/40 bg-red-500/10 px-3 py-1.5 text-sm font-bold text-red-200">
+          <p className="bg-danger-soft text-danger mt-6 inline-block rounded-md px-3 py-1.5 text-[13px] font-bold">
             R18 — CHECK ID
           </p>
         )}
@@ -254,7 +254,7 @@ export function CheckResultScreen({
         )}
       </div>
 
-      <div className="p-5 pb-8">
+      <div className="p-4 pb-6">
         <SafeAction onClick={onDismiss}>Check another</SafeAction>
       </div>
     </div>

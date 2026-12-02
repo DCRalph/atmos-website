@@ -4,11 +4,10 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { api, type RouterOutputs } from "~/trpc/react";
-import { Skeleton } from "~/components/ui/skeleton";
 import { ExceptionAction, SafeAction } from "~/components/door/controls";
 import { PersonSheet } from "~/components/door/person-sheet";
 import { playFeedback } from "~/components/door/feedback";
-import { formatTimeAgo } from "~/lib/ticketing/dates";
+import { TONE_DOT } from "~/components/door/ui";
 import {
   denyReasonLabel,
   type DenyReasonValue,
@@ -17,33 +16,22 @@ import { scanResultShort, scanResultTone } from "~/lib/ticketing/scan-results";
 
 type Scan = RouterOutputs["door"]["recentScans"][number];
 
-/** Which way the dot reads at a glance. */
-const DOT = {
-  in: "bg-emerald-400",
-  out: "bg-red-400",
-  bad: "bg-amber-400",
-  neutral: "bg-white/40",
-} as const;
-
 /**
- * The last few scans, under the camera.
+ * The last three scans, in the glass panel under the camera.
  *
  * Two jobs. It answers "did that go through?" without leaving the scanner, and
- * it is where a mistake gets fixed — a wrong tap is noticed within seconds, and
- * before this the only route back was to leave the camera, find the person in
- * the list and open them.
+ * it is where a mistake gets fixed: a wrong tap is noticed within seconds, and
+ * this is the one place it can be undone without leaving the camera.
  *
- * Defaults to this staffer's own actions. At a door with three scanners the
+ * Only this staffer's own actions. At a door with three scanners the
  * event-wide feed is mostly other people's work, and the row you need to undo
- * is always one of yours.
+ * is always one of yours. Everybody's is the Log tab.
  */
 export function RecentScans({
   eventId,
   deviceLabel,
   admitting,
   denying,
-  mine,
-  onMineChange,
   onAdmit,
   onDeny,
 }: {
@@ -51,9 +39,6 @@ export function RecentScans({
   deviceLabel: string;
   admitting: boolean;
   denying: boolean;
-  /** Held by the page: this follows staff from tab to tab, so it must too. */
-  mine: boolean;
-  onMineChange: (mine: boolean) => void;
   onAdmit: (ticketNumber: string) => void;
   onDeny: (ticketId: string, reason: DenyReasonValue, note: string) => void;
 }) {
@@ -63,7 +48,7 @@ export function RecentScans({
   const utils = api.useUtils();
 
   const scans = api.door.recentScans.useQuery(
-    { eventId, limit: 8, mine },
+    { eventId, limit: 3, mine: true },
     { enabled: !!eventId, refetchInterval: 10_000 },
   );
 
@@ -75,6 +60,7 @@ export function RecentScans({
     void utils.door.doorList.invalidate();
     void utils.door.ticketDetail.invalidate();
     void utils.door.orderTickets.invalidate();
+    void utils.door.activity.invalidate();
   };
 
   const undoAdmission = api.door.revertAdmission.useMutation({
@@ -101,33 +87,17 @@ export function RecentScans({
   const rows = scans.data ?? [];
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-semibold tracking-[0.2em] text-white/40 uppercase">
-          {mine ? "What you did" : "Just now"}
-        </p>
-        <button
-          type="button"
-          onClick={() => onMineChange(!mine)}
-          className="shrink-0 text-xs text-white/50 underline underline-offset-2"
-        >
-          {mine ? "Show every door" : "Show only mine"}
-        </button>
-      </div>
-
-      {scans.isPending ? (
-        <Skeleton className="h-24 w-full" />
-      ) : rows.length === 0 ? (
-        <p className="border-2 border-white/10 p-4 text-center text-sm text-white/40">
-          {mine ? "You haven't scanned anything yet." : "Nothing yet tonight."}
+    <div>
+      {rows.length === 0 ? (
+        <p className="px-3 py-3 text-[13px] text-white/45">
+          {scans.isPending ? "\u00a0" : "Your scans show here."}
         </p>
       ) : (
-        <ul className="divide-y-2 divide-white/5 border-2 border-white/10">
+        <ul>
           {rows.map((scan) => (
             <ScanRow
               key={scan.id}
               scan={scan}
-              showStaff={!mine}
               busy={busy}
               onOpen={setOpenTicketId}
               onUndo={setConfirm}
@@ -184,66 +154,54 @@ type UndoRequest = {
 
 function ScanRow({
   scan,
-  showStaff,
   busy,
   onOpen,
   onUndo,
 }: {
   scan: Scan;
-  showStaff: boolean;
   busy: boolean;
   onOpen: (ticketId: string) => void;
   onUndo: (request: UndoRequest) => void;
 }) {
   // Pulled out of the row so the narrowing survives into the handlers below.
   const { ticketId, undo } = scan;
+  const tone = scanResultTone(scan.result);
   const who =
     scan.ticket?.attendeeName ?? scan.ticket?.ticketNumber ?? "Unknown code";
 
-  const meta = [
-    scanResultShort(scan.result),
-    scan.denyReason ? denyReasonLabel(scan.denyReason) : null,
-    showStaff ? scan.scannedByName : null,
-    scan.deviceLabel,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  // An admission is the dot alone; anything else says what it was.
+  const detail =
+    tone === "in"
+      ? scan.ticket?.tier?.name
+      : [
+          scanResultShort(scan.result),
+          scan.denyReason ? denyReasonLabel(scan.denyReason) : null,
+        ]
+          .filter(Boolean)
+          .join(" · ");
 
   return (
-    <li className="flex items-stretch">
+    <li className="flex h-11 items-center px-3">
       <button
         type="button"
         disabled={!ticketId}
         onClick={() => ticketId && onOpen(ticketId)}
-        className="flex min-w-0 flex-1 items-center gap-3 p-3 text-left disabled:opacity-60"
+        className="flex min-w-0 flex-1 items-center gap-3 self-stretch text-left"
       >
         <span
-          className={`size-2 shrink-0 ${DOT[scanResultTone(scan.result)]}`}
+          className={`size-2 shrink-0 rounded-full ${TONE_DOT[tone]}`}
           aria-hidden
         />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm">{who}</span>
-          <span className="block truncate text-xs text-white/40">{meta}</span>
+        <span className="min-w-0 flex-1 truncate text-[14px]">
+          {who}
+          {detail ? <span className="text-white/45"> · {detail}</span> : null}
         </span>
-        <span className="shrink-0 text-xs text-white/40">
-          {formatTimeAgo(new Date(scan.createdAt))}
+        <span className="shrink-0 text-[12px] text-white/45 tabular-nums">
+          {formatClock(new Date(scan.createdAt))}
         </span>
       </button>
 
-      {/* Spelled out rather than left to the row being tappable. The thing
-          wanted off this feed is usually the ticket's whole story, and a
-          target you have to guess at is one nobody finds mid-shift. */}
-      {ticketId && (
-        <button
-          type="button"
-          onClick={() => onOpen(ticketId)}
-          className="shrink-0 border-l-2 border-white/10 px-3 text-xs font-black tracking-widest uppercase transition-colors active:bg-white active:text-black"
-        >
-          View
-        </button>
-      )}
-
-      {/* Offered only while it still stands — the server decides against the
+      {/* Offered only while it still stands: the server decides against the
           ticket's current state, so a row already undone or overtaken by a
           later scan stops showing it. */}
       {undo && ticketId && (
@@ -251,13 +209,22 @@ function ScanRow({
           type="button"
           disabled={busy}
           onClick={() => onUndo({ kind: undo, ticketId, who })}
-          className="shrink-0 border-l-2 border-white/10 px-3 text-xs font-black tracking-widest uppercase transition-colors active:bg-white active:text-black disabled:opacity-50"
+          className="t-label ml-2 shrink-0 rounded-full border border-white/40 px-3 py-[7px] text-[10px] disabled:opacity-50"
         >
           Undo
         </button>
       )}
     </li>
   );
+}
+
+/** `21:04`, in the phone's own time: these rows are minutes old. */
+function formatClock(date: Date): string {
+  return date.toLocaleTimeString("en-NZ", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
 }
 
 /**
@@ -286,19 +253,19 @@ function UndoConfirm({
   const admission = request.kind === "admission";
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-amber-600 text-white">
+    <div className="bg-warning-solid fixed inset-0 z-50 flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white">
       <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-        <p className="text-3xl font-black tracking-tight">
+        <p className="t-heading text-[34px]">
           {admission ? "Undo admission?" : "Take back refusal?"}
         </p>
-        <p className="mt-3 max-w-sm text-base opacity-90">
+        <p className="mt-4 max-w-sm text-[17px] text-white/90">
           {admission
             ? `${request.who} goes back to not arrived, and the headcount drops by one.`
             : `${request.who} can be admitted again. The refusal stays in their history either way.`}
         </p>
         {admission && (
-          <p className="mt-6 max-w-sm text-sm opacity-80">
-            Use this for a mis-scan, not to turn somebody away — refusing entry
+          <p className="mt-6 max-w-sm text-[15px] text-white/80">
+            Use this for a mis-scan, not to turn somebody away. Refusing entry
             keeps a reason on the ticket.
           </p>
         )}

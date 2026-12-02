@@ -1,11 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, ChevronRight, Loader2, Search } from "lucide-react";
+import { Search } from "lucide-react";
 
 import { api } from "~/trpc/react";
-import { Input } from "~/components/ui/input";
-import { Skeleton } from "~/components/ui/skeleton";
+import { Button } from "~/components/site/ui";
+import {
+  Caption,
+  Chips,
+  Loading,
+  Notice,
+  Pill,
+  cardClass,
+  fieldClass,
+} from "~/components/door/ui";
+import { cn } from "~/lib/utils";
 import { formatTimeAgo } from "~/lib/ticketing/dates";
 import type { DenyReasonValue } from "~/lib/ticketing/deny-reasons";
 import { PersonSheet } from "~/components/door/person-sheet";
@@ -29,20 +38,23 @@ import { denyReasonLabel } from "~/lib/ticketing/deny-reasons";
  */
 export function DoorList({
   eventId,
+  initialSearch = "",
   admitting,
   denying,
   onAdmit,
   onDeny,
 }: {
   eventId: string;
+  /** A name carried over from a scan result's "Find them on the list". */
+  initialSearch?: string;
   admitting: boolean;
   denying: boolean;
   onAdmit: (ticketNumber: string) => void;
   onDeny: (ticketId: string, reason: DenyReasonValue, note: string) => void;
 }) {
   const [openTicketId, setOpenTicketId] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
-  const [debounced, setDebounced] = useState("");
+  const [search, setSearch] = useState(initialSearch);
+  const [debounced, setDebounced] = useState(initialSearch.trim());
   const [filter, setFilter] = useState<
     "all" | "notArrived" | "arrived" | "denied"
   >("all");
@@ -66,155 +78,137 @@ export function DoorList({
   const total = list.data?.pages[0]?.total ?? 0;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="relative">
         <Search
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-white/30"
+          className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-white/40"
           aria-hidden
         />
-        <Input
+        <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Name, email or order number"
-          className="h-12 bg-white/5 pl-9"
+          className={cn(fieldClass, "pl-10")}
           autoComplete="off"
+          type="search"
         />
       </div>
 
       <div className="flex items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1.5">
-          {(
-            [
-              ["all", "All"],
-              ["notArrived", "To come"],
-              // "Arrived", not "In": the filter is a scan-level `some`, so it
-              // catches everyone who has come through at some point, including
-              // whoever has since been marked out again.
-              ["arrived", "Arrived"],
-              ["denied", "Refused"],
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setFilter(value)}
-              aria-pressed={filter === value}
-              className={`border-2 px-2.5 py-1 text-xs font-bold tracking-wider uppercase transition-colors ${
-                filter === value
-                  ? "border-white bg-white text-black"
-                  : "border-white/15 text-white/60 hover:border-white/40"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        {/* Four states rather than one toggle: "who is still to come" and "who
+            did we turn away" are different questions. "Arrived" rather than
+            "In": the filter is a scan-level `some`, so it catches everyone who
+            has come through at some point, including whoever has since left. */}
+        <Chips
+          value={filter}
+          onChange={setFilter}
+          options={[
+            ["all", "All"],
+            ["notArrived", "To come"],
+            ["arrived", "Arrived"],
+            ["denied", "Refused"],
+          ]}
+        />
 
         {!list.isPending && (
-          <p className="shrink-0 text-sm text-white/40 tabular-nums">
-            {rows.length < total
-              ? `${rows.length} of ${total}`
-              : `${total} ${total === 1 ? "ticket" : "tickets"}`}
-          </p>
+          <Caption className="shrink-0 tabular-nums">
+            {rows.length < total ? `${rows.length} of ${total}` : `${total}`}
+          </Caption>
         )}
       </div>
 
-      {list.isPending && <Skeleton className="h-40 w-full" />}
-
-      {!list.isPending && rows.length === 0 && (
-        <p className="border-2 border-white/10 p-6 text-center text-sm text-white/40">
-          {debounced
-            ? "Nobody matches that."
-            : filter === "notArrived"
-              ? "Everyone with a ticket is already in."
-              : filter === "denied"
-                ? "Nobody has been refused."
-                : filter === "arrived"
-                  ? "Nobody has been scanned in yet."
-                  : "No tickets sold yet."}
-        </p>
-      )}
-
-      {rows.length > 0 && (
-        <ul className="divide-y-2 divide-white/5 border-2 border-white/10">
+      {list.isPending ? (
+        <Loading />
+      ) : rows.length === 0 ? (
+        <Notice
+          title={
+            debounced
+              ? "Nobody matches that"
+              : filter === "notArrived"
+                ? "Everyone is already in"
+                : filter === "denied"
+                  ? "Nobody has been refused"
+                  : filter === "arrived"
+                    ? "Nobody scanned in yet"
+                    : "No tickets sold yet"
+          }
+        />
+      ) : (
+        <ul className="space-y-2">
           {rows.map((row) => (
-            <li key={row.id} className="flex items-center gap-2 p-3.5">
+            <li
+              key={row.id}
+              className={cn(cardClass, "flex items-center gap-3 px-4 py-3")}
+            >
               {/* The row opens the person; the button on the right is the
                   fast path for the common case. */}
               <button
                 type="button"
                 onClick={() => setOpenTicketId(row.id)}
-                className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                className="min-w-0 flex-1 space-y-0.5 text-left"
               >
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">
-                    {row.attendeeName ?? row.buyerName ?? "No name given"}
-                  </span>
-                  <span className="block truncate text-xs text-white/40">
-                    {row.tierName} · {row.ticketNumber}
-                    {row.isComp ? " · comp" : ""}
-                    {row.status !== "VALID"
-                      ? ` · ${row.status.toLowerCase()}`
-                      : ""}
-                  </span>
-                  {/* Grouped by whoever brought them, which is how a manager
-                      scanning the list actually thinks about a guest list. */}
-                  {row.invitedByName && (
-                    <span className="block truncate text-xs text-white/50">
-                      Invited by {row.invitedByName}
-                    </span>
-                  )}
-                  {isElevated(row.accessLevel) && (
-                    <span className="mt-1 block">
-                      <AccessBadge level={row.accessLevel} size="small" />
-                    </span>
-                  )}
-                  {row.admittedAt && (
-                    <span className="mt-0.5 block text-xs text-emerald-400">
-                      In {formatTimeAgo(new Date(row.admittedAt))}
-                      {row.admittedDevice ? ` · ${row.admittedDevice}` : ""}
-                    </span>
-                  )}
-                  {/* They were in and somebody marked them out. Said plainly
-                      rather than left to read as "not arrived", because the
-                      two look identical on a row and mean opposite things. */}
-                  {row.departedAt && (
-                    <span className="mt-0.5 block text-xs text-sky-400">
-                      Left {formatTimeAgo(new Date(row.departedAt))}
-                      {row.departedDevice ? ` · ${row.departedDevice}` : ""}
-                    </span>
-                  )}
-                  {/* Only when the refusal is the last word — see `denial` in
-                      the router. The reason is the whole point: "refused" with
-                      no why is what staff end up arguing about. */}
-                  {row.denial && (
-                    <span className="mt-0.5 block text-xs text-red-400">
-                      Refused {formatTimeAgo(new Date(row.denial.at))} ·{" "}
-                      {denyReasonLabel(row.denial.reason)}
-                      {row.denial.note ? ` — ${row.denial.note}` : ""}
-                    </span>
-                  )}
+                <span className="block truncate text-[15px] font-semibold">
+                  {row.attendeeName ?? row.buyerName ?? "No name given"}
                 </span>
-                <ChevronRight
-                  className="size-4 shrink-0 text-white/25"
-                  aria-hidden
-                />
+                <span className="block truncate text-[13px] text-white/45">
+                  {row.tierName} · {row.ticketNumber}
+                  {row.isComp ? " · comp" : ""}
+                </span>
+                {/* Grouped by whoever brought them, which is how a manager
+                    scanning the list thinks about a guest list. */}
+                {row.invitedByName && (
+                  <span className="block truncate text-[13px] text-white/45">
+                    Invited by {row.invitedByName}
+                  </span>
+                )}
+                {isElevated(row.accessLevel) && (
+                  <span className="block pt-0.5">
+                    <AccessBadge level={row.accessLevel} size="small" />
+                  </span>
+                )}
+                {row.admittedAt && (
+                  <span className="text-success block text-[13px]">
+                    In {formatTimeAgo(new Date(row.admittedAt))}
+                    {row.admittedDevice ? ` · ${row.admittedDevice}` : ""}
+                  </span>
+                )}
+                {/* They were in and somebody marked them out. Said plainly,
+                    because on a row it looks identical to "not arrived" and
+                    means the opposite. */}
+                {row.departedAt && (
+                  <span className="text-info block text-[13px]">
+                    Left {formatTimeAgo(new Date(row.departedAt))}
+                    {row.departedDevice ? ` · ${row.departedDevice}` : ""}
+                  </span>
+                )}
+                {/* Only when the refusal is the last word. The reason is the
+                    whole point: "refused" with no why is what staff end up
+                    arguing about. */}
+                {row.denial && (
+                  <span className="text-danger block text-[13px]">
+                    Refused {formatTimeAgo(new Date(row.denial.at))} ·{" "}
+                    {denyReasonLabel(row.denial.reason)}
+                    {row.denial.note ? `: ${row.denial.note}` : ""}
+                  </span>
+                )}
+                {row.status !== "VALID" && (
+                  <span className="text-warning block text-[13px]">
+                    {row.status.toLowerCase()}
+                  </span>
+                )}
               </button>
 
               {row.admittedAt ? (
-                <Check
-                  className="size-5 shrink-0 text-emerald-400"
-                  aria-hidden
-                />
+                <Pill tone="in">In</Pill>
               ) : (
-                <button
-                  type="button"
+                <Button
+                  variant="outline"
+                  size="sm"
                   disabled={admitting}
                   onClick={() => onAdmit(row.ticketNumber)}
-                  className="shrink-0 border-2 border-white/20 px-3 py-2 text-sm font-medium transition-colors active:bg-white active:text-black disabled:opacity-50"
                 >
                   {row.departedAt ? "Back in" : "Admit"}
-                </button>
+                </Button>
               )}
             </li>
           ))}
@@ -222,21 +216,16 @@ export function DoorList({
       )}
 
       {list.hasNextPage && (
-        <button
-          type="button"
+        <Button
+          variant="outline"
+          className="w-full"
           onClick={() => void list.fetchNextPage()}
           disabled={list.isFetchingNextPage}
-          className="flex h-12 w-full items-center justify-center gap-2 border-2 border-white/15 text-sm font-medium text-white/70 disabled:opacity-50"
         >
-          {list.isFetchingNextPage ? (
-            <>
-              <Loader2 className="size-4 animate-spin" aria-hidden />
-              Loading…
-            </>
-          ) : (
-            `Show more (${total - rows.length} to go)`
-          )}
-        </button>
+          {list.isFetchingNextPage
+            ? "Loading…"
+            : `Show more (${total - rows.length} to go)`}
+        </Button>
       )}
 
       {openTicketId && (

@@ -411,7 +411,7 @@ span.logo{display:block;flex-shrink:0;background-position:center;background-size
 <li>Neutral chrome. The accent marks state (active, live, progress), not decoration.</li>
 <li>Page padding <code>px-4 sm:px-6 py-4 sm:py-5</code> through <code>AdminSection</code>.</li>
 <li>Panels are one hairline box, <code>rounded-lg</code>. Lists are <code>DataTable</code>.</li>
-<li>Door result screens are full-bleed <code>-solid</code> fills with 24px black-weight titles. Square corners.</li>
+<li>The door is drawn in <code>.site</code>, matching the iOS app's door: pill tabs and buttons, notched panels, <code>t-heading</code> verdicts on full-bleed <code>-solid</code> result fills. Shared pieces live in <code>components/door/ui.tsx</code> and <code>controls.tsx</code>.</li>
 </ul></div>
 <div class="prose"><h3 class="sub" style="margin-top:0">Audience surfaces</h3><ul class="list">
 <li>44px minimum touch targets, 16px body, one column on phones.</li>
@@ -494,7 +494,7 @@ span.logo{display:block;flex-shrink:0;background-position:center;background-size
 <div class="prose"><h3 class="sub" style="margin-top:0">By surface</h3><ul class="list">
 <li><b>Admin, analytics, dashboard:</b> all four tiers.</li>
 <li><b>Public site:</b> keeps its own <code>glass</code>, <code>glass-dark</code>, <code>glass-float</code> over imagery. Raised gloss on pills is allowed; no panel tier on black.</li>
-<li><b>Door:</b> raised on buttons only. No blur: it runs on old phones in the dark.</li>
+<li><b>Door:</b> the site's <code>glass-dark</code> on the floating header and the scan panel only, as in the app, because both sit over the camera. Everything else is flat on black.</li>
 <li><b>Live screen:</b> panel tier on tiles, nothing frosted.</li>
 <li><b>Documents:</b> none. Paper is flat.</li>
 </ul></div></div>
@@ -576,7 +576,7 @@ span.logo{display:block;flex-shrink:0;background-position:center;background-size
 <tr><td>Content panel corner</td><td><code>lg:rounded-tl-xl</code></td></tr>
 <tr><td>Avatars, dots, chips, switches</td><td><code>rounded-full shrink-0 aspect-square</code></td></tr>
 <tr><td>Site</td><td class="muted">Pills to press, 16 glass, 6 chips, square at imagery</td></tr>
-<tr><td>Door</td><td class="muted">Square</td></tr>
+<tr><td>Door</td><td class="muted">As site: pills to press, 12 cards, notched 16 panels</td></tr>
 </tbody></table></div></div></div>
 </section>
 <section class="s" id="registry"><h2><span class="n">05</span>Component registry</h2>

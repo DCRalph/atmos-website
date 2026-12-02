@@ -58,17 +58,15 @@ export function BanForm({
   const ready = reason !== null && duration !== undefined;
 
   return (
-    <div className="fixed inset-0 z-60 flex flex-col bg-red-950 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white">
+    <div className="bg-danger-solid fixed inset-0 z-60 flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white">
       <div className="flex-1 overflow-y-auto px-5 pt-8">
-        <p className="text-2xl font-black tracking-tight">Ban {name}?</p>
+        <p className="t-heading text-[26px]">Ban {name}?</p>
         <p className="mt-1 text-sm opacity-80">
           Every Atmos door will see this, at every future event, until a manager
           lifts it.
         </p>
 
-        <p className="mt-6 text-xs font-black tracking-widest uppercase opacity-70">
-          Why
-        </p>
+        <p className="t-label mt-6 text-[10px] text-white/70">Why</p>
         <div className="mt-2 grid grid-cols-2 gap-2.5">
           {DENY_REASONS.map((option) => (
             <button
@@ -76,10 +74,10 @@ export function BanForm({
               type="button"
               onClick={() => setReason(option.value)}
               aria-pressed={reason === option.value}
-              className={`flex h-16 items-center justify-center border-2 px-2 text-center text-base font-semibold ${
+              className={`flex h-16 items-center justify-center rounded-2xl px-2 text-center text-[15px] font-semibold ${
                 reason === option.value
-                  ? "border-white bg-white text-red-950"
-                  : "border-white/25 bg-black/15 text-white"
+                  ? "bg-white text-black"
+                  : "border border-white/30 bg-black/15 text-white"
               }`}
             >
               {option.label}
@@ -87,9 +85,7 @@ export function BanForm({
           ))}
         </div>
 
-        <p className="mt-6 text-xs font-black tracking-widest uppercase opacity-70">
-          How long
-        </p>
+        <p className="t-label mt-6 text-[10px] text-white/70">How long</p>
         <div className="mt-2 grid grid-cols-2 gap-2.5">
           {DURATIONS.map((option) => (
             <button
@@ -97,10 +93,10 @@ export function BanForm({
               type="button"
               onClick={() => setDuration(option.days)}
               aria-pressed={duration === option.days && duration !== undefined}
-              className={`flex h-14 items-center justify-center border-2 px-2 text-center text-base font-semibold ${
+              className={`flex h-14 items-center justify-center rounded-2xl px-2 text-center text-[15px] font-semibold ${
                 duration === option.days && duration !== undefined
-                  ? "border-white bg-white text-red-950"
-                  : "border-white/25 bg-black/15 text-white"
+                  ? "bg-white text-black"
+                  : "border border-white/30 bg-black/15 text-white"
               }`}
             >
               {option.label}
@@ -109,7 +105,7 @@ export function BanForm({
         </div>
 
         <label className="mt-6 block">
-          <span className="text-xs tracking-wide uppercase opacity-70">
+          <span className="t-label text-[10px] text-white/70">
             What happened — the next door will read this
           </span>
           <Input
@@ -117,12 +113,12 @@ export function BanForm({
             onChange={(event) => setNote(event.target.value)}
             maxLength={300}
             placeholder="Threw a glass, refused to leave"
-            className="mt-1.5 h-12 border-white/30 bg-black/20 text-white placeholder:text-white/40"
+            className="mt-1.5 h-12 rounded-xl border-white/30 bg-black/20 text-[16px] text-white placeholder:text-white/40"
           />
         </label>
       </div>
 
-      <div className="space-y-3 p-5 pb-8">
+      <div className="space-y-2 p-4 pb-6">
         <ExceptionAction
           onClick={() => ready && onConfirm(reason, note.trim(), duration)}
           disabled={!ready || pending}
