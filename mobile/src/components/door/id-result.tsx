@@ -1,5 +1,5 @@
 import { useState } from "react";
-import * as Haptics from "expo-haptics";
+import { doorFeedback } from "@/lib/door-feedback";
 import { Image } from "expo-image";
 import {
   Modal,
@@ -63,7 +63,7 @@ export function IdResult({
   const ban = api.door.banPatron.useMutation({
     onSuccess: async () => {
       setBanning(false);
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      await doorFeedback("warn");
       // The verdict on screen is now out of date in the one way that matters.
       setCurrent({
         ...current,
@@ -79,7 +79,7 @@ export function IdResult({
   const deny = api.door.deny.useMutation({
     onSuccess: async () => {
       setRefusing(false);
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      await doorFeedback("error");
       void utils.door.summary.invalidate();
       void utils.door.doorList.invalidate();
       void utils.door.recentScans.invalidate();

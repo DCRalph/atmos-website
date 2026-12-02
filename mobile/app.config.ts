@@ -140,6 +140,20 @@ const config: ExpoConfig = {
   plugins: [
     "expo-router",
     /**
+     * The door's sounds only play short files in the foreground. Listed so its
+     * defaults are switched off: left alone it adds a microphone permission
+     * and background audio, neither of which the app uses and both of which
+     * App Review asks about.
+     */
+    [
+      "expo-audio",
+      {
+        microphonePermission: false,
+        recordAudioAndroid: false,
+        enableBackgroundPlayback: false,
+      },
+    ],
+    /**
      * The UIScene life cycle. Without it an iOS 27 SDK build dies on launch on
      * iOS 27 — see the plugin for why the SDK 57 template does not do this.
      */

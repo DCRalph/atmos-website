@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CameraView, useCameraPermissions } from "expo-camera";
-import * as Haptics from "expo-haptics";
+import { doorFeedback } from "@/lib/door-feedback";
 import { useLocalSearchParams } from "expo-router";
 import {
   KeyboardAvoidingView,
@@ -54,12 +54,12 @@ export default function CheckScreen() {
   const verdict = check.data?.verdict;
   useEffect(() => {
     if (!verdict) return;
-    void Haptics.notificationAsync(
+    void doorFeedback(
       verdict === "OK"
-        ? Haptics.NotificationFeedbackType.Success
+        ? "success"
         : verdict === "ALREADY_IN"
-          ? Haptics.NotificationFeedbackType.Warning
-          : Haptics.NotificationFeedbackType.Error,
+          ? "warn"
+          : "error",
     );
   }, [verdict]);
 

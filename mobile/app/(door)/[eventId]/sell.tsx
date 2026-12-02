@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import * as Haptics from "expo-haptics";
+import { doorFeedback } from "@/lib/door-feedback";
 import * as SecureStore from "expo-secure-store";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -179,7 +180,7 @@ export default function SellScreen() {
     detail: string;
     receiptId?: string;
   }) => {
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    void doorFeedback("success");
     reset();
     refresh();
     setDone(sold);
@@ -187,7 +188,7 @@ export default function SellScreen() {
 
   const sell = api.door.sellAtDoor.useMutation({
     onError: () =>
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error),
+      void doorFeedback("error"),
   });
 
   /**
@@ -218,7 +219,7 @@ export default function SellScreen() {
       Math.min(Math.min(tier.remaining, 20), current + by),
     );
     if (next === current) {
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      void doorFeedback("warn");
       return;
     }
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

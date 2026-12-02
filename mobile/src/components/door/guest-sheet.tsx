@@ -9,7 +9,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import * as Haptics from "expo-haptics";
+import { doorFeedback } from "@/lib/door-feedback";
 import { Minus, Plus } from "lucide-react-native";
 
 import { api } from "@/lib/api";
@@ -44,7 +44,7 @@ export function GuestSheet({
     void utils.door.summary.invalidate({ eventId });
   };
   const done = () => {
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    void doorFeedback("success");
     refresh();
     onClose();
   };

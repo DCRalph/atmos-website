@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import * as Haptics from "expo-haptics";
+import { doorFeedback } from "@/lib/door-feedback";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   Pressable,
@@ -62,16 +62,16 @@ export default function IdScreen() {
   const check = api.door.checkId.useMutation({
     onSuccess: async (result) => {
       setOutcome(result);
-      await Haptics.notificationAsync(
+      await doorFeedback(
         result.ok
-          ? Haptics.NotificationFeedbackType.Success
+          ? "success"
           : result.result === "BANNED" || result.result === "UNDERAGE"
-            ? Haptics.NotificationFeedbackType.Error
-            : Haptics.NotificationFeedbackType.Warning,
+            ? "error"
+            : "warn",
       );
     },
     onError: async () => {
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      await doorFeedback("error");
     },
   });
 

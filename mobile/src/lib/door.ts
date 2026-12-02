@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import * as Haptics from "expo-haptics";
+import { doorFeedback } from "@/lib/door-feedback";
 
 import { api, type RouterOutputs } from "@/lib/api";
 import { labelArg, useDeviceLabel } from "@/lib/device-label";
@@ -48,7 +49,7 @@ export function useHeadcountTap(eventId: string) {
       );
     },
     onError: () => {
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      void doorFeedback("error");
       void utils.door.summary.invalidate({ eventId });
     },
   });
@@ -121,7 +122,7 @@ export function useGuestCheckIn(eventId: string) {
       );
     },
     onError: (_error, _input, context) => {
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      void doorFeedback("error");
       if (context?.before) {
         utils.door.guestList.setData({ eventId }, context.before);
       }

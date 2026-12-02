@@ -1,5 +1,5 @@
 import { useState } from "react";
-import * as Haptics from "expo-haptics";
+import { doorFeedback } from "@/lib/door-feedback";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   FadeIn,
@@ -55,13 +55,13 @@ export function RecentScans({
 
   const undoAdmission = api.door.revertAdmission.useMutation({
     onSuccess: async () => {
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      await doorFeedback("warn");
       refresh();
     },
   });
   const undoDenial = api.door.revertDenial.useMutation({
     onSuccess: async () => {
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      await doorFeedback("warn");
       refresh();
     },
   });
