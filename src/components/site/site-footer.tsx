@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import {
   FaInstagram,
   FaSoundcloud,
@@ -19,7 +18,7 @@ const footerSocials = [
 ];
 
 /**
- * Centered brand, socials, legal links and login, with the oversized logo
+ * Centered brand, socials, legal links, and login on the copyright line, with the oversized logo
  * watermarked behind them and cropped by the bottom edge. Always the brand's
  * own colours (`site-brand`), even at the foot of a themed artist page.
  */
@@ -70,24 +69,16 @@ export function SiteFooter() {
                 </Link>
               </li>
             ))}
-            <li>
-              <Link
-                href="/login"
-                className="group t-label hover:text-site-accent-text focus-visible:text-site-accent-text active:bg-site-accent active:text-site-accent-ink inline-flex min-h-11 items-center justify-center gap-3 px-1.5 text-[11px] text-white motion-safe:transition-[color,background-color,transform] motion-safe:duration-150 motion-safe:active:scale-[0.98]"
-              >
-                <span className="after:bg-site-accent relative after:absolute after:inset-x-0 after:-bottom-1.5 after:h-px after:origin-left after:scale-x-0 group-hover:after:scale-x-100 group-focus-visible:after:scale-x-100 motion-safe:after:transition-transform motion-safe:after:duration-150">
-                  Login
-                </span>
-                <ArrowRight
-                  aria-hidden
-                  className="size-4 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-[3px] motion-safe:group-focus-visible:translate-x-[3px]"
-                />
-              </Link>
-            </li>
           </ul>
         </nav>
         <p className="mt-2.5 text-[11px] text-white/60 md:text-[12px]">
-          © {new Date().getFullYear()} ATMOS. All rights reserved.
+          © {new Date().getFullYear()} ATMOS. All rights reserved.{" "}
+          <Link
+            href="/login"
+            className="underline underline-offset-2 hover:text-white"
+          >
+            Login
+          </Link>
         </p>
       </div>
     </footer>
