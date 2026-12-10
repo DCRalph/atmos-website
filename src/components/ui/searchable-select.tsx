@@ -16,6 +16,7 @@ import {
   PopoverTrigger,
 } from "~/components/ui/popover";
 import { Pending } from "~/components/ui/pending";
+import { fieldClass } from "~/components/ui/field";
 import { cn } from "~/lib/utils";
 
 /**
@@ -205,7 +206,8 @@ export function SearchableSelect({
           aria-haspopup="listbox"
           disabled={disabled}
           className={cn(
-            "border-input bg-background shadow-recess ring-offset-background focus-visible:ring-ring flex h-10 w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+            fieldClass,
+            "flex h-10 w-full items-center justify-between gap-2 px-3 py-2 text-sm",
             className,
           )}
         >
@@ -300,7 +302,7 @@ export function SearchableSelect({
                 onPointerEnter={() => setActiveIndex(index)}
                 className={cn(
                   "flex cursor-pointer items-start gap-2 rounded-sm px-2 py-2 text-sm",
-                  active && "bg-accent text-accent-foreground",
+                  active && "glass-hover text-accent-foreground",
                 )}
               >
                 <Check

@@ -145,7 +145,7 @@ export function FloatingLinkToolbar({
       contentEditable={false}
       onMouseDown={(e) => e.preventDefault()}
       style={{ top: info.top, left: info.left }}
-      className="frost text-popover-foreground absolute z-10 flex max-w-[min(26rem,calc(100%-1rem))] items-center gap-1 rounded-xl border p-1"
+      className="bg-popover bg-sheen shadow-float text-popover-foreground absolute z-10 flex max-w-[min(26rem,calc(100%-1rem))] items-center gap-1 rounded-xl border p-1"
     >
       <a
         href={info.url}

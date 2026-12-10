@@ -127,7 +127,7 @@ export function VenuePicker({
                 key={venue.id}
                 type="button"
                 onClick={() => pick(venue)}
-                className="hover:bg-accent flex w-full items-center gap-3 rounded-sm px-2 py-2 text-left text-sm"
+                className="hover:glass-hover flex w-full items-center gap-3 rounded-sm px-2 py-2 text-left text-sm"
               >
                 <VenueLogo venue={venue} size={28} />
                 <span className="min-w-0 flex-1">

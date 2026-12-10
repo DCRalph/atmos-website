@@ -376,7 +376,7 @@ export function HomeContentManager() {
                 <TileArt item={activeItem} />
               </div>
             ) : (
-              <LibraryRow item={activeItem} className="frost" />
+              <LibraryRow item={activeItem} className="bg-popover bg-sheen shadow-float" />
             )
           ) : null}
         </DragOverlay>

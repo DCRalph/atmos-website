@@ -9,11 +9,11 @@ export type StatusTone =
   | "accent";
 
 const toneClass: Record<StatusTone, string> = {
-  success: "bg-success-soft border-success-border text-success",
-  warning: "bg-warning-soft border-warning-border text-warning",
-  danger: "bg-danger-soft border-danger-border text-danger",
-  info: "bg-info-soft border-info-border text-info",
-  neutral: "bg-background bg-sheen text-muted-foreground",
+  success: "bg-success-soft bg-sheen-soft border-success-border text-success",
+  warning: "bg-warning-soft bg-sheen-soft border-warning-border text-warning",
+  danger: "bg-danger-soft bg-sheen-soft border-danger-border text-danger",
+  info: "bg-info-soft bg-sheen-soft border-info-border text-info",
+  neutral: "bg-card bg-sheen text-muted-foreground",
   accent:
     "bg-admin-accent bg-sheen-fill text-admin-accent-ink border-transparent",
 };

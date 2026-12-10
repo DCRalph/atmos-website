@@ -10,14 +10,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## UI and styling
 
-Read `docs/style-guide.html` (v1.0) before any UI work. It is the source of truth for surfaces, tokens, glass, type, shared components, theme wiring and the user menu. Much of the code predates it; the guide's rollout section lists what still needs to move.
+Read `docs/style-guide.html` (v1.1) before any UI work. It is the source of truth for surfaces, tokens, glass, type, shared components, theme wiring and the user menu. Much of the code predates it; the guide's rollout section lists what still needs to move.
 
 Core rules:
 
 - Colour comes from tokens only (`bg-background`, `text-muted-foreground`, `text-success`, `bg-admin-accent`). No raw palette classes (`text-zinc-500`), no hex in classes, no `dark:` colour fixes. Missing a colour? Add a token to `globals.css` with light and dark values that pass 4.5:1.
 - Literal white and black only on always-dark surfaces: the public site (`.site`), door scanner and live screen.
 - Use shared components before writing markup (`AdminSection`, `DataTable`, `StatTile`, `DetailRow`, `Segmented`). The guide's registry lists what exists and what is planned.
-- Glass is four tiers and nothing else: raised (`shadow-glass`, `shadow-glass-sm`, `bg-sheen`), panel (`shadow-glass-panel`), recessed (`shadow-recess`), frosted (`frost`, floating layers only). Flat buttons (ghost `Button`, sidebar links) rest flat and lift into a raised chip on hover (`border-border`, `shadow-glass`, `bg-accent-hover`). No ad hoc `shadow-*`. Never frost over photos in product UI.
+- Glass is four tiers and nothing else: raised (`shadow-glass`, `shadow-glass-sm`, `bg-sheen`, `bg-sheen-fill` on fills, `bg-sheen-soft` on tints), panel (`shadow-glass-panel`; menus, dialogs and toasts are `bg-popover bg-sheen shadow-float`), recessed (`fieldClass` from `components/ui/field.tsx` for every typed control), frosted (`frost`, sticky bars only). Flat things rest flat and lift with `hover:glass-hover` (or `focus:` / `data-[selected=true]:`); already-raised buttons use `hover:glass-lift`. Selected controls (checkbox, radio, switch, calendar day) are lit lime. No ad hoc `shadow-*`. Never frost over photos in product UI.
 - Archivo for product UI. Orbitron and Anybody only inside `.site`.
 - Lime marks state (active, live, progress, revenue), not chrome. Primary buttons stay neutral.
 - Light and dark get equal care. Work tools and the dashboard support both, dark by default; site, tickets, auth, door and live screen are dark only.

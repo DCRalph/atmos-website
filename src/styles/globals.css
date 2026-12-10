@@ -92,12 +92,16 @@
   --color-info-border: color-mix(in oklab, var(--info) 30%, transparent);
   --color-info-solid: var(--info-solid);
 
-  /* Glass tiers (style guide 03b): raised, panel, recessed. Frosted is the
-     `frost` utility below. */
+  /* Glass tiers (style guide 03b): raised, panel, recessed. Floating layers
+     (menus, dialogs, toasts) are panel plus `shadow-float`. Frosted is the
+     `frost` utility below, for sticky bars. */
   --shadow-glass: var(--shadow-glass);
   --shadow-glass-sm: var(--shadow-glass-sm);
   --shadow-glass-panel: var(--shadow-glass-panel);
   --shadow-recess: var(--shadow-recess);
+  --shadow-float: var(--shadow-float);
+  /* The recessed well behind typed input: `fieldClass` in ui/field.tsx. */
+  --color-field: var(--field);
 
   --inset-shadow-lg: -110px 0px 30px -100px rgba(0, 0, 0, 0.5) inset;
 }
@@ -141,7 +145,8 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  /* 6.0:1 on white, still 5.6:1 at the foot of a sheened panel. */
+  --muted-foreground: #636369;
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.509 0.209 28.5);
@@ -167,20 +172,26 @@
   /* A flat button or nav link under the pointer: the fill of the raised chip
      it lifts into. One step further from the page than --accent (darker
      here, lighter in dark), as zinc-200/700 were. */
-  --accent-hover: oklch(0.92 0 0);
+  --accent-hover: #e8e8eb;
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
 
+  /* Light glass stays soft: a crisp top highlight and short, faint drops, so
+     small raised parts (chips, switches) never look heavy. */
   --shadow-glass:
-    inset 0 1px 2px #ffffff50, 0 2px 4px #00000030, 0 4px 8px #00000015;
+    inset 0 1px 0 #ffffff30, 0 1px 2px #00000024, 0 3px 8px #00000012;
   --shadow-glass-sm:
-    inset 0 1px 1px #ffffffb0, 0 1px 2px #00000022, 0 2px 4px #0000000d;
+    inset 0 1px 0 #ffffff80, 0 1px 2px #0000001a, 0 1px 3px #0000000a;
   --shadow-glass-panel:
-    inset 0 1px 0 #fff, 0 1px 2px #0000000f, 0 4px 12px #0000000a;
-  --shadow-recess: inset 0 1px 2px #0000000f;
-  --sheen: linear-gradient(180deg, #fff, #f6f6f7);
-  --sheen-fill: linear-gradient(180deg, rgb(255 255 255 / 0.22), transparent 55%);
+    inset 0 1px 0 #fff, 0 1px 2px #00000012, 0 4px 12px #0000000c;
+  --shadow-recess: inset 0 1px 2px #0000000d, inset 0 0 0 1px #00000005;
+  --shadow-pop: 0 10px 30px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.06);
+  --shadow-float: var(--shadow-glass-panel), var(--shadow-pop);
+  --sheen: linear-gradient(180deg, #fff, #f7f7f8);
+  --sheen-fill: linear-gradient(180deg, rgb(255 255 255 / 0.14), transparent 50%);
+  --sheen-soft: linear-gradient(180deg, rgb(255 255 255 / 0.22), transparent 60%);
+  --field: #f7f7f8;
   --frost: rgb(255 255 255 / 0.82);
   --frost-border: rgb(0 0 0 / 0.08);
   /* Sticky header bars: a step off the page and a firmer hairline, so the
@@ -209,27 +220,28 @@
   --ticket-series-arrivals: #0fa47a;
   --ticket-series-views: #56c4f0;
 
-  /* The page lifts off the true black sidebar; cards lift off the page. */
-  --background: oklch(0.182 0 0);
+  /* Near-black (style guide v1.1): surfaces step up only a little, so
+     nothing reads grey. Depth comes from deep shadows and thin highlights. */
+  --background: #050505;
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.226 0 0);
+  --card: #0e0e0f;
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.226 0 0);
+  --popover: #141415;
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.922 0 0);
   --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
+  --secondary: #19191a;
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
+  --muted: #19191a;
+  --muted-foreground: #a3a3a3;
+  --accent: #222224;
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --success: oklch(0.773 0.153 163.2);
   --warning: oklch(0.837 0.164 84.4);
   --info: oklch(0.754 0.139 232.7);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
+  --border: rgb(255 255 255 / 0.08);
+  --input: rgb(255 255 255 / 0.12);
   --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
@@ -240,8 +252,8 @@
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.922 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --accent-hover: oklch(0.37 0 0);
+  --sidebar-accent: #222224;
+  --accent-hover: #1e1e20;
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
@@ -249,20 +261,24 @@
   /* Dark glass leans on brighter inner highlights and a rim: drop shadows
      barely show on near-black. */
   --shadow-glass:
-    inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 0 0 1px rgb(255 255 255 / 0.05),
-    0 2px 4px rgb(0 0 0 / 0.6), 0 6px 14px rgb(0 0 0 / 0.45);
+    inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 0 0 1px rgb(255 255 255 / 0.035),
+    0 2px 4px rgb(0 0 0 / 0.7), 0 6px 14px rgb(0 0 0 / 0.55);
   --shadow-glass-sm:
-    inset 0 1px 0 rgb(255 255 255 / 0.13), inset 0 0 0 1px rgb(255 255 255 / 0.03),
-    0 1px 2px rgb(0 0 0 / 0.6), 0 3px 8px rgb(0 0 0 / 0.35);
+    inset 0 1px 0 rgb(255 255 255 / 0.09), inset 0 0 0 1px rgb(255 255 255 / 0.02),
+    0 1px 2px rgb(0 0 0 / 0.7), 0 3px 8px rgb(0 0 0 / 0.45);
   --shadow-glass-panel:
-    inset 0 1px 0 rgb(255 255 255 / 0.08), 0 2px 10px rgb(0 0 0 / 0.45);
-  --shadow-recess: inset 0 1px 3px rgb(0 0 0 / 0.55);
-  --sheen: linear-gradient(180deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.015));
-  --sheen-fill: linear-gradient(180deg, rgb(255 255 255 / 0.28), transparent 55%);
-  --frost: rgb(23 23 23 / 0.8);
-  --frost-border: rgb(255 255 255 / 0.1);
-  --frost-bar: rgb(42 42 45 / 0.88);
-  --frost-bar-border: rgb(255 255 255 / 0.2);
+    inset 0 1px 0 rgb(255 255 255 / 0.06), 0 2px 10px rgb(0 0 0 / 0.6);
+  --shadow-recess: inset 0 1px 3px rgb(0 0 0 / 0.7);
+  --shadow-pop: 0 10px 30px rgb(0 0 0 / 0.75);
+  --shadow-float: var(--shadow-glass-panel), var(--shadow-pop);
+  --sheen: linear-gradient(180deg, rgb(255 255 255 / 0.035), transparent);
+  --sheen-fill: linear-gradient(180deg, rgb(255 255 255 / 0.22), transparent 55%);
+  --sheen-soft: linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 75%);
+  --field: rgb(0 0 0 / 0.5);
+  --frost: rgb(10 10 11 / 0.8);
+  --frost-border: rgb(255 255 255 / 0.09);
+  --frost-bar: rgb(10 10 11 / 0.8);
+  --frost-bar-border: rgb(255 255 255 / 0.1);
   --frost-bar-muted: oklch(0.74 0 0);
   --frost-gloss: linear-gradient(180deg, rgb(255 255 255 / 0.07), transparent 48px);
   --shadow-frost:
@@ -271,14 +287,30 @@
 }
 
 /* Glass finishes. `bg-sheen` is the faint top-lit gradient on raised and
-   panel surfaces; `bg-sheen-fill` is the top-half gloss on solid fills.
-   `frost` is the whole floating-layer tier: menus, dialogs, toasts, sticky
-   headers. Static only. */
+   panel surfaces; `bg-sheen-fill` is the top-half gloss on solid fills;
+   `bg-sheen-soft` a gentler one for tinted parts (badges, chips) so the tint
+   shows through. `frost` is for sticky bars. Static only. */
 @utility bg-sheen {
   background-image: var(--sheen);
 }
 @utility bg-sheen-fill {
   background-image: var(--sheen-fill);
+}
+@utility bg-sheen-soft {
+  background-image: var(--sheen-soft);
+}
+/* Hover and highlight for anything flat at rest: ghost buttons, menu and
+   list items, calendar days. It rises into small glass instead of only
+   changing colour. Use with a state variant: hover:, focus:, data-[...]:. */
+@utility glass-hover {
+  background-color: var(--accent-hover);
+  background-image: var(--sheen-soft);
+  box-shadow: var(--shadow-glass-sm);
+}
+/* Hover for parts that are already raised glass (outline and secondary
+   buttons): they lift a step further. */
+@utility glass-lift {
+  box-shadow: var(--shadow-glass);
 }
 /* The frosted fill alone, for sticky headers: no lift, a hairline below. */
 @utility frost-bar {

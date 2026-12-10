@@ -127,7 +127,7 @@ function ColumnToggle<TRow>({
         {hideable.map((column) => (
           <label
             key={column.id}
-            className="hover:bg-muted flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5"
+            className="hover:glass-hover flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5"
           >
             <Checkbox
               checked={api.isColumnVisible(column.id)}

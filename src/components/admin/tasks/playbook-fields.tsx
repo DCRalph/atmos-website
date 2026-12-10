@@ -504,7 +504,7 @@ export function WaitsFor({
         {others.map((other) => (
           <label
             key={other.key}
-            className="hover:bg-accent flex cursor-pointer items-start gap-2 rounded-sm px-2 py-1.5 text-sm"
+            className="hover:glass-hover flex cursor-pointer items-start gap-2 rounded-sm px-2 py-1.5 text-sm"
           >
             <Checkbox
               className="mt-0.5"
@@ -825,7 +825,7 @@ function RoleRow({
                   key={other.name}
                   type="button"
                   onClick={() => onRename(other.name)}
-                  className="hover:bg-accent w-full rounded-sm px-2 py-1.5 text-left text-sm"
+                  className="hover:glass-hover w-full rounded-sm px-2 py-1.5 text-left text-sm"
                 >
                   {other.name}
                 </button>

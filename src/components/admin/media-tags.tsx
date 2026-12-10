@@ -179,7 +179,7 @@ function TagForm({
           return (
             <label
               key={row.key}
-              className="hover:bg-accent/40 flex cursor-pointer items-center gap-3 rounded-md px-2 py-2"
+              className="hover:glass-hover flex cursor-pointer items-center gap-3 rounded-md px-2 py-2"
             >
               <Checkbox
                 checked={all ? true : n > 0 ? "indeterminate" : false}
@@ -225,7 +225,7 @@ function TagForm({
             key={profile.id}
             type="button"
             disabled={pending}
-            className="hover:bg-accent/40 flex w-full items-center rounded-md px-2 py-2 text-left text-sm disabled:opacity-50"
+            className="hover:glass-hover flex w-full items-center rounded-md px-2 py-2 text-left text-sm disabled:opacity-50"
             onClick={() => pick(artistRow(profile))}
           >
             {profile.displayName}
@@ -239,7 +239,7 @@ function TagForm({
             type="button"
             disabled={pending}
             onClick={() => pick(personRow(name))}
-            className="hover:bg-accent/40 flex w-full items-center rounded-md px-2 py-2 text-left text-sm disabled:opacity-50"
+            className="hover:glass-hover flex w-full items-center rounded-md px-2 py-2 text-left text-sm disabled:opacity-50"
           >
             Tag &ldquo;{name}&rdquo; by name
           </button>

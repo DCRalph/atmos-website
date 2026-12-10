@@ -116,7 +116,7 @@ export function GigRecipientsField({
           {staff.map((person) => (
             <label
               key={person.id}
-              className="hover:bg-accent flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm"
+              className="hover:glass-hover flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm"
             >
               <Checkbox
                 checked={selected.has(person.id)}
@@ -203,7 +203,7 @@ export function CueRecipientsField({
         {gigUserIds.map((id) => (
           <label
             key={id}
-            className="hover:bg-accent flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm"
+            className="hover:glass-hover flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm"
           >
             <Checkbox
               checked={selected.has(id)}

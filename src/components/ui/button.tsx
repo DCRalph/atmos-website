@@ -17,11 +17,11 @@ const buttonVariants = cva(
         destructive:
           "bg-danger-solid bg-sheen-fill text-white shadow-glass hover:bg-danger-solid/90 focus-visible:ring-destructive/30",
         outline:
-          "border border-input bg-background bg-sheen shadow-glass-sm hover:bg-none hover:bg-accent hover:text-accent-foreground",
+          "border border-input bg-card bg-sheen shadow-glass-sm hover:border-foreground/15 hover:glass-lift",
         secondary:
-          "bg-secondary bg-sheen text-secondary-foreground shadow-glass-sm hover:bg-none hover:bg-secondary/80",
+          "bg-secondary bg-sheen-soft text-secondary-foreground shadow-glass-sm hover:glass-lift",
         ghost:
-          "border border-transparent hover:border-border hover:bg-accent-hover hover:text-accent-foreground hover:shadow-glass",
+          "border border-transparent hover:glass-hover hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

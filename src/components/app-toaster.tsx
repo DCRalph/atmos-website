@@ -15,8 +15,8 @@ const icons = {
 };
 
 /**
- * The app's one toaster. On themed surfaces it follows the theme and wears
- * the frosted tier; on the dark-only site it keeps the site's dark glass,
+ * The app's one toaster. On themed surfaces it follows the theme and is a
+ * floating panel (solid popover, style guide 03b); on the dark-only site it keeps the site's dark glass,
  * since toasts there land on top of buying and paying.
  */
 export function AppToaster() {
@@ -33,7 +33,7 @@ export function AppToaster() {
         classNames: themed
           ? {
               toast:
-                "frost! text-popover-foreground! rounded-xl! border!",
+                "bg-popover! bg-sheen! shadow-float! text-popover-foreground! rounded-xl! border!",
               description: "text-muted-foreground!",
             }
           : {

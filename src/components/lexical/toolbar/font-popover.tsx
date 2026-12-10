@@ -109,7 +109,7 @@ export function FontFamilyPopover({
               setOpen(false);
             }}
             className={cn(
-              "hover:bg-accent hover:text-accent-foreground flex items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-left text-xs",
+              "hover:glass-hover hover:text-accent-foreground flex items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-left text-xs",
               !active && "bg-accent text-accent-foreground",
             )}
           >
@@ -128,7 +128,7 @@ export function FontFamilyPopover({
                   setOpen(false);
                 }}
                 className={cn(
-                  "hover:bg-accent hover:text-accent-foreground flex items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-left text-sm",
+                  "hover:glass-hover hover:text-accent-foreground flex items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-left text-sm",
                   isActive && "bg-accent text-accent-foreground",
                 )}
                 style={{ fontFamily: f.stack }}
