@@ -183,7 +183,7 @@ function Tooltip({
 }) {
   return (
     <div
-      className="frost text-popover-foreground pointer-events-none absolute z-10 rounded-md border px-2.5 py-1.5 text-xs whitespace-nowrap"
+      className="bg-popover bg-sheen shadow-float text-popover-foreground pointer-events-none absolute z-10 rounded-md border px-2.5 py-1.5 text-xs whitespace-nowrap"
       style={{
         left: at.x,
         top: at.y,
@@ -868,7 +868,7 @@ export function BarList({
                 aria-pressed={on}
                 onClick={() => onToggle(row.key)}
                 className={cn(
-                  "hover:bg-muted/60 focus-visible:ring-ring block w-full rounded-md px-1.5 py-1 text-left outline-none focus-visible:ring-2",
+                  "hover:glass-hover focus-visible:ring-ring block w-full rounded-md px-1.5 py-1 text-left outline-none focus-visible:ring-2",
                   selected.length > 0 && !on && "opacity-50",
                 )}
               >

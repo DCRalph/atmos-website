@@ -200,7 +200,7 @@ export function TimeField({
               onPointerEnter={() => setActiveIndex(index)}
               className={cn(
                 "cursor-pointer rounded-sm px-2 py-1 text-sm tabular-nums",
-                index === safeIndex && "bg-accent",
+                index === safeIndex && "glass-hover",
                 minutes === value && "font-semibold",
               )}
             >

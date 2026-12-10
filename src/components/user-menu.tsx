@@ -90,7 +90,7 @@ export function UserMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Account menu"
-        className="hover:border-border hover:bg-accent-hover hover:shadow-glass focus-visible:ring-ring/50 flex min-w-0 items-center gap-2.5 rounded-md border border-transparent p-1.5 transition-all duration-200 outline-none focus-visible:ring-[3px] motion-reduce:transition-none"
+        className="hover:glass-hover focus-visible:ring-ring/50 flex min-w-0 items-center gap-2.5 rounded-md border border-transparent p-1.5 transition-all duration-200 outline-none focus-visible:ring-[3px] motion-reduce:transition-none"
       >
         <UserAvatar
           src={user.image}

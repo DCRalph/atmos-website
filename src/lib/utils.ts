@@ -4,14 +4,20 @@ import { extendTailwindMerge } from "tailwind-merge";
 /**
  * tailwind-merge that knows the glass utilities from globals.css. Without
  * this it reads `bg-sheen` as a background colour and drops the real one
- * (`bg-primary bg-sheen-fill` lost its fill), and reads `shadow-glass` as a
- * shadow colour.
+ * (`bg-primary bg-sheen-fill` lost its fill, `bg-sheen-soft` its tint), and
+ * reads `shadow-glass` as a shadow colour.
  */
 const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
-      "bg-image": ["bg-sheen", "bg-sheen-fill"],
-      shadow: ["shadow-glass", "shadow-glass-sm", "shadow-glass-panel", "shadow-recess"],
+      "bg-image": ["bg-sheen", "bg-sheen-fill", "bg-sheen-soft"],
+      shadow: [
+        "shadow-glass",
+        "shadow-glass-sm",
+        "shadow-glass-panel",
+        "shadow-recess",
+        "shadow-float",
+      ],
     },
   },
 });

@@ -107,7 +107,7 @@ function SortableProductRow({
       style={style}
       className={cn(
         "border-border bg-background flex items-center gap-3 rounded-md border px-3 py-2",
-        isDragging && "frost opacity-70",
+        isDragging && "bg-popover bg-sheen shadow-float opacity-70",
       )}
     >
       <Tooltip>

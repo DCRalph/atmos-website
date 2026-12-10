@@ -87,7 +87,7 @@ export function AdminSearch() {
         </kbd>
       )}
       {normalised ? (
-        <div className="frost absolute top-full right-0 left-0 z-20 mt-1 rounded-xl border p-1 sm:w-80">
+        <div className="bg-popover bg-sheen shadow-float absolute top-full right-0 left-0 z-20 mt-1 rounded-xl border p-1 sm:w-80">
           {matches.length === 0 ? (
             <p className="text-muted-foreground px-2 py-1.5 text-sm">
               No matching section
@@ -98,7 +98,7 @@ export function AdminSearch() {
                 key={item.url}
                 href={item.url}
                 onClick={() => setQuery("")}
-                className="hover:bg-accent focus-visible:bg-accent flex items-start gap-2.5 rounded-sm px-2 py-1.5 text-sm outline-none"
+                className="hover:glass-hover focus-visible:glass-hover flex items-start gap-2.5 rounded-sm px-2 py-1.5 text-sm outline-none"
               >
                 <item.icon className="text-muted-foreground mt-0.5 size-4 shrink-0" />
                 <span className="min-w-0">

@@ -145,7 +145,7 @@ function FilterEditor<TRow>({
             return (
               <label
                 key={option.value}
-                className="hover:bg-muted flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5"
+                className="hover:glass-hover flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5"
               >
                 <Checkbox
                   checked={checked}
@@ -286,7 +286,7 @@ export function DataTableFilters<TRow>({
                 key={column.id}
                 type="button"
                 onClick={() => setEditing(column.id)}
-                className="hover:bg-muted flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm"
+                className="hover:glass-hover flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm"
               >
                 <span className="flex-1">{column.header}</span>
                 {api.filters.some(({ id }) => id === column.id) && (

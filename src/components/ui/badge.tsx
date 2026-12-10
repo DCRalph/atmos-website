@@ -12,11 +12,11 @@ const badgeVariants = cva(
         default:
           "border-transparent bg-primary bg-sheen-fill text-primary-foreground [a&]:hover:bg-primary/90",
         secondary:
-          "border-transparent bg-secondary bg-sheen text-secondary-foreground [a&]:hover:bg-secondary/90",
+          "border-border/70 bg-muted bg-sheen-soft text-muted-foreground [a&]:hover:glass-lift",
         destructive:
-          "border-transparent bg-danger-solid bg-sheen-fill text-white [a&]:hover:bg-danger-solid/90",
+          "border-danger-border bg-danger-soft bg-sheen-soft text-danger [a&]:hover:glass-lift",
         outline:
-          "bg-background bg-sheen text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
+          "bg-card bg-sheen text-foreground [a&]:hover:glass-lift",
       },
     },
     defaultVariants: {

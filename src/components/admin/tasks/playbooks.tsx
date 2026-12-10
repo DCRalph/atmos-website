@@ -327,7 +327,7 @@ function PlaybookList({
               aria-current={editing === book.id}
               onClick={() => onChoose(book.id)}
               className={cn(
-                "hover:bg-accent/50 w-full rounded-md border border-transparent px-2.5 py-2 text-left",
+                "hover:glass-hover w-full rounded-md border border-transparent px-2.5 py-2 text-left",
                 editing === book.id && "bg-muted border-border",
               )}
             >
