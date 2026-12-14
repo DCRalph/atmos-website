@@ -23,6 +23,7 @@ import {
   getPlatformFromPillTitle,
   type SocialPlatform,
 } from "~/lib/social-pills";
+import { parseTagTitle } from "~/lib/link-tags";
 
 const SOCIAL_PILL_LINK_TYPE = "social-pill-link";
 
@@ -79,6 +80,10 @@ function applyPillStyling(
   if (!platform) {
     anchor.classList.remove(...PILL_BASE_CLASSES);
     if (existingIcon) existingIcon.remove();
+    // A tag's title is an internal marker (`tag:artist:<id>`), not a tooltip.
+    if (parseTagTitle(anchor.getAttribute("title"))) {
+      anchor.removeAttribute("title");
+    }
     return;
   }
 

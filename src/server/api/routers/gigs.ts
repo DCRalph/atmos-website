@@ -29,7 +29,7 @@ import {
 } from "~/lib/donations";
 import { resolveGigId } from "~/server/gig-lookup";
 import { claimGigSlug } from "~/server/gig-slug";
-import { resolveMentions } from "~/server/mentions";
+import { resolveLinkTags } from "~/server/link-tags";
 import { teaserPosterUrl } from "~/server/gig-teaser";
 import { userHasPermission } from "~/server/utils/permissions";
 import { photoCreditSchema } from "~/lib/photo-credit";
@@ -1365,7 +1365,7 @@ export const gigsRouter = createTRPCRouter({
 
       const result = {
         ...withLineUp(gig, isAdmin),
-        descriptionLexical: await resolveMentions(
+        descriptionLexical: await resolveLinkTags(
           ctx.db,
           gig.descriptionLexical,
         ),

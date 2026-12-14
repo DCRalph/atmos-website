@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Link2, Trash2 } from "lucide-react";
+import { Link2, MapPin, Trash2, UserRound } from "lucide-react";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import {
   TOGGLE_LINK_COMMAND,
@@ -24,6 +24,16 @@ import {
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { PickerSelect } from "~/components/ui/picker-select";
+import type { SearchableOption } from "~/components/ui/searchable-select";
+import {
+  TAG_KIND_LABEL,
+  isTagKind,
+  tagHref,
+  tagTitle,
+  type TagKind,
+} from "~/lib/link-tags";
+import { api } from "~/trpc/react";
 import {
   SOCIAL_PLATFORMS,
   getPlatform,
@@ -41,9 +51,16 @@ import {
 type LinkDialogProps = {
   state: LinkDialogState;
   onClose: () => void;
+  /** Offer artist and venue tags. See `~/lib/link-tags`. */
+  tags?: boolean;
 };
 
-export function LinkDialog({ state, onClose }: LinkDialogProps) {
+const TAG_ICON: Record<TagKind, React.ReactNode> = {
+  artist: <UserRound className="h-5 w-5" />,
+  venue: <MapPin className="h-5 w-5" />,
+};
+
+export function LinkDialog({ state, onClose, tags = false }: LinkDialogProps) {
   const [editor] = useLexicalComposerContext();
   const [mode, setMode] = useState<LinkDialogMode>("standard");
   const [url, setUrl] = useState("");
@@ -51,6 +68,9 @@ export function LinkDialog({ state, onClose }: LinkDialogProps) {
     Partial<Record<SocialPlatformId, string>>
   >({});
   const [text, setText] = useState("");
+  const [tagId, setTagId] = useState<string | null>(null);
+  /** The picked option; null while an existing tag is left as it is. */
+  const [tagOption, setTagOption] = useState<SearchableOption | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -59,20 +79,31 @@ export function LinkDialog({ state, onClose }: LinkDialogProps) {
     setUrl(state.initialUrl);
     setSocialInputs(state.initialSocialInputs);
     setText(state.initialText);
+    setTagId(state.initialTagId ?? null);
+    setTagOption(null);
     setError(null);
   }, [state]);
 
   if (!state.open) return null;
 
   const hasLink = state.initialHasLink;
+  const activeTag: TagKind | null = isTagKind(mode) ? mode : null;
   const activePlatform: SocialPlatform | null =
-    mode === "standard" ? null : getPlatform(mode);
+    mode === "standard" || isTagKind(mode) ? null : getPlatform(mode);
+
+  const pickTagKind = (kind: TagKind) => {
+    if (mode === kind) return;
+    setMode(kind);
+    setTagId(null);
+    setTagOption(null);
+  };
 
   const setSocialInput = (id: SocialPlatformId, value: string) => {
     setSocialInputs((prev) => ({ ...prev, [id]: value }));
   };
 
   const fallbackDisplayText = (): string => {
+    if (activeTag) return tagOption?.label ?? "";
     if (!activePlatform) return url.trim();
     const input = (socialInputs[activePlatform.id] ?? "").trim();
     if (!input) return activePlatform.name;
@@ -93,7 +124,14 @@ export function LinkDialog({ state, onClose }: LinkDialogProps) {
     let finalUrl: string;
     let title: string | null;
 
-    if (activePlatform) {
+    if (activeTag) {
+      if (!tagId) {
+        setError(activeTag === "artist" ? "Pick an artist." : "Pick a venue.");
+        return;
+      }
+      finalUrl = tagOption ? tagHref(activeTag, tagOption) : url;
+      title = tagTitle({ kind: activeTag, id: tagId });
+    } else if (activePlatform) {
       const rawInput = (socialInputs[activePlatform.id] ?? "").trim();
       if (!rawInput) {
         setError(
@@ -204,8 +242,8 @@ export function LinkDialog({ state, onClose }: LinkDialogProps) {
         <DialogHeader>
           <DialogTitle>{hasLink ? "Edit link" : "Insert link"}</DialogTitle>
           <DialogDescription>
-            Pick a standard link or a social platform to render a branded pill
-            on the public site.
+            Pick a standard link, a social platform to render a branded pill
+            {tags ? ", or an artist or venue to tag" : ""} on the public site.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -231,9 +269,42 @@ export function LinkDialog({ state, onClose }: LinkDialogProps) {
                 label={platform.name}
               />
             ))}
+            {tags
+              ? (["artist", "venue"] as const).map((kind) => (
+                  <ModeButton
+                    key={kind}
+                    active={mode === kind}
+                    onClick={() => pickTagKind(kind)}
+                    icon={TAG_ICON[kind]}
+                    label={TAG_KIND_LABEL[kind]}
+                  />
+                ))
+              : null}
           </div>
 
-          {activePlatform ? (
+          {activeTag ? (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="link-tag">{TAG_KIND_LABEL[activeTag]}</Label>
+              <PickerSelect
+                key={activeTag}
+                id="link-tag"
+                endpoint={
+                  activeTag === "artist"
+                    ? api.pickers.artistProfiles
+                    : api.pickers.venues
+                }
+                value={tagId}
+                onChange={(value, option) => {
+                  setTagId(value);
+                  setTagOption(option);
+                }}
+                placeholder={
+                  activeTag === "artist" ? "Pick an artist" : "Pick a venue"
+                }
+                searchPlaceholder="Search…"
+              />
+            </div>
+          ) : activePlatform ? (
             <div className="flex flex-col gap-2">
               <Label htmlFor={`link-${activePlatform.id}`}>
                 {activePlatform.supportsHandleInput
@@ -286,16 +357,18 @@ export function LinkDialog({ state, onClose }: LinkDialogProps) {
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder={
-                activePlatform
-                  ? activePlatform.supportsHandleInput
-                    ? "@atmos"
-                    : activePlatform.name
-                  : "Link text shown to readers"
+                activeTag
+                  ? "Their name"
+                  : activePlatform
+                    ? activePlatform.supportsHandleInput
+                      ? "@atmos"
+                      : activePlatform.name
+                    : "Link text shown to readers"
               }
             />
             <p className="text-muted-foreground text-xs">
               Leave blank to auto-generate from the{" "}
-              {activePlatform ? "handle" : "URL"}.
+              {activeTag ? "name" : activePlatform ? "handle" : "URL"}.
             </p>
           </div>
 

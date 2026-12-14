@@ -1,7 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ExternalLink, Link2, Pencil, Trash2 } from "lucide-react";
+import {
+  ExternalLink,
+  Link2,
+  MapPin,
+  Pencil,
+  Trash2,
+  UserRound,
+} from "lucide-react";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { TOGGLE_LINK_COMMAND } from "@lexical/link";
 import { mergeRegister } from "@lexical/utils";
@@ -12,6 +19,7 @@ import {
   SELECTION_CHANGE_COMMAND,
 } from "lexical";
 import { resolvePillPlatform, type SocialPlatform } from "~/lib/social-pills";
+import { TAG_KIND_LABEL, parseTagTitle, type LinkTag } from "~/lib/link-tags";
 import { Button } from "~/components/ui/button";
 import { PlatformIcon } from "../toolbar/toolbar-button";
 import {
@@ -29,6 +37,7 @@ type FloatingLinkInfo = {
   linkKey: string;
   url: string;
   platform: SocialPlatform | null;
+  tag: LinkTag | null;
   top: number;
   left: number;
 };
@@ -69,6 +78,7 @@ export function FloatingLinkToolbar({
         linkKey,
         url: nodeUrl,
         platform: resolvePillPlatform(nodeUrl, linkNode.getTitle()),
+        tag: parseTagTitle(linkNode.getTitle()),
         top: linkRect.bottom - containerRect.top + 6,
         left: Math.max(4, linkRect.left - containerRect.left),
       };
@@ -154,7 +164,13 @@ export function FloatingLinkToolbar({
         className="flex min-w-0 items-center gap-1.5 rounded px-2 py-1 text-xs hover:underline"
         title={info.url}
       >
-        {info.platform ? (
+        {info.tag ? (
+          info.tag.kind === "artist" ? (
+            <UserRound className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
+          ) : (
+            <MapPin className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
+          )
+        ) : info.platform ? (
           <PlatformIcon
             platform={info.platform}
             size={14}
@@ -163,6 +179,11 @@ export function FloatingLinkToolbar({
         ) : (
           <Link2 className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
         )}
+        {info.tag ? (
+          <span className="text-muted-foreground shrink-0">
+            {TAG_KIND_LABEL[info.tag.kind]}
+          </span>
+        ) : null}
         <span className="truncate">{displayUrl}</span>
         <ExternalLink className="text-muted-foreground h-3 w-3 shrink-0" />
       </a>

@@ -54,7 +54,6 @@ export function plainTextToLexical(text: string): SerializedEditorState | null {
 type LexicalNode = {
   type?: unknown;
   text?: unknown;
-  label?: unknown;
   children?: unknown;
 };
 
@@ -67,9 +66,6 @@ const childrenOf = (node: LexicalNode): LexicalNode[] =>
 function textOf(node: LexicalNode): string {
   if (node.type === "text" && typeof node.text === "string") return node.text;
   if (node.type === "linebreak") return "\n";
-  if (node.type === "mention" && typeof node.label === "string") {
-    return node.label;
-  }
   // List items each get a line; everything else inside a block runs together.
   return childrenOf(node)
     .map(textOf)

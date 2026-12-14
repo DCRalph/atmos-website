@@ -279,7 +279,7 @@ export function DetailsSection({
                 placeholder="Line-up, set times, what to bring. Type @ to tag an artist or venue."
                 ariaLabel="Description"
                 minHeight="10rem"
-                mentions
+                tags
               />
             </div>
           </CardContent>

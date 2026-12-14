@@ -25,7 +25,7 @@ import { Toolbar } from "./toolbar/toolbar";
 import { LinkDialog } from "./link/link-dialog";
 import { FloatingLinkToolbar } from "./link/floating-link-toolbar";
 import type { LinkDialogState } from "./link/types";
-import { MentionPlugin } from "./mentions/mention-plugin";
+import { TagTypeaheadPlugin } from "./link/tag-typeahead-plugin";
 
 type LexicalRichTextEditorProps = {
   /** Stored Lexical state — a `SerializedEditorState`, a JSON string, or null. */
@@ -43,8 +43,11 @@ type LexicalRichTextEditorProps = {
   onFocus?: () => void;
   /** Fills the flex parent vertically and scrolls content within. */
   fillParent?: boolean;
-  /** Type `@` to tag artist profiles and venues. Admins and organisers only. */
-  mentions?: boolean;
+  /**
+   * Links can tag artist profiles and venues, from the link dialog or by
+   * typing `@`. Admins and organisers only. See `~/lib/link-tags`.
+   */
+  tags?: boolean;
 };
 
 export function LexicalRichTextEditor({
@@ -60,7 +63,7 @@ export function LexicalRichTextEditor({
   contentClassName,
   onFocus,
   fillParent = false,
-  mentions = false,
+  tags = false,
 }: LexicalRichTextEditorProps) {
   const initialNormalized = normalizeLexicalValue(value);
   const lastEmittedRef = useRef<string>(
@@ -134,7 +137,7 @@ export function LexicalRichTextEditor({
           <HistoryPlugin />
           <ListPlugin />
           <LinkPlugin />
-          {mentions ? <MentionPlugin /> : null}
+          {tags ? <TagTypeaheadPlugin /> : null}
           <OnChangePlugin
             onChange={handleChange}
             ignoreHistoryMergeTagChange
@@ -150,6 +153,7 @@ export function LexicalRichTextEditor({
         <LinkDialog
           state={linkDialog}
           onClose={() => setLinkDialog({ open: false })}
+          tags={tags}
         />
       </LexicalComposer>
     </div>

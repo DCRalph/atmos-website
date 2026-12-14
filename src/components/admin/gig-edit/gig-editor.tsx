@@ -1039,7 +1039,7 @@ export function GigEditor({ gigId: initialGigId }: { gigId: string | null }) {
                       placeholder="Describe the gig. Type @ to tag an artist or venue."
                       ariaLabel="Description"
                       minHeight="14rem"
-                      mentions
+                      tags
                     />
                   </div>
 
