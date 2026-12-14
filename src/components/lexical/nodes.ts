@@ -6,6 +6,7 @@ import {
   SocialPillLinkNode,
   SOCIAL_PILL_LINK_REPLACEMENT,
 } from "./social-pill-node";
+import { MentionNode } from "./mentions/mention-node";
 
 /** Node set shared by the editor and the read-only renderer. */
 export const LEXICAL_NODES = [
@@ -18,4 +19,5 @@ export const LEXICAL_NODES = [
   SOCIAL_PILL_LINK_REPLACEMENT,
   CodeNode,
   CodeHighlightNode,
+  MentionNode,
 ];

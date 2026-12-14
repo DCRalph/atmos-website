@@ -1036,9 +1036,10 @@ export function GigEditor({ gigId: initialGigId }: { gigId: string | null }) {
                       value={draft.descriptionLexical}
                       onChange={(value) => update("descriptionLexical", value)}
                       namespace={`gig-description-${gigId ?? "new"}`}
-                      placeholder="Describe the gig, line-up, venue info..."
+                      placeholder="Describe the gig. Type @ to tag an artist or venue."
                       ariaLabel="Description"
                       minHeight="14rem"
+                      mentions
                     />
                   </div>
 
