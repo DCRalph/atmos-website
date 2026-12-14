@@ -49,7 +49,7 @@ import {
 } from "~/components/ui/select";
 import { Skeleton } from "~/components/ui/skeleton";
 import { StatusBadge } from "~/components/ui/status-badge";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import { useConfirm } from "~/components/confirm-provider";
 import { useTabParam } from "~/hooks/use-tab-param";
 import { formatDateTime } from "~/lib/date-utils";

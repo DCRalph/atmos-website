@@ -1,4 +1,4 @@
-import type { DataTableBadge } from "~/components/data-table/types";
+import type { DataTableBadge } from "@wmgx/data-table";
 import type { RouterOutputs } from "~/trpc/react";
 
 type MailoutStatus = RouterOutputs["mailouts"]["list"][number]["status"];

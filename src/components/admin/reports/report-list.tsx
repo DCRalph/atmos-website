@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ChevronRight, FileText, Search } from "lucide-react";
 
 import { api, type RouterOutputs } from "~/trpc/react";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { FilterSelect, ListFilters } from "~/components/admin/list-filters";
@@ -110,7 +110,7 @@ export function ReportList() {
             columns={columns}
             data={reports}
             getRowId={(row) => row.id}
-            getRowHref={(row) => `/admin/reports/${row.id}`}
+            rowHref={(row) => `/admin/reports/${row.id}`}
             isLoading={list.isPending}
             storageKey="admin-reports"
             emptyMessage={

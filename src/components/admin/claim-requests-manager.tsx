@@ -10,7 +10,7 @@ import { api } from "~/trpc/react";
 import UserAvatar from "~/components/UserAvatar";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import { Input } from "~/components/ui/input";
 import { FilterSelect, ListFilters } from "./list-filters";
 import { formatDateTime } from "~/lib/date-utils";

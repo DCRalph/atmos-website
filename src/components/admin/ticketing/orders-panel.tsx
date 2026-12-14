@@ -24,7 +24,7 @@ import { Textarea } from "~/components/ui/textarea";
 import { Badge } from "~/components/ui/badge";
 import { StatusBadge } from "~/components/ui/status-badge";
 import { Skeleton } from "~/components/ui/skeleton";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import {
   Dialog,
   DialogContent,

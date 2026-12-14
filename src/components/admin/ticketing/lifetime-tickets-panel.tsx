@@ -34,7 +34,7 @@ import { Label } from "~/components/ui/label";
 import { StatusBadge } from "~/components/ui/status-badge";
 import { Switch } from "~/components/ui/switch";
 import { Textarea } from "~/components/ui/textarea";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import {
   Dialog,
   DialogBody,

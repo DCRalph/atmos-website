@@ -13,7 +13,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "~/components/ui/dialog";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import {
   addDays,
   dayKey,
@@ -262,6 +262,8 @@ export function TasksWorkspace() {
           aria-label={`Select ${t.title}`}
           checked={picked.has(t.id)}
           onCheckedChange={(checked) => pick([t.id], checked === true)}
+          // The row opens the task on click; picking must not.
+          onClick={(event) => event.stopPropagation()}
         />
       ),
     },

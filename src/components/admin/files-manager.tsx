@@ -18,7 +18,7 @@ import {
   DataTable,
   useDataTable,
   type DataTableColumn,
-} from "~/components/data-table";
+} from "@wmgx/data-table";
 import { useDebouncedValue } from "~/hooks/use-debounced-value";
 import { FilterSelect, ListFilters } from "./list-filters";
 import {

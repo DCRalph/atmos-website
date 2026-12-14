@@ -28,7 +28,7 @@ import { Panel } from "~/components/admin/panel";
 import { SaveStatusPill, type SaveStatus } from "~/components/admin/save-status";
 import { StatStrip, StatTile } from "~/components/admin/stat";
 import { useConfirm } from "~/components/confirm-provider";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import { Alert } from "~/components/ui/alert";
 import {
   AlertDialog,
@@ -1057,7 +1057,7 @@ function DataTableSection() {
   return (
     <Section
       id="datatable"
-      source={["src/components/data-table", "src/components/ui/pagination-controls.tsx"]}
+      source={["src/components/data-table-provider.tsx", "src/components/ui/pagination-controls.tsx"]}
     >
       <DataTable
         title="Gigs"

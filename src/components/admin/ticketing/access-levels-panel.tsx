@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { api, type RouterOutputs } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
 import { Switch } from "~/components/ui/switch";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import { useConfirm } from "~/components/confirm-provider";
 import { stripSvg } from "~/lib/ticketing/pass-theme";
 import {
@@ -217,7 +217,7 @@ export function AccessLevelsPanel() {
       data={rows}
       isLoading={isLoading}
       getRowId={(row) => row.code}
-      getRowHref={(row) =>
+      rowHref={(row) =>
         `/admin/access-levels/${encodeURIComponent(row.code)}`
       }
       storageKey="admin-access-levels"

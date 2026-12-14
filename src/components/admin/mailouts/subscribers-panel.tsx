@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Download, Plus, Search, Upload } from "lucide-react";
 
 import { api, type RouterOutputs } from "~/trpc/react";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import {

@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { env } from "~/env";
 import { api, type RouterOutputs } from "~/trpc/react";
 import { useConfirm } from "~/components/confirm-provider";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import { DateTimePicker } from "~/components/ui/datetime-picker";
@@ -150,6 +150,7 @@ export function CampaignsPanel({
               row.event ? (
                 <Link
                   href={`/admin/events/${row.event.id}?section=campaigns`}
+                  onClick={(event) => event.stopPropagation()}
                   className="hover:underline"
                 >
                   {row.event.name}
@@ -162,7 +163,12 @@ export function CampaignsPanel({
     {
       id: "link",
       header: "Link",
-      cell: (row) => <LinkCell campaign={row} onMade={refresh} />,
+      // Its buttons and input act on the link, not the row that opens the editor.
+      cell: (row) => (
+        <div onClick={(event) => event.stopPropagation()}>
+          <LinkCell campaign={row} onMade={refresh} />
+        </div>
+      ),
     },
     {
       id: "clicks",

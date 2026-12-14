@@ -8,7 +8,7 @@ import { ChevronRight, Clock } from "lucide-react";
 import { api } from "~/trpc/react";
 import UserAvatar from "~/components/UserAvatar";
 import { Button } from "~/components/ui/button";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import { FilterSelect, ListFilters } from "./list-filters";
 import {
   ACTIVITY_TYPE_VALUES,

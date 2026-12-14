@@ -5,7 +5,7 @@ import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import { useConfirm } from "~/components/confirm-provider";
 import { VenueDialog } from "./venue-dialog";
 import { VenueLogo, type PickedVenue } from "./venue-picker";

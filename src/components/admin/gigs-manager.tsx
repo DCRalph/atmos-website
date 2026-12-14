@@ -9,7 +9,7 @@ import { FaInstagram } from "react-icons/fa6";
 import { api } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import { GigStatusBadge } from "~/components/admin/gig-status-badge";
 import { useDebouncedValue } from "~/hooks/use-debounced-value";
 import { formatDateTime } from "~/lib/date-utils";
@@ -140,7 +140,7 @@ export function GigsManager({
           columns={columns}
           data={rows}
           getRowId={(row) => row.id}
-          getRowHref={(row) => `/admin/gigs/${row.id}`}
+          rowHref={(row) => `/admin/gigs/${row.id}`}
           isLoading={isLoading}
           storageKey={onlyDrafts ? "admin-gig-drafts" : "admin-gigs"}
           emptyMessage={
