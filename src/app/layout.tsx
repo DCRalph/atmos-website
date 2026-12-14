@@ -3,6 +3,7 @@ import "react-lite-youtube-embed/dist/LiteYouTubeEmbed.css";
 
 import { type Metadata } from "next";
 
+import { DataTableProvider } from "~/components/data-table-provider";
 import { TRPCReactProvider } from "~/trpc/react";
 import { ThemeProvider } from "~/components/theme-provider";
 import { AppToaster } from "~/components/app-toaster";
@@ -95,7 +96,7 @@ export default function RootLayout({
                       id="app-content-wrapper"
                       className="origin-center transition-all duration-700 ease-out"
                     >
-                      {children}
+                      <DataTableProvider>{children}</DataTableProvider>
                     </div>
 
                     <AppToaster />

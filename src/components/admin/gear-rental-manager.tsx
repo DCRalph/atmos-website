@@ -6,7 +6,7 @@ import Link from "next/link";
 import { api } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import { SectionNav } from "~/components/admin/section-nav/section-nav";
 import { toast } from "sonner";
 import {

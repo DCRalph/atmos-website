@@ -1,7 +1,7 @@
 "use client";
 
 import { api, type RouterOutputs } from "~/trpc/react";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import { formatEventDateTime } from "~/lib/ticketing/dates";
 import { STATUS_BADGE } from "./status";
 
@@ -76,7 +76,7 @@ export function MailoutsTable() {
       getRowId={(row) => row.id}
       isLoading={mailouts.isPending}
       isFetching={mailouts.isFetching}
-      getRowHref={(row) => `/admin/mailouts/${row.id}`}
+      rowHref={(row) => `/admin/mailouts/${row.id}`}
       storageKey="admin-mailouts"
       emptyMessage="No mailouts yet."
     />

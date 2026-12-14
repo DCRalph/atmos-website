@@ -8,7 +8,7 @@ import { Calendar, CheckCircle2, Search, XCircle } from "lucide-react";
 import { api } from "~/trpc/react";
 import UserAvatar from "~/components/UserAvatar";
 import { Input } from "~/components/ui/input";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import { useDebouncedValue } from "~/hooks/use-debounced-value";
 import { formatDate, formatDateTime } from "~/lib/date-utils";
 import { LoginMethodBadge, PermissionBadges } from "./user-badges";
@@ -124,7 +124,7 @@ export function UsersManager() {
         columns={columns}
         data={rows}
         getRowId={(row) => row.id}
-        getRowHref={(row) => `/admin/users/${row.id}`}
+        rowHref={(row) => `/admin/users/${row.id}`}
         isLoading={isLoading}
         storageKey="admin-users"
         emptyMessage={search ? "No users found" : "No users yet"}

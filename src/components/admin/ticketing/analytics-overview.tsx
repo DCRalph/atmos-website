@@ -19,7 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { Skeleton } from "~/components/ui/skeleton";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import { Segmented } from "~/components/ui/segmented";
 import { bucketLeadTime } from "~/lib/ticketing/lead-time";
 import { firstReleaseShare, pricePoints } from "~/lib/ticketing/price-points";
@@ -992,7 +992,7 @@ function EventsTable({ rows }: { rows: EventRow[] }) {
       columns={columns}
       data={rows}
       getRowId={(row) => row.id}
-      getRowHref={(row) => `/admin/events/${row.id}`}
+      rowHref={(row) => `/admin/events/${row.id}`}
       storageKey="admin-analytics-events"
       emptyMessage="No events in this scope."
     />

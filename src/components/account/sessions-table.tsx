@@ -2,7 +2,7 @@
 
 import { Button } from "~/components/ui/button";
 import { Badge } from "~/components/ui/badge";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import { describeUserAgent } from "~/lib/sign-in";
 
 export type SessionRow = {

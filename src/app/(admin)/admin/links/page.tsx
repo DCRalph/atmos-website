@@ -10,7 +10,7 @@ import { AdminSection } from "~/components/admin/admin-section";
 import { LinkForm } from "~/components/admin/short-links/link-form";
 import { Button } from "~/components/ui/button";
 import { Switch } from "~/components/ui/switch";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { DomainsPanel } from "~/components/admin/short-links/domains-panel";
 import { useTabParam } from "~/hooks/use-tab-param";
@@ -135,7 +135,7 @@ export default function ShortLinksPage() {
             getRowId={(row) => row.id}
             isLoading={links.isPending}
             isFetching={links.isFetching}
-            getRowHref={(row) => `/admin/links/${row.id}`}
+            rowHref={(row) => `/admin/links/${row.id}`}
             storageKey="admin-short-links"
             emptyMessage="No links yet."
           />

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { api, type RouterOutputs } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
 import { Skeleton } from "~/components/ui/skeleton";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import { AdminSection } from "~/components/admin/admin-section";
 import { EventWorkspace } from "~/components/admin/ticketing/workspace/event-workspace";
 

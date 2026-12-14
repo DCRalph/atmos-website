@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* @wmgx/data-table ships Tailwind classes in its build; scan them. */
+@source "../../node_modules/@wmgx/data-table/dist";
+
 @custom-variant dark (&:is(.dark *));
 
 /* Scroll without a visible scrollbar. Used by horizontally scrolling strips

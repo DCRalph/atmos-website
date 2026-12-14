@@ -23,7 +23,7 @@ import {
   DataTable,
   useDataTable,
   type DataTableColumn,
-} from "~/components/data-table";
+} from "@wmgx/data-table";
 import {
   Dialog,
   DialogContent,

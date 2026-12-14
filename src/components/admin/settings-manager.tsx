@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Pending } from "~/components/ui/pending";
 import { api } from "~/trpc/react";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import {

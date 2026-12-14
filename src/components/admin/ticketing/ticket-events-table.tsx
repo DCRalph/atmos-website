@@ -4,7 +4,7 @@ import { Badge } from "~/components/ui/badge";
 import { StatusBadge, type StatusTone } from "~/components/ui/status-badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { useTabParam } from "~/hooks/use-tab-param";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import type { RouterOutputs } from "~/trpc/react";
 import { formatEventDateTime } from "~/lib/ticketing/dates";
 import { formatNZD } from "~/lib/ticketing/money";
@@ -183,7 +183,7 @@ export function TicketEventsTable({
       getRowId={(row) => row.id}
       isLoading={isLoading}
       isFetching={isFetching}
-      getRowHref={(row) => `${basePath}/${row.id}`}
+      rowHref={(row) => `${basePath}/${row.id}`}
       storageKey={storageKey}
       emptyMessage={emptyMessage}
     />

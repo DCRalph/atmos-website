@@ -11,7 +11,7 @@ import { Input } from "~/components/ui/input";
 import { Badge } from "~/components/ui/badge";
 import { Pending } from "~/components/ui/pending";
 import { Switch } from "~/components/ui/switch";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import { FilterSelect, ListFilters } from "~/components/admin/list-filters";
 import { useConfirm } from "~/components/confirm-provider";
 import { useDebouncedValue } from "~/hooks/use-debounced-value";
@@ -228,7 +228,7 @@ export function AdminArtistThemesList() {
         columns={columns}
         data={themes}
         getRowId={(row) => row.id}
-        getRowHref={(row) => `/admin/artist-themes/${row.id}`}
+        rowHref={(row) => `/admin/artist-themes/${row.id}`}
         isLoading={listQ.isLoading}
         storageKey="admin-artist-themes"
         emptyMessage="No themes match these filters."

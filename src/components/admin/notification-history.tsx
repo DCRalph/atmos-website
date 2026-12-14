@@ -19,7 +19,7 @@ import {
   PUBLISH_SOURCES,
   type PublishSource,
 } from "~/lib/notify/topics";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import { DetailRow } from "~/components/admin/detail-row";
 import { FilterSelect, ListFilters } from "~/components/admin/list-filters";
 import { Badge } from "~/components/ui/badge";

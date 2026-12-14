@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { env } from "~/env";
 import { api, type RouterOutputs } from "~/trpc/react";
 import { useConfirm } from "~/components/confirm-provider";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import { DateTimePicker } from "~/components/ui/datetime-picker";

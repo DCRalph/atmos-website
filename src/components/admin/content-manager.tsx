@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { api } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
-import { DataTable, type DataTableColumn } from "~/components/data-table";
+import { DataTable, type DataTableColumn } from "@wmgx/data-table";
 import {
   Tooltip,
   TooltipContent,
@@ -175,7 +175,7 @@ export function ContentManager() {
           columns={columns}
           data={rows}
           getRowId={(row) => row.id}
-          getRowHref={(row) => `/admin/content/${row.id}`}
+          rowHref={(row) => `/admin/content/${row.id}`}
           isLoading={isLoading}
           isFetching={isFetching}
           storageKey="admin-content-items"
