@@ -9,21 +9,21 @@ import {
   MenuOption,
   useBasicTypeaheadTriggerMatch,
 } from "@lexical/react/LexicalTypeaheadMenuPlugin";
+import { $createLinkNode } from "@lexical/link";
 import { $createTextNode, type TextNode } from "lexical";
-import type { MentionKind } from "~/lib/lexical-mentions";
+import {
+  TAG_KIND_LABEL,
+  tagHref,
+  tagTitle,
+  type TagKind,
+} from "~/lib/link-tags";
 import { api } from "~/trpc/react";
-import { $createMentionNode } from "./mention-node";
 
 const PER_KIND = 5;
 
-const KIND_LABEL: Record<MentionKind, string> = {
-  artist: "Artist",
-  venue: "Venue",
-};
-
-class MentionOption extends MenuOption {
+class TagOption extends MenuOption {
   constructor(
-    readonly kind: MentionKind,
+    readonly kind: TagKind,
     readonly id: string,
     readonly label: string,
     readonly description: string | undefined,
@@ -32,8 +32,11 @@ class MentionOption extends MenuOption {
   }
 }
 
-/** Type `@` to tag an artist profile or a venue. */
-export function MentionPlugin() {
+/**
+ * Type `@` to tag an artist profile or a venue: a shortcut that inserts the
+ * same tag link the link dialog makes. See `~/lib/link-tags`.
+ */
+export function TagTypeaheadPlugin() {
   const [editor] = useLexicalComposerContext();
   const [query, setQuery] = useState<string | null>(null);
   const triggerFn = useBasicTypeaheadTriggerMatch("@", {
@@ -53,10 +56,10 @@ export function MentionPlugin() {
   const options = useMemo(
     () => [
       ...(artists.data?.options ?? []).map(
-        (o) => new MentionOption("artist", o.value, o.label, o.description),
+        (o) => new TagOption("artist", o.value, o.label, o.description),
       ),
       ...(venues.data?.options ?? []).map(
-        (o) => new MentionOption("venue", o.value, o.label, o.description),
+        (o) => new TagOption("venue", o.value, o.label, o.description),
       ),
     ],
     [artists.data, venues.data],
@@ -64,20 +67,18 @@ export function MentionPlugin() {
 
   const onSelectOption = useCallback(
     (
-      option: MentionOption,
+      option: TagOption,
       nodeToReplace: TextNode | null,
       closeMenu: () => void,
     ) => {
       editor.update(() => {
-        const mention = $createMentionNode({
-          kind: option.kind,
-          id: option.id,
-          label: option.label,
-          href: null,
+        const link = $createLinkNode(tagHref(option.kind, option), {
+          title: tagTitle(option),
         });
-        if (nodeToReplace) nodeToReplace.replace(mention);
+        link.append($createTextNode(option.label));
+        if (nodeToReplace) nodeToReplace.replace(link);
         const space = $createTextNode(" ");
-        mention.insertAfter(space);
+        link.insertAfter(space);
         space.select(1, 1);
         closeMenu();
       });
@@ -86,7 +87,7 @@ export function MentionPlugin() {
   );
 
   return (
-    <LexicalTypeaheadMenuPlugin<MentionOption>
+    <LexicalTypeaheadMenuPlugin<TagOption>
       onQueryChange={setQuery}
       onSelectOption={onSelectOption}
       triggerFn={triggerFn}
@@ -124,7 +125,7 @@ export function MentionPlugin() {
                       ) : null}
                     </span>
                     <span className="text-muted-foreground shrink-0 text-xs">
-                      {KIND_LABEL[option.kind]}
+                      {TAG_KIND_LABEL[option.kind]}
                     </span>
                   </li>
                 ))}

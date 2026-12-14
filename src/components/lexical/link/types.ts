@@ -2,8 +2,9 @@ import { $isLinkNode, type LinkNode as LinkNodeType } from "@lexical/link";
 import { $findMatchingParent } from "@lexical/utils";
 import type { BaseSelection } from "lexical";
 import { resolvePillPlatform, type SocialPlatformId } from "~/lib/social-pills";
+import { parseTagTitle, type TagKind } from "~/lib/link-tags";
 
-export type LinkDialogMode = "standard" | SocialPlatformId;
+export type LinkDialogMode = "standard" | SocialPlatformId | TagKind;
 
 export type OpenLinkDialogState = {
   open: true;
@@ -13,6 +14,8 @@ export type OpenLinkDialogState = {
   initialSocialInputs: Partial<Record<SocialPlatformId, string>>;
   initialText: string;
   initialHasLink: boolean;
+  /** The artist or venue an existing tag points at. */
+  initialTagId?: string;
 };
 
 export type LinkDialogState = { open: false } | OpenLinkDialogState;
@@ -23,6 +26,19 @@ export function buildLinkDialogStateFromLinkNode(
 ): OpenLinkDialogState {
   const existingUrl = linkNode.getURL() ?? "";
   const existingTitle = linkNode.getTitle() ?? "";
+  const tag = parseTagTitle(existingTitle);
+  if (tag) {
+    return {
+      open: true,
+      selection,
+      initialMode: tag.kind,
+      initialUrl: existingUrl,
+      initialSocialInputs: {},
+      initialText: linkNode.getTextContent(),
+      initialHasLink: true,
+      initialTagId: tag.id,
+    };
+  }
   const platform = resolvePillPlatform(existingUrl, existingTitle);
   const socialInputs: Partial<Record<SocialPlatformId, string>> = {};
   if (platform) {
