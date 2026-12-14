@@ -2,6 +2,7 @@ import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { resolveMentions } from "~/server/mentions";
 import { sumDoorTotals } from "~/lib/ticketing/door-totals";
 
 import { env } from "~/env";
@@ -1214,7 +1215,16 @@ export const ticketEventsRouter = createTRPCRouter({
 
       if (!event || !isViewable(event, input.key)) return null;
 
-      return toPublicEvent(event, await getTicketingSettings());
+      return toPublicEvent(
+        {
+          ...event,
+          descriptionLexical: await resolveMentions(
+            ctx.db,
+            event.descriptionLexical,
+          ),
+        },
+        await getTicketingSettings(),
+      );
     }),
 
   /**

@@ -276,9 +276,10 @@ export function DetailsSection({
                 value={draft.descriptionLexical}
                 onChange={(value) => update("descriptionLexical", value)}
                 namespace={`event-description-${event?.id ?? "new"}`}
-                placeholder="Line-up, set times, what to bring…"
+                placeholder="Line-up, set times, what to bring. Type @ to tag an artist or venue."
                 ariaLabel="Description"
                 minHeight="10rem"
+                mentions
               />
             </div>
           </CardContent>

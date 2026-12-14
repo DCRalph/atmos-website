@@ -321,4 +321,31 @@ export const pickersRouter = createTRPCRouter({
         }),
       });
     }),
+
+  /** Venues, by name or address. */
+  venues: eventOrganiserProcedure
+    .input(pickerInput(noFilter))
+    .query(({ ctx, input }) => {
+      const where = searchAcross(input.query, ["name", "address"]);
+      const select = { id: true, name: true, address: true };
+
+      return buildPicker({
+        input,
+        find: (take) =>
+          ctx.db.venue.findMany({
+            where,
+            select,
+            orderBy: { name: "asc" },
+            take,
+          }),
+        count: () => ctx.db.venue.count({ where }),
+        findByValues: (values) =>
+          ctx.db.venue.findMany({ where: { id: { in: values } }, select }),
+        toOption: (venue) => ({
+          value: venue.id,
+          label: venue.name,
+          description: venue.address ?? undefined,
+        }),
+      });
+    }),
 });
