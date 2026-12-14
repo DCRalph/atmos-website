@@ -143,7 +143,7 @@ export function AdminArtistThemesList() {
       header: "Flags",
       cell: (theme) => (
         <div className="flex flex-col gap-1 text-xs">
-          <label className="flex items-center gap-2">
+          <label className="relative flex items-center gap-2">
             <Switch
               checked={theme.isPublic}
               onCheckedChange={(value) =>
@@ -152,7 +152,7 @@ export function AdminArtistThemesList() {
             />
             Public
           </label>
-          <label className="flex items-center gap-2">
+          <label className="relative flex items-center gap-2">
             <Switch
               checked={theme.isSystem}
               onCheckedChange={(value) =>

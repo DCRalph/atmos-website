@@ -262,6 +262,8 @@ export function TasksWorkspace() {
           aria-label={`Select ${t.title}`}
           checked={picked.has(t.id)}
           onCheckedChange={(checked) => pick([t.id], checked === true)}
+          // The row opens the task on click; picking must not.
+          onClick={(event) => event.stopPropagation()}
         />
       ),
     },
