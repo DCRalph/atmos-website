@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import {
   BadgePercent,
   Boxes,
+  CalendarDays,
   Check,
   FileText,
   Inbox,
@@ -35,6 +36,7 @@ import {
 import { Label } from "~/components/ui/label";
 import { PackageItemBadge } from "~/components/rentals/package-item-badge";
 import { HirePaymentCell } from "~/components/admin/rentals/hire-invoice-dialog";
+import { RentalCalendar } from "~/components/admin/rentals/rental-calendar";
 import { Textarea } from "~/components/ui/textarea";
 import {
   Select,
@@ -212,6 +214,7 @@ export function GearRentalManager() {
   const confirm = useConfirm();
   const { value: activeTab, onValueChange: setActiveTab } = useTabParam([
     "requests",
+    "calendar",
     "inventory",
     "packages",
     "discounts",
@@ -929,6 +932,7 @@ export function GearRentalManager() {
                 count: rentalRows.filter((row) => row.status === "PENDING")
                   .length,
               },
+              { value: "calendar", label: "Calendar", icon: CalendarDays },
               { value: "inventory", label: "Inventory", icon: Package },
               { value: "packages", label: "Packages", icon: Boxes },
               {
@@ -963,6 +967,10 @@ export function GearRentalManager() {
             />
           </div>
         </div>
+      </TabPane>
+
+      <TabPane open={activeTab === "calendar"}>
+        <RentalCalendar rentals={rentalRows} />
       </TabPane>
 
       <TabPane open={activeTab === "inventory"}>

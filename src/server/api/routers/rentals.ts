@@ -1437,9 +1437,12 @@ export const rentalsRouter = createTRPCRouter({
   }),
 
   /**
-   * Every rental for the admin table, with its hire agreement's status and
-   * invoice for the Payment column. Admin only: the invoice's pay link is a
-   * credential.
+   * Every rental for the admin table and calendar, with its hire agreement's
+   * status and invoice for the Payment column. Admin only: the invoice's pay
+   * link is a credential.
+   *
+   * A pending request also carries `clash`: the items approving it would
+   * overbook, by the same check approval runs, or null when it fits.
    */
   adminGetRentals: adminProcedure.query(async ({ ctx }) => {
     const rentals = await ctx.db.rental.findMany({
@@ -1472,10 +1475,26 @@ export const rentalsRouter = createTRPCRouter({
       },
       orderBy: { createdAt: "desc" },
     });
+    const approvedUsage = buildUsageByDate(
+      rentals.filter((rental) => rental.status === RentalStatus.APPROVED),
+    );
     return rentals.map(({ contract, ...rental }) => {
       const invoice = contract?.hireInvoice;
+      const availability =
+        rental.status === RentalStatus.PENDING
+          ? getSelectionAvailability(
+              getRentalLineItems(rental),
+              approvedUsage,
+              rental.startDate,
+              rental.endDate,
+            )
+          : null;
       return {
         ...rental,
+        clash:
+          availability && !availability.available
+            ? availability.limitingItems
+            : null,
         contractStatus: contract?.status ?? null,
         invoice: invoice
           ? {
