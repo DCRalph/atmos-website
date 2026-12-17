@@ -244,7 +244,7 @@ function Week({
           >
             <span
               className={cn(
-                "inline-grid h-6 min-w-6 place-items-center rounded-full px-1 text-xs tabular-nums sm:text-sm",
+                "inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs tabular-nums sm:text-sm",
                 !isSameMonth(day, month) && "text-muted-foreground",
                 isToday && "text-admin-accent-text font-semibold",
                 isSelected &&
